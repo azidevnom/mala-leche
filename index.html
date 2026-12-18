@@ -100,6 +100,12 @@
   .player-card .p-sub { font-size: 11px; color: color-mix(in srgb, var(--foreground) 55%, var(--background)); margin-top: 2px; }
   .lobby-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
   .lobby-foot .hint { margin: 0; }
+  .set-picker { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 2px; border-top: 1px solid var(--line); }
+  .lobby-set-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .set-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  .set-btn.active { background: var(--accent); color: var(--background); border-color: transparent; }
+  .set-btn.active:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, white); border-color: transparent; }
+  .set-picker .hint { margin: 0; }
 
   /* ---------- TV Stage ---------- */
   .tv-stage { flex: 1; display: flex; flex-direction: column; padding: clamp(12px, 2vw, 28px) clamp(14px, 2.4vw, 36px) clamp(14px, 2vw, 26px); gap: 12px; overflow: hidden; }
@@ -441,6 +447,7 @@
     <tr><td class="key">?</td><td>Esta ayuda</td></tr>
   </table>
   <p class="dim">En sala local cada jugador ve su mano en el móvil; en sala remota ve la pantalla principal + su mano en su navegador.</p>
+  <p class="dim">El anfitrión elige el mazo de cartas (España, Chile…) en la sala antes de empezar.</p>
   <p class="dim">Pulsa cualquier tecla para cerrar</p>
 </div></div>
 
@@ -469,8 +476,13 @@
         </div>
       </div>
       <div id="lobby-players" class="player-grid"></div>
+      <div class="set-picker">
+        <div class="lobby-set-head"><span class="kicker">MAZO DE CARTAS</span><span class="tag" id="lobby-set-name">ESPAÑA</span></div>
+        <div class="set-buttons" id="set-buttons" role="group" aria-label="Mazo de cartas"></div>
+        <p class="hint small" id="lobby-set-desc"></p>
+      </div>
       <div class="lobby-foot">
-        <p class="hint">Mínimo 3 jugadores · hasta 16 · se juega a <b id="lobby-target">5</b> puntos · la TV muestra la mesa y cada móvil su mano.</p>
+        <p class="hint">Mínimo 3 jugadores · hasta 16 · se juega a <b id="lobby-target">5</b> puntos · elige mazo antes de empezar.</p>
         <button class="btn primary big" id="start-game-btn" disabled>EMPEZAR PARTIDA</button>
         <p class="hint small"><span class="key">Space</span> añade bots si faltan y empieza con 3+ jugadores</p>
       </div>
@@ -481,6 +493,7 @@
     <header class="tv-top">
       <div class="pill">SALA <b id="stage-room">----</b> <span id="stage-mode" class="tag">LOCAL</span></div>
       <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> A <b id="stage-target">5</b> PUNTOS</div>
+      <div class="pill">MAZO <b id="stage-set">ESPAÑA</b></div>
       <div class="pill">JUEZ <b id="stage-judge">—</b></div>
       <button class="btn small danger cancel-game-btn" id="cancel-game-btn">CANCELAR PARTIDA</button>
     </header>
@@ -703,7 +716,7 @@ let _helpFrom = 'title';
 // =============================================================================
 // THE GAME — Mala Leche TV
 // =============================================================================
-const WHITE = [
+const ESPANA_WHITE = [
   'Un ataque de risa en el peor momento', 'Dormir abrazado a una empanada', 'La prima que habla con fantasmas',
   'Un pato adicto al café', 'Mi ex tocando la zambomba', 'El vecino que hace reforma a las 8 de la mañana',
   'Una resaca espiritual', 'El perro del vecino con complejo de jefe', 'Un curso de mindfulness para ladrones',
@@ -760,7 +773,7 @@ const WHITE = [
   'El gato que roba el asiento',
 ];
 
-const BLACK = [
+const ESPANA_BLACK = [
   { t: 'Nada arruina una boda como ____.', p: 1 },
   { t: 'El nuevo cargo del gobierno: Ministro de ____.', p: 1 },
   { t: 'Mi terapeuta dice que mi problema es ____.', p: 1 },
@@ -814,6 +827,113 @@ const BLACK = [
   { t: 'La serie que estoy viendo trata sobre ____ y ____.', p: 2 },
   { t: 'En el altar, en vez de los votos, dije ____ y ____.', p: 2 },
 ];
+
+const CHILE_WHITE = [
+  'El terremoto de las 3 de la mañana', 'La once con pan amasado y palta', 'Un completo italiano con mayo hasta los codos',
+  'El tío que baila cueca en las fondas', 'El Mamo a medio construir en el cerro', 'La micro que no para en el paradero',
+  'El Metro en hora punta con la puerta trabada', 'Un asado de domingo con carbón de boliche', 'El pisco sour del 18 de septiembre',
+  'Los fuegos artificiales en la playa', 'Un huaso con celular de última generación', 'El Caleuche en la bahía de Chiloé',
+  'La Pincoya en la playa de Carelmapu', 'El vendedor de sopaipillas en día de lluvia', 'Un jote a las cuatro de la mañana',
+  'La señora que vende empanadas por Marketplace', 'El cabro chico que responde en todo', 'La abuela que dice "al tiro"',
+  'El compadre que tiene un dato para todo', 'La pyme que vende por Instagram', 'El "profe" que no enseña nada',
+  'Un carrete que termina en la posta', 'La pichanga de los sábados en la cancha de tierra', 'El "cachái" en medio de una discusión seria',
+  'Un fome que mira completa la teleserie', 'La teleserie de las nueve', 'El chisme en el grupo de WhatsApp del edificio',
+  'Un terremoto en pleno examen', 'La bolsa de palta a cinco lucas', 'El "weón" dicho con cariño',
+  'El micro de la Teletón', 'La Teletón en el horario estelar', 'El Chavo del Ocho en repetición',
+  'Patana', '31 Minutos', 'Sábado Gigante',
+  'Un sketch de Morandé', 'Los Prisioneros en la radio', 'Mon Laferte en el Lollapalooza',
+  'El "Míster Piña" del barrio', 'La puteada en el taco de la Alameda', 'El smog de Santiago en invierno',
+  'El invierno con lluvia y viento', 'La costa de Valparaíso con olor a mar', 'El ascensor de Valparaíso',
+  'El cumpleaños con torta de milhojas', 'El baby shower con cumbia', 'El matrimonio en el campo con lechón',
+  'La fonda de barrio', 'El rodeo con huasos', 'El clásico entre Colo-Colo y la U',
+  'La barra brava en el estadio', 'El hincha que llora por el equipo', 'La gente que hace fila por el "gratis"',
+  'Un choque de autos por mirar el celular', 'El maestro chasquilla', 'El flete que arma el mueble',
+  'La feria libre con gritos de ofertas', 'Las sopaipillas pasadas', 'Los picarones en el parque',
+  'El mote con huesillos', 'El helado de lúcuma', 'La manzana acaramelada',
+  'El terremoto en el vaso', 'La piscola', 'El vino pipeño',
+  'El chancho en piedra', 'La once del viernes: té y galletas', 'El pan con chancho',
+  'La marraqueta', 'El pan amasado de la abuela', 'La empanada de pino',
+  'La empanada de queso', 'Una humita', 'Un pastel de choclo',
+  'El charquicán', 'La cazuela de ave', 'El curanto en hoyo',
+  'La costilla de cerdo al palo', 'El cordero al palo', 'El vino tinto con Coca-Cola',
+  'El "es lo que hay" resignado', 'Un grupo de WhatsApp familiar en cadena', 'El "te lo dije" de la mamá',
+  'La fila del banco a fin de mes', 'El sueldo mínimo en tres cuotas', 'El "ya fue" dicho con orgullo',
+  'La campaña electoral con cumbia', 'El diputado que reparte panfletos', 'La vecina que sabe todo del barrio',
+  'El perro que ladra en la reja', 'El "carrete" de la oficina', 'La oficina con calefacción y chaqueta',
+  'Un trámite que dura tres meses', 'El "no hay sistema" en la caja', 'La tarjeta de crédito al límite',
+  'El "amigo" que vende su entrada', 'La prenda de marca falsa', 'El "bailarín" de la disco',
+  'La fila por un pan',
+];
+
+const CHILE_BLACK = [
+  { t: 'En Chile, la receta secreta de la felicidad es ____.', p: 1 },
+  { t: 'El verdadero motivo por el que la Teletón dura 30 horas: ____.', p: 1 },
+  { t: 'Mi abuela no confía en la fibra óptica porque ____.', p: 1 },
+  { t: 'En la once de domingo siempre falta ____.', p: 1 },
+  { t: 'El nuevo sabor de completo chileno: ____.', p: 1 },
+  { t: 'La razón por la que llegué tarde a la pega: ____.', p: 1 },
+  { t: 'El próximo proyecto del Mamo: ____.', p: 1 },
+  { t: 'Lo que más extraño de Valparaíso es ____.', p: 1 },
+  { t: 'Dicen que en Chiloé los barcos llegan con ____.', p: 1 },
+  { t: 'El verdadero significado del 18 de septiembre: ____.', p: 1 },
+  { t: 'El peor regalo para un cumpleaños en Chile: ____.', p: 1 },
+  { t: 'En la micro, el chofer anunció: ____.', p: 1 },
+  { t: 'Mi abuela me dijo que no me juntara con ____.', p: 1 },
+  { t: 'El secreto para no pagar el TAG: ____.', p: 1 },
+  { t: 'En la feria me vendieron ____ como si fuera caviar.', p: 1 },
+  { t: 'Lo que le falta al Metro de Santiago: ____.', p: 1 },
+  { t: 'El nuevo capítulo de "31 Minutos" trata sobre ____.', p: 1 },
+  { t: 'La canción que suena en todos los carretes: ____.', p: 1 },
+  { t: 'Mi pololo/a me dejó por ____.', p: 1 },
+  { t: 'El verdadero trabajo del maestro chasquilla: ____.', p: 1 },
+  { t: 'La once de mi casa es básicamente ____.', p: 1 },
+  { t: 'Lo que nunca falta en un asado chileno: ____.', p: 1 },
+  { t: 'El "¿cachái?" se usa sobre todo para hablar de ____.', p: 1 },
+  { t: 'En la playa, la Pincoya apareció con ____.', p: 1 },
+  { t: 'El nuevo ministerio chileno de ____.', p: 1 },
+  { t: 'La razón oficial del corte de agua fue ____.', p: 1 },
+  { t: 'El superhéroe chileno se llama "____ Man".', p: 1 },
+  { t: 'La consigna de la fonda este año: ____.', p: 1 },
+  { t: 'En el colegio nos enseñaron que ____.', p: 1 },
+  { t: 'El "al tiro" significa ____.', p: 1 },
+  { t: '____ y ____: el combo más chileno que existe.', p: 2 },
+  { t: 'En el estadio, la barra cantó ____ y ____.', p: 2 },
+  { t: 'El nuevo programa de la televisión chilena: ____ con un toque de ____.', p: 2 },
+  { t: 'La nueva ley del Congreso: todos los chilenos deben tener ____.', p: 1 },
+  { t: 'Lo que uno pide en el once de las tres de la mañana: ____.', p: 1 },
+  { t: 'La receta de la abuela para el invierno incluye ____ y ____.', p: 2 },
+  { t: 'El próximo clásico entre Colo-Colo y la U se decidirá por ____.', p: 1 },
+  { t: 'El "ese es un cahuín" se refiere a ____.', p: 1 },
+  { t: 'La vacación soñada del chileno promedio: ____ y ____.', p: 2 },
+  { t: 'El consejo del tío antes de manejar: ____.', p: 1 },
+  { t: 'Cuando el terremoto empieza, lo primero que agarro es ____.', p: 1 },
+];
+
+const DEFAULT_SET_ID = 'espana';
+const SET_ORDER = ['espana', 'chile'];
+const CARD_SETS = {
+  espana: { id: 'espana', name: 'España', desc: 'Humor y cultura de España: clásico de la casa.', WHITE: ESPANA_WHITE, BLACK: ESPANA_BLACK },
+  chile: { id: 'chile', name: 'Chile', desc: 'Modismos, once, terremotos y cultura chilena.', WHITE: CHILE_WHITE, BLACK: CHILE_BLACK },
+};
+let _nextSetId = DEFAULT_SET_ID;
+function normalizeSetId(id) { return CARD_SETS[id] ? id : DEFAULT_SET_ID; }
+function activeSetId() {
+  if (mode === 'client' && P?.state?.setId) return normalizeSetId(P.state.setId);
+  if (G?.setId) return normalizeSetId(G.setId);
+  return normalizeSetId(_nextSetId);
+}
+function activeSet() { return CARD_SETS[activeSetId()]; }
+function whiteText(id) { return activeSet().WHITE[id]; }
+function chooseSet(id) {
+  if (!G || mode !== 'host' || G.phase !== 'lobby') return;
+  const next = normalizeSetId(id);
+  if (G.setId === next) return;
+  G.setId = next;
+  updateHash({ set: next });
+  saveHost(); broadcast(); renderHost();
+  sound(520, 0.06, 'triangle', 700, 0.05);
+  toast('Mazo: ' + CARD_SETS[next].name);
+}
 
 const BOT_NAMES = ['Paco', 'Lola', 'Mari', 'Toño', 'Bea', 'Chus', 'Rocío', 'Manolo', 'Pili', 'Kike', 'Curro', 'Nines', 'Berto', 'Chelo', 'Quique', 'Marisa'];
 const PLAYER_COLORS = [
@@ -1006,7 +1126,9 @@ function hashRoomCodes() {
   const game = norm(p.get('game') || p.get('room') || p.get('code'));
   const modeRaw = String(p.get('mode') || p.get('tipo') || p.get('play') || '').toLowerCase();
   const playMode = modeRaw === 'remote' || modeRaw === 'remoto' ? 'remote' : modeRaw === 'local' ? 'local' : '';
-  return { join: join.length === 4 ? join : '', game: game.length === 4 ? game : '', playMode };
+  const setRaw = String(p.get('set') || p.get('mazo') || '').toLowerCase();
+  const setId = CARD_SETS[setRaw] ? setRaw : '';
+  return { join: join.length === 4 ? join : '', game: game.length === 4 ? game : '', playMode, setId };
 }
 function updateHash(changes) {
   const p = hashParams();
@@ -1308,8 +1430,10 @@ function startGame() {
   if (!G || G.phase !== 'lobby' || G.players.length < 3) return;
   G.round = 1;
   G.judgeIdx = Math.floor(random() * G.players.length);
-  G.whiteDeck = shuffle(WHITE.map((_, i) => i));
-  G.blackDeck = shuffle(BLACK.map((_, i) => i));
+  const set = CARD_SETS[normalizeSetId(G.setId)];
+  G.setId = set.id;
+  G.whiteDeck = shuffle(set.WHITE.map((_, i) => i));
+  G.blackDeck = shuffle(set.BLACK.map((_, i) => i));
   G.discard = [];
   for (const p of G.players) {
     p.score = 0; p.hand = []; p.submitted = null; p.botAt = 0;
@@ -1322,12 +1446,14 @@ function startGame() {
 function dealHand(p) { while (p.hand.length < HAND_SIZE) p.hand.push(drawWhite()); }
 function drawWhite() {
   if (!G.whiteDeck.length) G.whiteDeck = shuffle(G.discard.splice(0));
-  if (!G.whiteDeck.length) G.whiteDeck = shuffle(WHITE.map((_, i) => i));
+  const set = activeSet();
+  if (!G.whiteDeck.length) G.whiteDeck = shuffle(set.WHITE.map((_, i) => i));
   return G.whiteDeck.pop();
 }
 function drawBlack() {
-  if (!G.blackDeck.length) G.blackDeck = shuffle(BLACK.map((_, i) => i));
-  const b = BLACK[G.blackDeck.pop()];
+  const set = activeSet();
+  if (!G.blackDeck.length) G.blackDeck = shuffle(set.BLACK.map((_, i) => i));
+  const b = set.BLACK[G.blackDeck.pop()];
   return { text: b.t, pick: b.p };
 }
 
@@ -1350,7 +1476,7 @@ function submitForPlayer(p, cards) {
   if (!G || G.phase !== 'submit' || p.submitted) return;
   if (G.players[G.judgeIdx] === p) return;
   if (!cards.every(c => p.hand.includes(c))) return;
-  p.submitted = { cards: [...cards], texts: cards.map(id => WHITE[id]) };
+  p.submitted = { cards: [...cards], texts: cards.map(id => whiteText(id)) };
   p.hand = p.hand.filter(c => !cards.includes(c));
   G.discard.push(...cards);
   dealHand(p);
@@ -1391,7 +1517,7 @@ function pickSubmission(subId) {
     winnerId: winner.id,
     winnerName: winner.name,
     cards: [...sub.cards],
-    texts: sub.cards.map(id => WHITE[id]),
+    texts: sub.cards.map(id => whiteText(id)),
   };
   G.phase = 'reveal';
   G.phaseT = 0;
@@ -1440,8 +1566,9 @@ function rematch() {
 function closeLobby() {
   const oldRoom = G?.room;
   if (G && !FIXED_SEED) saved.remove('room');
-  updateHash({ game: null, room: null, code: null, mode: null });
+  updateHash({ game: null, room: null, code: null, mode: null, set: null });
   _nextRoomMode = 'local';
+  _nextSetId = DEFAULT_SET_ID;
   _cancelArmedAt = 0;
   clearTimeout(_cancelTimer);
   if (oldRoom) {
@@ -1582,6 +1709,22 @@ function renderLobby() {
   $('room-code').textContent = G.room;
   const modeLabel = G.roomMode === 'remote' ? 'REMOTO' : 'LOCAL';
   if ($('room-mode-tag')) $('room-mode-tag').textContent = modeLabel;
+  const set = CARD_SETS[normalizeSetId(G.setId)];
+  if ($('lobby-set-name')) $('lobby-set-name').textContent = set.name.toUpperCase();
+  if ($('lobby-set-desc')) $('lobby-set-desc').textContent = set.desc;
+  const setButtons = $('set-buttons');
+  if (setButtons) {
+    const listSig = SET_ORDER.join(',');
+    if (setButtons.dataset.sets !== listSig) {
+      setButtons.dataset.sets = listSig;
+      setButtons.innerHTML = SET_ORDER.map(id => `<button class="btn small set-btn" data-set="${id}">${escapeHtml(CARD_SETS[id].name.toUpperCase())}</button>`).join('');
+    }
+    setButtons.querySelectorAll('[data-set]').forEach(btn => {
+      const on = btn.dataset.set === set.id;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  }
   const url = makeJoinUrl(G.room, G.roomMode);
   $('join-url').textContent = url;
   $('open-phone-link').href = url;
@@ -1658,7 +1801,7 @@ function renderBlackCard(black, opts = {}) {
 }
 
 function renderSubmissionText(cards) {
-  const texts = cards.map(id => WHITE[id]);
+  const texts = cards.map(id => whiteText(id));
   if (texts.length === 1) return `<q>${escapeHtml(texts[0])}</q>`;
   return texts.map(t => `<q>${escapeHtml(t)}</q>`).join('<span class="plus">+</span>');
 }
@@ -1681,6 +1824,7 @@ function renderStage() {
   const judge = G.players[G.judgeIdx];
   $('stage-room').textContent = G.room;
   if ($('stage-mode')) $('stage-mode').textContent = G.roomMode === 'remote' ? 'REMOTO' : 'LOCAL';
+  if ($('stage-set')) $('stage-set').textContent = CARD_SETS[normalizeSetId(G.setId)].name.toUpperCase();
   $('stage-round').textContent = G.round;
   $('stage-target').textContent = G.target;
   $('stage-judge').textContent = judge ? judge.name : '—';
@@ -1738,7 +1882,7 @@ function renderStage() {
             <span class="card-text">${renderSubmissionText(res.cards)}</span>
             <span class="winner-name">— ${escapeHtml(res.winnerName)}</span>
           </div>
-          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => WHITE[id]).join(' + '))}</span>`).join('')}</div>` : ''}
+          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => whiteText(id)).join(' + '))}</span>`).join('')}</div>` : ''}
         </div>
       </div>
       <p class="hint center">Siguiente ronda en unos segundos · Space para continuar</p>`;
@@ -1895,8 +2039,10 @@ function remoteScores(st, me, judge) {
 function renderRemoteStage(st, me, judge, isJudge) {
   const round = st.round || 0;
   const parts = [];
+  const set = CARD_SETS[normalizeSetId(st.setId)];
   parts.push(`<div class="remote-stage-head">
     <div class="kicker">PANTALLA PRINCIPAL · SALA <b style="color:var(--accent)">${escapeHtml(st.room)}</b></div>
+    <div class="pill">MAZO <b>${escapeHtml(set.name.toUpperCase())}</b></div>
     <div class="pill">RONDA <b>${round}</b> · A <b>${st.target}</b></div>
   </div>`);
   parts.push(remoteScores(st, me, judge));
@@ -1943,7 +2089,7 @@ function renderRemoteStage(st, me, judge, isJudge) {
         <div class="win-side">
           <div class="kicker">EL JUEZ ELIGIÓ</div>
           <div class="paper-card winner-paper"><span class="card-text">${renderSubmissionText(res.cards)}</span><span class="winner-name">— ${escapeHtml(res.winnerName)}</span></div>
-          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => WHITE[id]).join(' + '))}</span>`).join('')}</div>` : ''}
+          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => whiteText(id)).join(' + '))}</span>`).join('')}</div>` : ''}
         </div>
       </div>
       <p class="hint center">Siguiente ronda en unos segundos…</p>`);
@@ -2034,7 +2180,7 @@ function renderPhone() {
       ${avatarHtml(me, 'lg')}
       <h2>${escapeHtml(me.name)}</h2>
       <p>Estás dentro. La partida empieza cuando el anfitrión pulse empezar.</p>
-      <p class="hint">${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} en la sala · se juega a ${st.target} puntos</p>
+      <p class="hint">${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} en la sala · se juega a ${st.target} puntos · mazo <b>${escapeHtml(CARD_SETS[normalizeSetId(st.setId)].name)}</b></p>
     </div></div>`;
   } else if (st.phase === 'submit') {
     if (isJudge) {
@@ -2068,7 +2214,7 @@ function renderPhone() {
         const pos = P.selected.indexOf(id);
         return `<button class="hand-card ${pos >= 0 ? 'selected' : ''}" data-act="card" data-card="${id}">
           <span class="pick-num">${pos >= 0 ? pos + 1 : ''}</span>
-          <q>${escapeHtml(WHITE[id])}</q>
+          <q>${escapeHtml(whiteText(id))}</q>
         </button>`;
       }).join('');
       const label = pick === 1 ? 'ENVIAR ESTA CARTA' : `ENVIAR ${pick} CARTAS`;
@@ -2090,7 +2236,7 @@ function renderPhone() {
             const chosen = P.picked === s.id;
             return `<button class="phone-sub-card ${chosen ? 'chosen' : ''}" data-act="pick" data-sub="${s.id}" ${P.picked ? 'disabled' : ''}>
               <span class="letter">${String.fromCharCode(65 + i)}</span>
-              <span>${s.cards.map(id => `<q>${escapeHtml(WHITE[id])}</q>`).join(' + ')}</span>
+              <span>${s.cards.map(id => `<q>${escapeHtml(whiteText(id))}</q>`).join(' + ')}</span>
             </button>`;
           }).join('')}
         </div>
@@ -2222,12 +2368,13 @@ function pickFromPhone(subId) {
 
 // ---------- boot / reset ----------
 function boot() {
-  const { join, game, playMode } = hashRoomCodes();
+  const { join, game, playMode, setId } = hashRoomCodes();
   if (join) {
     startClient(join);
     return;
   }
   mode = 'host';
+  if (setId) _nextSetId = setId;
   probePublicBase();
   if (!FIXED_SEED) {
     const savedRoom = saved.get('room', null);
@@ -2236,10 +2383,12 @@ function boot() {
       if (G.target == null) G.target = TARGET;
       if (G.roomMode !== 'remote' && G.roomMode !== 'local') G.roomMode = playMode || 'local';
       if (playMode) G.roomMode = playMode;
+      if (setId) G.setId = setId;
+      G.setId = normalizeSetId(G.setId);
       if (G.phase === 'judge' && Array.isArray(G.submissions)) {
         G.selectedIdx = Math.min(G.selectedIdx || 0, Math.max(0, G.submissions.length - 1));
       }
-      updateHash({ join: null, game: G.room, mode: G.roomMode });
+      updateHash({ join: null, game: G.room, mode: G.roomMode, set: G.setId });
       bindHostBus();
       show('playing');
       renderHost();
@@ -2247,21 +2396,23 @@ function boot() {
       return;
     }
   }
-  if (game) { createLobby(game, playMode || 'local'); return; }
+  if (game) { createLobby(game, playMode || 'local', setId || _nextSetId); return; }
   // Wait on the title screen.
 }
 
 function reset() {
   if (!_booted) { _booted = true; boot(); return; }
   if (mode !== 'host') return;
-  createLobby(null, _nextRoomMode);
+  createLobby(null, _nextRoomMode, _nextSetId);
 }
 
-function createLobby(forceRoom, roomMode = 'local') {
+function createLobby(forceRoom, roomMode = 'local', forceSet = '') {
   mode = 'host';
   probePublicBase();
   const playMode = roomMode === 'remote' ? 'remote' : 'local';
   _nextRoomMode = playMode;
+  const playSet = normalizeSetId(forceSet || _nextSetId);
+  _nextSetId = playSet;
   let room = '';
   const wanted = String(forceRoom || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   if (wanted.length === 4) room = wanted;
@@ -2270,9 +2421,9 @@ function createLobby(forceRoom, roomMode = 'local') {
       room = Array.from({ length: 4 }, () => ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)]).join('');
     } while (room === G?.room);
   }
-  updateHash({ join: null, room: null, code: null, game: room, mode: playMode });
+  updateHash({ join: null, room: null, code: null, game: room, mode: playMode, set: playSet });
   G = {
-    room, roomMode: playMode, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
+    room, roomMode: playMode, setId: playSet, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
     players: [], submissions: [], black: null, whiteDeck: [], blackDeck: [], discard: [],
     selectedIdx: 0, winnerSubmissionId: null, lastResult: null, finalRanking: null, phaseT: 0,
   };
@@ -2604,6 +2755,11 @@ $('join-code-input').addEventListener('keydown', event => { if (event.key === 'E
 $('join-code-input').addEventListener('input', event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
 
 $('add-bot-btn').addEventListener('click', () => addBot());
+$('lobby-view').addEventListener('click', event => {
+  const btn = event.target.closest('[data-set]');
+  if (!btn || mode !== 'host' || !G || G.phase !== 'lobby') return;
+  chooseSet(btn.dataset.set);
+});
 $('cancel-game-btn').addEventListener('click', () => requestCancel());
 $('pause-cancel-btn').addEventListener('click', () => requestCancel());
 $('start-game-btn').addEventListener('click', () => startGame());
