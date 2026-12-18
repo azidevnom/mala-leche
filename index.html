@@ -63,6 +63,10 @@
   .join-inline input:focus { border-color: var(--accent); }
   input, textarea { font-family: inherit; }
   #title .hint { margin-top: 22px; }
+  .mode-kicker { margin: 0 0 10px; font-size: 11px; letter-spacing: 3px; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); text-transform: uppercase; font-weight: 700; }
+  .btn.choice { flex-direction: column; gap: 4px; min-width: clamp(190px, 17vw, 290px); padding: 16px 24px; line-height: 1.1; }
+  .btn.choice .btn-sub { font-size: 0.62em; font-weight: 600; letter-spacing: 0.4px; text-transform: none; opacity: .78; }
+  .btn.choice.remote { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 
   /* ---------- Shared views ---------- */
   .view { position: fixed; inset: 0; z-index: 5; display: none; }
@@ -296,7 +300,8 @@
   #tv .paper-card:focus { transform: translateY(-4px) scale(1.02); }
 
   /* ---------- Remote player browser: main screen + own hand ---------- */
-  #phone-inner { max-width: 1560px; }
+  #phone-inner.remote-view { max-width: 1560px; }
+  .local-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .remote-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr); gap: clamp(12px, 1.4vw, 22px); }
   .remote-stage { min-height: 0; overflow: auto; background: var(--panel-bg); border: 1px solid var(--line); border-radius: 20px; padding: clamp(14px, 1.6vw, 24px); display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.4vh, 16px); backdrop-filter: blur(10px); }
   .remote-stage-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -335,7 +340,7 @@
   .remote-hand .phone-scroll { flex: 1; min-height: 0; }
 
   @media (max-width: 900px) {
-    #phone-inner { max-width: 720px; }
+    #phone-inner.remote-view { max-width: 720px; }
     .remote-shell { grid-template-columns: 1fr; grid-template-rows: minmax(0, 34vh) minmax(0, 1fr); gap: 8px; }
     .remote-stage { padding: 10px 12px; border-radius: 14px; gap: 8px; }
     .remote-stage .black-card { min-height: 0; padding: 12px 14px; border-radius: 14px; }
@@ -381,15 +386,19 @@
 <div id="title" class="screen show"><div>
   <div class="kicker">PARTY GAME · TV + MÓVILES · 3–16 JUGADORES</div>
   <h1>MALA<br><span>LECHE</span></h1>
-  <p class="tagline">El juego de cartas donde la peor respuesta gana.<br>La TV pone la pregunta. Tu móvil, la maldad.</p>
+  <p class="tagline">El juego de cartas donde la peor respuesta gana.<br>La TV pone la pregunta. Tu móvil o navegador, la maldad.</p>
+  <div class="mode-kicker">ELIGE MODO AL CREAR LA SALA</div>
   <div class="title-actions">
-    <button class="btn primary" id="create-btn">CREAR LOBBY</button>
+    <button class="btn primary choice" id="create-btn">SALA LOCAL<span class="btn-sub">Móviles en la sala · ven solo su mano</span></button>
+    <button class="btn choice remote" id="create-remote-btn">SALA REMOTA<span class="btn-sub">Cada jugador en su navegador · pantalla + mano</span></button>
+  </div>
+  <div class="title-actions">
     <div class="join-inline">
       <input id="join-code-input" maxlength="4" placeholder="CÓDIGO" autocomplete="off" spellcheck="false" aria-label="Código de sala">
       <button class="btn" id="join-code-btn">UNIRSE</button>
     </div>
   </div>
-  <p class="hint"><span class="key">Space</span> crear lobby · <span class="key">← ↑ ↓ →</span> mover · <span class="key">Enter</span> elegir · <span class="key">?</span> controles · <span class="key">M</span> música/sonido · cada jugador entra con el QR o código desde su navegador</p>
+  <p class="hint"><span class="key">Space</span> sala local · <span class="key">← ↑ ↓ →</span> mover · <span class="key">Enter</span> elegir · <span class="key">?</span> controles · <span class="key">M</span> música/sonido · cada jugador entra con el QR o código desde su navegador</p>
 </div></div>
 
 <div id="paused" class="screen"><div>
@@ -414,7 +423,7 @@
 <div id="help" class="screen"><div>
   <h1>CONTROLES</h1>
   <table>
-    <tr><td class="key">Space</td><td>Crear lobby · añadir bot · empezar · saltar</td></tr>
+    <tr><td class="key">Space</td><td>Crear sala local · añadir bot · empezar · saltar</td></tr>
     <tr><td class="key">← → / A D</td><td>El juez mueve la selección en la TV</td></tr>
     <tr><td class="key">↑ ↓ ← → / D-pad</td><td>Mover el foco por botones y cartas (mando TV)</td></tr>
     <tr><td class="key">Enter / OK</td><td>Confirmar respuesta ganadora o pulsar el botón seleccionado</td></tr>
@@ -423,7 +432,7 @@
     <tr><td class="key">M</td><td>Música y sonido on / off</td></tr>
     <tr><td class="key">?</td><td>Esta ayuda</td></tr>
   </table>
-  <p class="dim">Cada jugador entra con el QR o el código y ve la pantalla principal + su mano.</p>
+  <p class="dim">En sala local cada jugador ve su mano en el móvil; en sala remota ve la pantalla principal + su mano en su navegador.</p>
   <p class="dim">Pulsa cualquier tecla para cerrar</p>
 </div></div>
 
@@ -431,7 +440,7 @@
   <section id="lobby-view" class="tv-lobby hidden">
     <div class="lobby-left">
       <div class="kicker">SALA DE ESPERA</div>
-      <div class="room-line">CÓDIGO <span id="room-code" class="room-code">----</span></div>
+      <div class="room-line">CÓDIGO <span id="room-code" class="room-code">----</span> <span id="room-mode-tag" class="tag">LOCAL</span></div>
       <div class="qr-wrap"><canvas id="qr-canvas"></canvas></div>
       <div class="join-url" id="join-url"></div>
       <div class="lobby-links">
@@ -462,7 +471,7 @@
 
   <section id="stage-view" class="tv-stage hidden">
     <header class="tv-top">
-      <div class="pill">SALA <b id="stage-room">----</b></div>
+      <div class="pill">SALA <b id="stage-room">----</b> <span id="stage-mode" class="tag">LOCAL</span></div>
       <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> A <b id="stage-target">5</b> PUNTOS</div>
       <div class="pill">JUEZ <b id="stage-judge">—</b></div>
     </header>
@@ -946,6 +955,7 @@ let mode = null;            // 'host' | 'client'
 let G = null;               // authoritative state on the TV
 let P = null;               // phone client state
 let hostBus = null;
+let _nextRoomMode = 'local';
 let _booted = false;
 
 function setView(view) {
@@ -985,7 +995,9 @@ function hashRoomCodes() {
   const norm = v => String(v || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   const join = norm(p.get('join'));
   const game = norm(p.get('game') || p.get('room') || p.get('code'));
-  return { join: join.length === 4 ? join : '', game: game.length === 4 ? game : '' };
+  const modeRaw = String(p.get('mode') || p.get('tipo') || p.get('play') || '').toLowerCase();
+  const playMode = modeRaw === 'remote' || modeRaw === 'remoto' ? 'remote' : modeRaw === 'local' ? 'local' : '';
+  return { join: join.length === 4 ? join : '', game: game.length === 4 ? game : '', playMode };
 }
 function updateHash(changes) {
   const p = hashParams();
@@ -999,8 +1011,8 @@ function updateHash(changes) {
   catch { try { location.hash = qs; } catch {} }
 }
 function makeLocalJoinUrl(room) { return location.href.split('#')[0] + '#join=' + room; }
-function makeJoinUrl(room) {
-  if (isLoopbackHost() && PUBLIC_JOIN_BASE && publicAvailable) return PUBLIC_JOIN_BASE + '#join=' + room;
+function makeJoinUrl(room, roomMode) {
+  if ((roomMode === 'remote' || isLoopbackHost()) && PUBLIC_JOIN_BASE && publicAvailable) return PUBLIC_JOIN_BASE + '#join=' + room;
   return makeLocalJoinUrl(room);
 }
 function updateLobbyHint() {
@@ -1008,7 +1020,8 @@ function updateLobbyHint() {
   const phoneOk = !isLoopbackHost() || (PUBLIC_JOIN_BASE && publicAvailable);
   const how = phoneOk ? 'Escanea el QR o abre el enlace en el navegador de cada jugador' : 'Abre el enlace en otra pestaña del navegador';
   const net = relayStatus === 'online' ? 'sincronización online lista' : relayStatus === 'connecting' ? 'conectando sincronización online…' : 'sin conexión online: solo pestañas de este navegador';
-  el.textContent = `${how} · ${net}.`;
+  const modeText = G?.roomMode === 'remote' ? 'Modo remoto: pantalla principal + mano en el navegador' : 'Modo local: solo la mano en el móvil';
+  el.textContent = `${modeText}. ${how} · ${net}.`;
 }
 
 function mqttVarLen(n) {
@@ -1411,7 +1424,8 @@ function rematch() {
 
 function closeLobby() {
   if (G && !FIXED_SEED) saved.remove('room');
-  updateHash({ game: null, room: null, code: null });
+  updateHash({ game: null, room: null, code: null, mode: null });
+  _nextRoomMode = 'local';
   if (hostBus) { try { hostBus.close(); } catch {} hostBus = null; }
   if (hostRelay) { try { hostRelay.close(); } catch {} hostRelay = null; }
   relayStatus = 'idle';
@@ -1494,7 +1508,9 @@ function renderHost() {
 
 function renderLobby() {
   $('room-code').textContent = G.room;
-  const url = makeJoinUrl(G.room);
+  const modeLabel = G.roomMode === 'remote' ? 'REMOTO' : 'LOCAL';
+  if ($('room-mode-tag')) $('room-mode-tag').textContent = modeLabel;
+  const url = makeJoinUrl(G.room, G.roomMode);
   $('join-url').textContent = url;
   $('open-phone-link').href = url;
   $('lobby-target').textContent = G.target;
@@ -1592,6 +1608,7 @@ function renderScores() {
 function renderStage() {
   const judge = G.players[G.judgeIdx];
   $('stage-room').textContent = G.room;
+  if ($('stage-mode')) $('stage-mode').textContent = G.roomMode === 'remote' ? 'REMOTO' : 'LOCAL';
   $('stage-round').textContent = G.round;
   $('stage-target').textContent = G.target;
   $('stage-judge').textContent = judge ? judge.name : '—';
@@ -1890,11 +1907,13 @@ function renderPhone() {
       <p class="hint" style="max-width:300px;font-size:11px">${P.relay === 'online' ? 'Relay online conectado · buscando la sala…' : P.relay === 'offline' ? 'Sin conexión al relay online; reintentando…' : 'Conectando al relay online…'}</p>
     </div>`;
     root.innerHTML = html;
+    root.classList.remove('remote-view');
     return;
   }
 
   const me = st.players.find(p => p.id === P.id);
   if (!me) {
+    root.classList.remove('remote-view');
     if (st.phase !== 'lobby') {
       html = `<div class="phone-panel" style="margin-top:12vh">
         <div class="kicker">SALA ${escapeHtml(P.room)}</div>
@@ -1920,9 +1939,11 @@ function renderPhone() {
   const color = playerColor(me.colorIdx);
   const judge = st.players[st.judgeIdx];
   const isJudge = judge && judge.id === me.id;
+  const isRemoteView = st.roomMode === 'remote';
+  root.classList.toggle('remote-view', isRemoteView);
   const header = `<div class="phone-head">
     <div class="p-room">SALA <b>${escapeHtml(st.room)}</b></div>
-    <div class="p-score">RONDA ${st.round || 0}/${st.target} · <b>${me.score}</b> pts</div>
+    <div class="p-score">${isRemoteView ? 'REMOTO' : 'LOCAL'} · RONDA ${st.round || 0}/${st.target} · <b>${me.score}</b> pts</div>
   </div>`;
   let body = '';
 
@@ -2037,15 +2058,19 @@ function renderPhone() {
   }
 
   const key = `${st.round}:${st.phase}:${st.judgeIdx}`;
-  const mainHtml = renderRemoteStage(st, me, judge, isJudge);
-  root.innerHTML = header + `<div class="remote-shell">
-    <section class="remote-stage" aria-label="Pantalla principal">${mainHtml}</section>
-    <section class="remote-hand" aria-label="Tu mano">
-      <div class="remote-hand-head"><span class="kicker">TU MANO</span><span class="p-score">${escapeHtml(me.name)} · <b>${me.score}</b> pts</span></div>
-      ${body}
-    </section>
-  </div>`;
   P.lastPhaseKey = key;
+  if (isRemoteView) {
+    const mainHtml = renderRemoteStage(st, me, judge, isJudge);
+    root.innerHTML = header + `<div class="remote-shell">
+      <section class="remote-stage" aria-label="Pantalla principal">${mainHtml}</section>
+      <section class="remote-hand" aria-label="Tu mano">
+        <div class="remote-hand-head"><span class="kicker">TU MANO</span><span class="p-score">${escapeHtml(me.name)} · <b>${me.score}</b> pts</span></div>
+        ${body}
+      </section>
+    </div>`;
+  } else {
+    root.innerHTML = header + `<div class="local-shell">${body}</div>`;
+  }
   const scroller = root.querySelector('.phone-scroll');
   if (scroller) scroller.scrollTop = prevScroll;
   const stageEl = root.querySelector('.remote-stage');
@@ -2115,7 +2140,7 @@ function pickFromPhone(subId) {
 
 // ---------- boot / reset ----------
 function boot() {
-  const { join, game } = hashRoomCodes();
+  const { join, game, playMode } = hashRoomCodes();
   if (join) {
     startClient(join);
     return;
@@ -2127,10 +2152,12 @@ function boot() {
     if (savedRoom && typeof savedRoom === 'object' && savedRoom.room && Array.isArray(savedRoom.players) && savedRoom.phase && savedRoom.phase !== 'over' && (!game || savedRoom.room === game)) {
       G = savedRoom;
       if (G.target == null) G.target = TARGET;
+      if (G.roomMode !== 'remote' && G.roomMode !== 'local') G.roomMode = playMode || 'local';
+      if (playMode) G.roomMode = playMode;
       if (G.phase === 'judge' && Array.isArray(G.submissions)) {
         G.selectedIdx = Math.min(G.selectedIdx || 0, Math.max(0, G.submissions.length - 1));
       }
-      updateHash({ join: null, game: G.room });
+      updateHash({ join: null, game: G.room, mode: G.roomMode });
       bindHostBus();
       show('playing');
       renderHost();
@@ -2138,19 +2165,21 @@ function boot() {
       return;
     }
   }
-  if (game) { createLobby(game); return; }
+  if (game) { createLobby(game, playMode || 'local'); return; }
   // Wait on the title screen.
 }
 
 function reset() {
   if (!_booted) { _booted = true; boot(); return; }
   if (mode !== 'host') return;
-  createLobby();
+  createLobby(null, _nextRoomMode);
 }
 
-function createLobby(forceRoom) {
+function createLobby(forceRoom, roomMode = 'local') {
   mode = 'host';
   probePublicBase();
+  const playMode = roomMode === 'remote' ? 'remote' : 'local';
+  _nextRoomMode = playMode;
   let room = '';
   const wanted = String(forceRoom || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   if (wanted.length === 4) room = wanted;
@@ -2159,9 +2188,9 @@ function createLobby(forceRoom) {
       room = Array.from({ length: 4 }, () => ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)]).join('');
     } while (room === G?.room);
   }
-  updateHash({ join: null, room: null, code: null, game: room });
+  updateHash({ join: null, room: null, code: null, game: room, mode: playMode });
   G = {
-    room, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
+    room, roomMode: playMode, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
     players: [], submissions: [], black: null, whiteDeck: [], blackDeck: [], discard: [],
     selectedIdx: 0, winnerSubmissionId: null, lastResult: null, finalRanking: null, phaseT: 0,
   };
@@ -2475,7 +2504,8 @@ function titleJoin() {
   location.reload();
 }
 
-$('create-btn').addEventListener('click', () => startRound());
+$('create-btn').addEventListener('click', () => { _nextRoomMode = 'local'; startRound(); });
+$('create-remote-btn').addEventListener('click', () => { _nextRoomMode = 'remote'; startRound(); });
 $('join-code-btn').addEventListener('click', titleJoin);
 $('join-code-input').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); titleJoin(); } });
 $('join-code-input').addEventListener('input', event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
@@ -2484,13 +2514,13 @@ $('add-bot-btn').addEventListener('click', () => addBot());
 $('start-game-btn').addEventListener('click', () => startGame());
 $('close-lobby-btn').addEventListener('click', () => closeLobby());
 $('copy-url-btn').addEventListener('click', async () => {
-  const url = G ? makeJoinUrl(G.room) : location.href;
+  const url = G ? makeJoinUrl(G.room, G.roomMode) : location.href;
   try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); }
   catch { toast('Copia el enlace que aparece arriba'); }
 });
 $('open-phone-link').addEventListener('click', () => { /* normal link opens new tab */ });
 $('rematch-btn').addEventListener('click', () => rematch());
-$('new-room-btn').addEventListener('click', () => startRound());
+$('new-room-btn').addEventListener('click', () => closeLobby());
 
 $('stage-view').addEventListener('click', event => {
   const card = event.target.closest('[data-sub]');
