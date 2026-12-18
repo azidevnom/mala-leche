@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mala Leche · Party TV</title>
-<meta name="description" content="Juego de cartas para TV y móviles: crea un lobby, comparte el QR y reparte mala leche">
+<meta name="description" content="Juego de cartas para TV y móviles (3 a 16 jugadores): crea un lobby, comparte el QR y reparte mala leche">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
@@ -220,17 +220,165 @@
     .score-row.judge::after { display: none; }
     .black-card { width: 92vw; }
   }
+
+  /* ---------- TV browser / 10-foot UI ---------- */
+  .screen { padding: clamp(24px, 4vmin, 72px); }
+  .screen > div { max-height: calc(100vh - clamp(48px, 8vmin, 144px)); overflow: auto; }
+  .screen p { font-size: clamp(17px, 1.35vw, 23px); }
+  .kicker { font-size: clamp(12px, 0.9vw, 16px); letter-spacing: 3px; }
+  .dim { color: color-mix(in srgb, var(--foreground) 68%, var(--background)); }
+  .hint { font-size: clamp(15px, 1.1vw, 20px); color: color-mix(in srgb, var(--foreground) 76%, var(--background)); }
+  .hint.small { font-size: clamp(13px, 0.95vw, 17px); }
+  .btn { font-size: clamp(15px, 1.05vw, 20px); padding: clamp(12px, 1.3vh, 18px) clamp(18px, 1.6vw, 28px); min-height: 48px; border-radius: 12px; }
+  .btn.small { font-size: clamp(13px, 0.9vw, 17px); padding: 10px 16px; min-height: 42px; }
+  .btn.big { font-size: clamp(19px, 1.5vw, 26px); padding: clamp(16px, 1.8vh, 22px) clamp(26px, 2.4vw, 40px); border-radius: 14px; }
+  .join-inline { padding: 8px; }
+  .join-inline input { width: clamp(108px, 8vw, 150px); font-size: clamp(17px, 1.3vw, 24px); }
+  .screen h1 { font-size: clamp(44px, 7vw, 88px); }
+  #title h1 { font-size: clamp(72px, 14vw, 210px); }
+  #title .tagline { font-size: clamp(17px, 1.7vw, 24px); }
+  #title .hint { font-size: clamp(15px, 1.15vw, 20px); }
+  #help table { font-size: clamp(17px, 1.3vw, 23px); border-spacing: clamp(18px, 2.4vw, 34px) 10px; }
+  .join-url { font-size: clamp(12px, 0.95vw, 16px); }
+  .room-line { font-size: clamp(15px, 1.15vw, 20px); }
+  .tv-lobby { padding: clamp(20px, 3.2vmin, 52px); gap: clamp(18px, 2.2vw, 32px); }
+  .lobby-left, .lobby-right { padding: clamp(20px, 2.6vmin, 40px); }
+  .lobby-head h2 { font-size: clamp(26px, 2.8vw, 46px); }
+  .player-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(180px, 14vw, 250px), 1fr)); gap: clamp(10px, 1.2vh, 16px); }
+  .player-grid.many { grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 11vw, 200px), 1fr)); }
+  .player-card { padding: clamp(10px, 1.4vh, 16px); gap: 12px; }
+  .player-card .p-name { font-size: clamp(16px, 1.25vw, 22px); }
+  .player-card .p-sub { font-size: clamp(12px, 0.85vw, 15px); }
+  .tv-stage { padding: clamp(16px, 2.4vmin, 36px) clamp(18px, 3vmin, 52px) clamp(16px, 2vmin, 30px); gap: clamp(10px, 1.4vh, 18px); }
+  .tv-top { gap: 14px; }
+  .pill, .tv-progress { font-size: clamp(14px, 1vw, 18px); padding: 10px 18px; }
+  .stage-grid { grid-template-columns: minmax(200px, 260px) 1fr; gap: clamp(12px, 1.6vw, 22px); }
+  .stage-grid.many { grid-template-columns: minmax(280px, 360px) 1fr; }
+  .scoreboard { padding: clamp(12px, 1.4vh, 18px); gap: 8px; }
+  .score-row { padding: 8px 10px; gap: 10px; }
+  .score-row .score-name { font-size: clamp(14px, 1.05vw, 18px); }
+  .score-row .score-pts { font-size: clamp(18px, 1.4vw, 24px); }
+  .score-row .avatar { width: clamp(32px, 2.4vw, 40px); height: clamp(32px, 2.4vw, 40px); font-size: clamp(14px, 1.05vw, 18px); }
+  .scoreboard.many #score-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .scoreboard.many .score-row { padding: 6px 8px; gap: 7px; border-radius: 10px; }
+  .scoreboard.many .score-row .avatar { width: 26px; height: 26px; font-size: 12px; }
+  .scoreboard.many .score-row .score-name { font-size: clamp(12px, 0.9vw, 15px); }
+  .scoreboard.many .score-row .score-pts { font-size: clamp(15px, 1.1vw, 19px); }
+  .scoreboard.many .score-row.judge::after { content: "J"; font-size: 9px; letter-spacing: 0; }
+  .table-head h2 { font-size: clamp(20px, 2vw, 32px); }
+  .wait-title { font-size: clamp(14px, 1.05vw, 18px); }
+  .wait-chip { font-size: clamp(14px, 1.05vw, 18px); padding: 8px 14px 8px 8px; }
+  .wait-chip .avatar { width: 30px; height: 30px; font-size: 14px; }
+  .bc-brand { font-size: clamp(12px, 0.9vw, 15px); }
+  .bc-foot { font-size: clamp(11px, 0.8vw, 14px); }
+  .submissions.many { gap: clamp(8px, 1vw, 14px); }
+  .submissions.many .paper-card { width: clamp(128px, 11vw, 172px); min-height: clamp(108px, 15vh, 150px); padding: 16px 12px 12px; }
+  .submissions.many .card-text { font-size: clamp(13px, 1.05vw, 16px); }
+  .submissions.many .sub-letter { min-width: 24px; height: 24px; font-size: 13px; }
+  .hint.center { font-size: clamp(14px, 1.05vw, 18px); }
+  #over > div { width: min(94vw, 980px); }
+  #over-ranking { max-height: 48vh; overflow: auto; padding-right: 4px; }
+  #over-ranking.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #over-ranking.many .rank-row { padding: 8px 12px; gap: 8px; }
+  #over-ranking.many .rank-row .rank-name { font-size: clamp(14px, 1.05vw, 18px); }
+  #over-ranking.many .rank-row .rank-pts { font-size: clamp(16px, 1.2vw, 20px); }
+  .rank-row .rank-name { font-size: clamp(16px, 1.2vw, 21px); }
+  .rank-row .rank-pts { font-size: clamp(18px, 1.4vw, 24px); }
+
+  /* Remote / D-pad focus ring */
+  #title button:focus, #title input:focus, #title a:focus,
+  #over button:focus, #over a:focus,
+  #tv button:focus, #tv a:focus, #tv .paper-card:focus {
+    outline: 4px solid var(--accent);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 24%, transparent), 0 14px 34px color-mix(in srgb, var(--background) 65%, black);
+  }
+  #tv .paper-card:focus { transform: translateY(-4px) scale(1.02); }
+
+  /* ---------- Remote player browser: main screen + own hand ---------- */
+  #phone-inner { max-width: 1560px; }
+  .remote-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr); gap: clamp(12px, 1.4vw, 22px); }
+  .remote-stage { min-height: 0; overflow: auto; background: var(--panel-bg); border: 1px solid var(--line); border-radius: 20px; padding: clamp(14px, 1.6vw, 24px); display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.4vh, 16px); backdrop-filter: blur(10px); }
+  .remote-stage-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .remote-stage .table-head { text-align: center; }
+  .remote-stage .table-head h2 { margin: 4px 0 0; font-size: clamp(18px, 1.7vw, 26px); letter-spacing: -0.5px; }
+  .remote-stage .black-card { width: 100%; max-width: 620px; min-height: clamp(130px, 19vh, 210px); padding: clamp(16px, 1.8vw, 26px); }
+  .remote-stage .black-card.small { min-height: 0; padding: 12px 18px; }
+  .remote-stage .black-card.small .bc-text { font-size: clamp(15px, 1.35vw, 20px); }
+  .remote-stage .bc-text { font-size: clamp(19px, 2vw, 30px); }
+  .remote-scores { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .remote-score { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--foreground) 5%, transparent); font-size: clamp(11px, 0.85vw, 14px); font-weight: 700; white-space: nowrap; }
+  .remote-score .avatar { width: 24px; height: 24px; font-size: 11px; }
+  .remote-score b { color: var(--accent); }
+  .remote-score.judge { border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+  .remote-score.me { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .remote-lobby-grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .remote-lobby-grid .player-card { padding: 10px 12px; gap: 10px; }
+  .remote-lobby-grid .player-card .p-name { font-size: clamp(14px, 1.1vw, 18px); }
+  .remote-stage .wait-panel { max-width: 100%; }
+  .remote-stage .wait-players { gap: 6px; }
+  .remote-stage .wait-chip { font-size: clamp(12px, 0.95vw, 15px); padding: 6px 11px 6px 6px; }
+  .remote-stage .wait-chip .avatar { width: 24px; height: 24px; font-size: 11px; }
+  .remote-stage .submissions { gap: 10px; }
+  .remote-stage .paper-card { width: clamp(140px, 13vw, 200px); min-height: clamp(110px, 16vh, 170px); padding: 16px 14px 12px; }
+  .remote-stage .paper-card .card-text { font-size: clamp(14px, 1.15vw, 18px); }
+  .remote-stage .paper-card.static { cursor: default; }
+  .remote-stage .paper-card.static:hover { transform: none; border-color: transparent; }
+  .remote-stage .winner-paper { width: clamp(160px, 15vw, 220px); min-height: 130px; }
+  .remote-stage .others { max-width: 360px; }
+  .remote-stage .rank-row { width: 100%; }
+  .remote-ranking { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .remote-hand { min-height: 0; display: flex; flex-direction: column; }
+  .remote-hand-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 4px 8px; flex: 0 0 auto; }
+  .remote-hand-head .p-score { font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--foreground) 75%, var(--background)); }
+  .remote-hand-head .p-score b { color: var(--accent); font-size: 16px; }
+  .remote-hand .phone-scroll { flex: 1; min-height: 0; }
+
+  @media (max-width: 900px) {
+    #phone-inner { max-width: 720px; }
+    .remote-shell { grid-template-columns: 1fr; grid-template-rows: minmax(0, 34vh) minmax(0, 1fr); gap: 8px; }
+    .remote-stage { padding: 10px 12px; border-radius: 14px; gap: 8px; }
+    .remote-stage .black-card { min-height: 0; padding: 12px 14px; border-radius: 14px; }
+    .remote-stage .bc-text { font-size: 16px; }
+    .remote-stage .table-head h2 { font-size: 16px; }
+    .remote-stage .paper-card { width: clamp(110px, 29vw, 150px); min-height: 96px; padding: 12px 10px; }
+    .remote-stage .paper-card .card-text { font-size: 13px; }
+    .remote-lobby-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    .remote-score { font-size: 10px; padding: 3px 7px 3px 4px; }
+    .remote-score .avatar { width: 20px; height: 20px; font-size: 10px; }
+  }
+
+  /* Fallbacks for older TV browsers without color-mix */
+  @supports not (color: color-mix(in srgb, red, blue)) {
+    body.theme-dark, body.theme-light {
+      --paper-bg: var(--foreground); --paper-fg: var(--background);
+      --ink-bg: var(--background); --ink-fg: var(--foreground);
+      --panel-bg: var(--background); --line: var(--muted);
+    }
+    body::after { display: none; }
+    .screen { background: var(--background); }
+    .lobby-left, .lobby-right, .scoreboard, .table-area, .join-url, .pill, .tv-progress, .phone-panel { background: var(--background); border-color: var(--muted); }
+    .player-card, .score-row, .rank-row, .phone-rank-row, .btn { border-color: var(--muted); }
+    .btn { background: transparent; color: var(--foreground); }
+    .btn.primary, #phase-bar { background: var(--accent); color: var(--background); }
+  }
+
+  @media (max-width: 820px) {
+    .stage-grid, .stage-grid.many { grid-template-columns: 1fr; }
+    #over-ranking.many { grid-template-columns: 1fr; }
+    .screen > div { padding: 22px 18px; }
+  }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
      three.min.js beside the games, since a page opened from a file can load a
      script next to it but not a module. -->
-<script src="./three.min.js"></script>
+<script src="../three.min.js"></script>
 </head>
 <body>
 <div id="hud"><span id="score">0</span><span class="dim">BEST <span id="best">—</span></span></div>
 
 <div id="title" class="screen show"><div>
-  <div class="kicker">PARTY GAME · TV + MÓVILES</div>
+  <div class="kicker">PARTY GAME · TV + MÓVILES · 3–16 JUGADORES</div>
   <h1>MALA<br><span>LECHE</span></h1>
   <p class="tagline">El juego de cartas donde la peor respuesta gana.<br>La TV pone la pregunta. Tu móvil, la maldad.</p>
   <div class="title-actions">
@@ -240,7 +388,7 @@
       <button class="btn" id="join-code-btn">UNIRSE</button>
     </div>
   </div>
-  <p class="hint"><span class="key">Space</span> crear lobby · <span class="key">?</span> controles · <span class="key">M</span> sonido · los jugadores entran con el QR desde el móvil</p>
+  <p class="hint"><span class="key">Space</span> crear lobby · <span class="key">← ↑ ↓ →</span> mover · <span class="key">Enter</span> elegir · <span class="key">?</span> controles · <span class="key">M</span> música/sonido · cada jugador entra con el QR o código desde su navegador</p>
 </div></div>
 
 <div id="paused" class="screen"><div>
@@ -267,13 +415,14 @@
   <table>
     <tr><td class="key">Space</td><td>Crear lobby · añadir bot · empezar · saltar</td></tr>
     <tr><td class="key">← → / A D</td><td>El juez mueve la selección en la TV</td></tr>
-    <tr><td class="key">Enter</td><td>Confirmar respuesta ganadora</td></tr>
+    <tr><td class="key">↑ ↓ ← → / D-pad</td><td>Mover el foco por botones y cartas (mando TV)</td></tr>
+    <tr><td class="key">Enter / OK</td><td>Confirmar respuesta ganadora o pulsar el botón seleccionado</td></tr>
     <tr><td class="key">Esc / P</td><td>Pausa, reanudar, volver a la lista</td></tr>
     <tr><td class="key">Q</td><td>Volver a Game Vibes</td></tr>
-    <tr><td class="key">M</td><td>Sonido on / off</td></tr>
+    <tr><td class="key">M</td><td>Música y sonido on / off</td></tr>
     <tr><td class="key">?</td><td>Esta ayuda</td></tr>
   </table>
-  <p class="dim">Los móviles escanean el QR del lobby y juegan su mano.</p>
+  <p class="dim">Cada jugador entra con el QR o el código y ve la pantalla principal + su mano.</p>
   <p class="dim">Pulsa cualquier tecla para cerrar</p>
 </div></div>
 
@@ -288,12 +437,12 @@
         <button class="btn small" id="copy-url-btn">COPIAR ENLACE</button>
         <a class="btn small" id="open-phone-link" target="_blank" rel="noopener">ABRIR MÓVIL ↗</a>
       </div>
-      <p class="hint small" id="lan-hint">Escanea el QR con el móvil o abre el enlace en otra pestaña para entrar.</p>
+      <p class="hint small" id="lan-hint">Escanea el QR o abre el enlace en el navegador de cada jugador para entrar.</p>
     </div>
     <div class="lobby-right">
       <div class="lobby-head">
         <div>
-          <div class="kicker">JUGADORES <span id="player-count">0</span>/10</div>
+          <div class="kicker">JUGADORES <span id="player-count">0</span>/<span id="player-max">16</span></div>
           <h2>¿Quién se atreve?</h2>
         </div>
         <div class="lobby-btns">
@@ -303,7 +452,7 @@
       </div>
       <div id="lobby-players" class="player-grid"></div>
       <div class="lobby-foot">
-        <p class="hint">Mínimo 3 jugadores · se juega a <b id="lobby-target">5</b> puntos · la TV muestra la mesa y cada móvil su mano.</p>
+        <p class="hint">Mínimo 3 jugadores · hasta 16 · se juega a <b id="lobby-target">5</b> puntos · la TV muestra la mesa y cada móvil su mano.</p>
         <button class="btn primary big" id="start-game-btn" disabled>EMPEZAR PARTIDA</button>
         <p class="hint small"><span class="key">Space</span> añade bots si faltan y empieza con 3+ jugadores</p>
       </div>
@@ -647,8 +796,15 @@ const BLACK = [
   { t: 'En el altar, en vez de los votos, dije ____ y ____.', p: 2 },
 ];
 
-const BOT_NAMES = ['Paco', 'Lola', 'Mari', 'Toño', 'Bea', 'Chus', 'Rocío', 'Manolo', 'Pili', 'Kike'];
-const PLAYER_COLORS = [PALETTE.accent, PALETTE.red, PALETTE.green, PALETTE.yellow, PALETTE.blue, PALETTE.magenta, PALETTE.cyan, PALETTE.orange];
+const BOT_NAMES = ['Paco', 'Lola', 'Mari', 'Toño', 'Bea', 'Chus', 'Rocío', 'Manolo', 'Pili', 'Kike', 'Curro', 'Nines', 'Berto', 'Chelo', 'Quique', 'Marisa'];
+const PLAYER_COLORS = [
+  PALETTE.accent, PALETTE.red, PALETTE.green, PALETTE.yellow, PALETTE.blue, PALETTE.magenta, PALETTE.cyan, PALETTE.orange,
+  mixHex(PALETTE.accent, PALETTE.green, 0.5), mixHex(PALETTE.red, PALETTE.yellow, 0.5),
+  mixHex(PALETTE.magenta, PALETTE.cyan, 0.5), mixHex(PALETTE.orange, PALETTE.blue, 0.5),
+  mixHex(PALETTE.green, PALETTE.yellow, 0.5), mixHex(PALETTE.red, PALETTE.cyan, 0.5),
+  mixHex(PALETTE.accent, PALETTE.yellow, 0.5), mixHex(PALETTE.magenta, PALETTE.orange, 0.5),
+];
+const MAX_PLAYERS = 16;
 const HAND_SIZE = 8, TARGET = 5, SUBMIT_LIMIT = 75, REVEAL_TIME = 4.2;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const channelKey = (room, kind) => `mala-leche:${room}:${kind}`;
@@ -696,6 +852,94 @@ function toast(message) {
 
 document.body.classList.add(PALETTE.mode === 'light' ? 'theme-light' : 'theme-dark');
 
+// ---------- background music (synthesized, loops after the first interaction) ----------
+const MUSIC = { started: false, timer: null, step: 0, next: 0, gain: null, noise: null };
+const MUSIC_STEP = 60 / 108 / 4;               // 16th notes at 108 BPM
+const MUSIC_CHORDS = [
+  { bass: 45, notes: [57, 60, 64] },           // Am
+  { bass: 41, notes: [53, 57, 60] },           // F
+  { bass: 48, notes: [60, 64, 67] },           // C
+  { bass: 43, notes: [55, 59, 62] },           // G
+];
+const MUSIC_BASS = [0, -1, 0, -1, 0, -1, 7, -1, 0, -1, 0, -1, 12, -1, 7, 3];
+const MUSIC_PLUCK = [null, null, 1, null, null, 2, null, null, 0, null, null, 2, null, 1, null, null];
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+function musicBuffer() {
+  if (MUSIC.noise || !_audio) return MUSIC.noise;
+  const len = Math.ceil(_audio.sampleRate * 0.2);
+  const buf = _audio.createBuffer(1, len, _audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  MUSIC.noise = buf;
+  return buf;
+}
+function musicTone(freq, t, dur, type, vol, slideTo) {
+  const osc = _audio.createOscillator(), g = _audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g).connect(MUSIC.gain);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+function musicNoise(t, dur, vol, freq, type) {
+  const src = _audio.createBufferSource();
+  src.buffer = musicBuffer();
+  const filt = _audio.createBiquadFilter();
+  filt.type = type || 'highpass';
+  filt.frequency.value = freq;
+  const g = _audio.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filt).connect(g).connect(MUSIC.gain);
+  src.start(t);
+  src.stop(t + dur + 0.02);
+}
+function musicScheduleStep(step, t) {
+  const bar = Math.floor(step / 16) % MUSIC_CHORDS.length;
+  const s = step % 16;
+  const chord = MUSIC_CHORDS[bar];
+  const b = MUSIC_BASS[s];
+  if (b >= 0) musicTone(mtof(chord.bass + b), t, 0.17, 'triangle', 0.16);
+  if (s === 0 || s === 8 || s === 11) musicTone(120, t, 0.11, 'sine', 0.22, 48);
+  if (s === 4 || s === 12) musicNoise(t, 0.09, 0.085, 1800, 'bandpass');
+  if (s % 2 === 1) musicNoise(t, 0.035, 0.03, 7000, 'highpass');
+  if (s === 0) chord.notes.forEach((n, i) => musicTone(mtof(n), t + i * 0.018, 1.15, 'triangle', 0.045));
+  const p = MUSIC_PLUCK[s];
+  if (p != null) musicTone(mtof(chord.notes[p % chord.notes.length] + 12), t, 0.22, 'square', 0.03);
+}
+function musicTick() {
+  if (!_audio || _audio.state !== 'running' || mode === 'client') return;
+  if (_muted) { MUSIC.next = 0; return; }
+  const now = _audio.currentTime;
+  if (!MUSIC.next || MUSIC.next < now) MUSIC.next = now + 0.05;
+  while (MUSIC.next < now + 0.2) {
+    musicScheduleStep(MUSIC.step, MUSIC.next);
+    MUSIC.step = (MUSIC.step + 1) % 64;
+    MUSIC.next += MUSIC_STEP;
+  }
+}
+function ensureMusic() {
+  if (mode === 'client' || !_audio) return;
+  if (!MUSIC.started) {
+    try {
+      MUSIC.gain = _audio.createGain();
+      MUSIC.gain.gain.value = _muted ? 0 : 0.65;
+      MUSIC.gain.connect(_audio.destination);
+      MUSIC.started = true;
+      MUSIC.timer = setInterval(musicTick, 60);
+    } catch { MUSIC.started = false; return; }
+  }
+  if (MUSIC.gain) {
+    const target = _muted ? 0 : (state === 'paused' ? 0.32 : 0.65);
+    try { MUSIC.gain.gain.setTargetAtTime(target, _audio.currentTime, 0.08); } catch {}
+  }
+}
+
 // ---------- multiplayer state ----------
 let mode = null;            // 'host' | 'client'
 let G = null;               // authoritative state on the TV
@@ -734,6 +978,25 @@ function probePublicBase() {
       if (mode === 'host' && G && G.phase === 'lobby') renderLobby();
     });
 }
+function hashParams() { return new URLSearchParams(location.hash.slice(1)); }
+function hashRoomCodes() {
+  const p = hashParams();
+  const norm = v => String(v || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const join = norm(p.get('join'));
+  const game = norm(p.get('game') || p.get('room') || p.get('code'));
+  return { join: join.length === 4 ? join : '', game: game.length === 4 ? game : '' };
+}
+function updateHash(changes) {
+  const p = hashParams();
+  for (const [key, value] of Object.entries(changes)) {
+    if (value == null || value === '') p.delete(key);
+    else p.set(key, value);
+  }
+  const qs = p.toString();
+  const url = location.pathname + location.search + (qs ? '#' + qs : '');
+  try { history.replaceState(null, '', url); }
+  catch { try { location.hash = qs; } catch {} }
+}
 function makeLocalJoinUrl(room) { return location.href.split('#')[0] + '#join=' + room; }
 function makeJoinUrl(room) {
   if (isLoopbackHost() && PUBLIC_JOIN_BASE && publicAvailable) return PUBLIC_JOIN_BASE + '#join=' + room;
@@ -742,7 +1005,7 @@ function makeJoinUrl(room) {
 function updateLobbyHint() {
   const el = $('lan-hint'); if (!el) return;
   const phoneOk = !isLoopbackHost() || (PUBLIC_JOIN_BASE && publicAvailable);
-  const how = phoneOk ? 'Escanea el QR con tu móvil' : 'Abre el enlace en otra pestaña del navegador';
+  const how = phoneOk ? 'Escanea el QR o abre el enlace en el navegador de cada jugador' : 'Abre el enlace en otra pestaña del navegador';
   const net = relayStatus === 'online' ? 'sincronización online lista' : relayStatus === 'connecting' ? 'conectando sincronización online…' : 'sin conexión online: solo pestañas de este navegador';
   el.textContent = `${how} · ${net}.`;
 }
@@ -974,7 +1237,7 @@ function joinPlayer(msg) {
     p.name = name;
     p.connected = true;
   } else {
-    if (G.players.length >= 10) { sendReject(msg.id, 'La sala está llena'); return; }
+    if (G.players.length >= MAX_PLAYERS) { sendReject(msg.id, `La sala está llena (${MAX_PLAYERS} jugadores)`); return; }
     p = { id: msg.id, name, colorIdx: G.players.length, isBot: false, score: 0, hand: [], submitted: null, botAt: 0, connected: true };
     G.players.push(p);
     sound(660, 0.07, 'triangle', 880, 0.06);
@@ -984,7 +1247,7 @@ function joinPlayer(msg) {
 
 function addBot() {
   if (!G || G.phase !== 'lobby') return;
-  if (G.players.length >= 10) { toast('Sala llena (10 jugadores)'); return; }
+  if (G.players.length >= MAX_PLAYERS) { toast(`Sala llena (${MAX_PLAYERS} jugadores)`); return; }
   const used = new Set(G.players.map(p => p.name));
   let label = 'Bot';
   for (let n = 0; n < BOT_NAMES.length; n++) {
@@ -1147,6 +1410,7 @@ function rematch() {
 
 function closeLobby() {
   if (G && !FIXED_SEED) saved.remove('room');
+  updateHash({ game: null, room: null, code: null });
   if (hostBus) { try { hostBus.close(); } catch {} hostBus = null; }
   if (hostRelay) { try { hostRelay.close(); } catch {} hostRelay = null; }
   relayStatus = 'idle';
@@ -1235,6 +1499,8 @@ function renderLobby() {
   $('lobby-target').textContent = G.target;
   if ($('qr-canvas').dataset.room !== G.room) renderQR(url, G.room);
   $('player-count').textContent = G.players.length;
+  if ($('player-max')) $('player-max').textContent = MAX_PLAYERS;
+  $('lobby-players').classList.toggle('many', G.players.length > 10);
   const cells = G.players.map(p => `
     <div class="player-card">
       ${avatarHtml(p, 'lg')}
@@ -1311,6 +1577,9 @@ function renderSubmissionText(cards) {
 function renderScores() {
   const judge = G.players[G.judgeIdx];
   const winnerId = G.phase === 'reveal' && G.lastResult ? G.lastResult.winnerId : null;
+  const many = G.players.length > 8;
+  $('stage-view').querySelector('.scoreboard')?.classList.toggle('many', many);
+  $('stage-view').querySelector('.stage-grid')?.classList.toggle('many', many);
   $('score-list').innerHTML = G.players.map(p => `
     <div class="score-row ${p === judge ? 'judge' : ''} ${p.id === winnerId ? 'won' : ''}">
       ${avatarHtml(p)}
@@ -1353,7 +1622,7 @@ function renderStage() {
         <h2>${escapeHtml(judge?.name || '')} ${judge?.isBot ? 'está eligiendo…' : 'elige la respuesta ganadora'}</h2>
       </div>
       ${renderBlackCard(G.black, { small: true })}
-      <div class="submissions" id="submissions">
+      <div class="submissions ${G.submissions.length > 8 ? 'many' : ''}" id="submissions">
         ${G.submissions.map((s, i) => `
           <button class="paper-card sub-card ${i === G.selectedIdx ? 'selected' : ''}" data-sub="${s.id}" data-idx="${i}">
             <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
@@ -1390,10 +1659,13 @@ function updateHostJudgeSelection() {
   if (!G || G.phase !== 'judge') return;
   const cards = document.querySelectorAll('#submissions .sub-card');
   cards.forEach((el, i) => el.classList.toggle('selected', i === G.selectedIdx));
+  const sel = cards[G.selectedIdx];
+  if (sel) { try { sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch {} }
 }
 
 function renderRanking() {
   if (!G || !G.finalRanking) return;
+  $('over-ranking').classList.toggle('many', G.finalRanking.length > 8);
   $('over-ranking').innerHTML = G.finalRanking.map((p, i) => `
     <div class="rank-row ${i === 0 ? 'first' : ''}">
       <span class="rank-pos">${i + 1}º</span>
@@ -1501,12 +1773,110 @@ function phoneBlackPrompt(black, meta) {
   </div>`;
 }
 
+function remoteBlackCard(black, round, opts = {}) {
+  if (!black) return '';
+  const parts = String(black.text).split('____');
+  let body = '';
+  for (let i = 0; i < parts.length; i++) {
+    body += escapeHtml(parts[i]);
+    if (i < parts.length - 1) {
+      const filled = opts.fills ? opts.fills[i] : null;
+      body += filled != null
+        ? `<span class="blank filled">${escapeHtml(filled)}</span>`
+        : '<span class="blank">?</span>';
+    }
+  }
+  const pips = Array.from({ length: black.pick }, () => '<i class="pip"></i>').join('');
+  return `<div class="black-card ${opts.small ? 'small' : ''}">
+    <div class="bc-brand"><span>MALA LECHE</span><span>RONDA ${round || 0}</span></div>
+    <div class="bc-text">${body}</div>
+    <div class="bc-foot"><span>ELIGE ${black.pick} ${black.pick === 1 ? 'CARTA' : 'CARTAS'}</span><span class="pips">${pips}</span></div>
+  </div>`;
+}
+
+function remoteScores(st, me, judge) {
+  return `<div class="remote-scores">${st.players.map(p => `
+    <span class="remote-score ${judge && judge.id === p.id ? 'judge' : ''} ${p.id === me.id ? 'me' : ''}">
+      ${avatarHtml(p)}${escapeHtml(p.name)} <b>${p.score}</b>${judge && judge.id === p.id ? ' · JUEZ' : ''}
+    </span>`).join('')}</div>`;
+}
+
+function renderRemoteStage(st, me, judge, isJudge) {
+  const round = st.round || 0;
+  const parts = [];
+  parts.push(`<div class="remote-stage-head">
+    <div class="kicker">PANTALLA PRINCIPAL · SALA <b style="color:var(--accent)">${escapeHtml(st.room)}</b></div>
+    <div class="pill">RONDA <b>${round}</b> · A <b>${st.target}</b></div>
+  </div>`);
+  parts.push(remoteScores(st, me, judge));
+  if (st.phase === 'lobby') {
+    parts.push(`<div class="table-head"><span class="kicker">SALA DE ESPERA</span><h2>${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} dentro</h2></div>
+      <div class="remote-lobby-grid">${st.players.map(p => `
+        <div class="player-card">
+          ${avatarHtml(p)}
+          <div><div class="p-name">${escapeHtml(p.name)}</div><div class="p-sub">${p.isBot ? 'BOT · juega solo' : 'JUGADOR conectado'}</div></div>
+        </div>`).join('')}</div>
+      <p class="hint center">Esperando a que el anfitrión empiece la partida…</p>`);
+  } else if (st.phase === 'submit') {
+    const waiting = st.players.filter((_, i) => i !== st.judgeIdx);
+    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · FASE DE RESPUESTAS</span><h2><b style="color:var(--accent)">${escapeHtml(judge ? judge.name : '—')}</b> es el juez</h2></div>
+      ${remoteBlackCard(st.black, round)}
+      <div class="wait-panel">
+        <div class="wait-title">ESPERANDO RESPUESTAS <span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="wait-players">${waiting.map(p => `
+          <span class="wait-chip ${p.submitted ? 'done' : ''}">
+            ${avatarHtml(p)}${escapeHtml(p.name)}<span class="tick">${p.submitted ? '✓' : ''}</span>
+          </span>`).join('')}</div>
+      </div>
+      <p class="hint center">Las respuestas se revelan todas juntas cuando termina la fase de envío.</p>`);
+  } else if (st.phase === 'judge') {
+    const canPick = isJudge && !P.picked;
+    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · CARTAS REVELADAS</span><h2>${escapeHtml(judge?.name || '')} ${isJudge ? 'elige tu favorita' : 'está eligiendo…'}</h2></div>
+      ${remoteBlackCard(st.black, round, { small: true })}
+      <div class="submissions">${st.submissions.map((s, i) => {
+        const inner = `<span class="sub-letter">${String.fromCharCode(65 + i)}</span><span class="card-text">${renderSubmissionText(s.cards)}</span>`;
+        return canPick
+          ? `<button class="paper-card sub-card" data-act="pick" data-sub="${s.id}">${inner}</button>`
+          : `<div class="paper-card static">${inner}</div>`;
+      }).join('')}</div>
+      <p class="hint center">${isJudge ? (P.picked ? 'Enviando elección…' : 'Elige la ganadora aquí o en tu mano.') : 'Todas las cartas están reveladas; espera la decisión del juez.'}</p>`);
+  } else if (st.phase === 'reveal' && st.lastResult) {
+    const res = st.lastResult;
+    const subs = st.submissions.filter(s => s.id !== st.winnerSubmissionId);
+    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · RESULTADO</span></div>
+      <div class="win-grid">
+        <div class="win-main">
+          ${remoteBlackCard(st.black, round, { fills: res.texts })}
+          <div class="winner-badge">+1 PUNTO PARA ${escapeHtml(res.winnerName)}</div>
+        </div>
+        <div class="win-side">
+          <div class="kicker">EL JUEZ ELIGIÓ</div>
+          <div class="paper-card winner-paper"><span class="card-text">${renderSubmissionText(res.cards)}</span><span class="winner-name">— ${escapeHtml(res.winnerName)}</span></div>
+          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => WHITE[id]).join(' + '))}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+      <p class="hint center">Siguiente ronda en unos segundos…</p>`);
+  } else if (st.phase === 'over') {
+    const ranking = st.finalRanking || [...st.players].sort((a, b) => b.score - a.score);
+    const winner = ranking[0];
+    parts.push(`<div class="table-head"><span class="kicker">FIN DE LA PARTIDA</span><h2>${winner ? '¡GANA ' + escapeHtml(winner.name) + '!' : 'Fin'}</h2></div>
+      <div class="remote-ranking">${ranking.map((p, i) => `
+        <div class="rank-row ${i === 0 ? 'first' : ''} ${p.name === me.name ? 'me' : ''}">
+          <span class="rank-pos">${i + 1}º</span>${avatarHtml(p)}<span class="rank-name">${escapeHtml(p.name)}</span><span class="rank-pts">${p.score}</span>
+        </div>`).join('')}</div>`);
+  } else {
+    parts.push('<div class="table-head"><h2>Esperando a la TV…</h2></div>');
+  }
+  return parts.join('');
+}
+
 function renderPhone() {
   if (mode !== 'client' || !P) return;
   const root = $('phone-inner');
   const active = document.activeElement;
   const keepFocus = active && active.id === 'phone-name';
   const prevScroll = root.querySelector('.phone-scroll')?.scrollTop || 0;
+  const prevStageScroll = root.querySelector('.remote-stage')?.scrollTop || 0;
   const st = P.state;
   let html = '';
 
@@ -1556,10 +1926,10 @@ function renderPhone() {
   let body = '';
 
   if (st.phase === 'lobby') {
-    body = `<div class="phone-scroll"><div class="phone-panel" style="margin-top:16px">
+    body = `<div class="phone-scroll"><div class="phone-panel" style="margin-top:10px">
       ${avatarHtml(me, 'lg')}
       <h2>${escapeHtml(me.name)}</h2>
-      <p>Estás dentro. Mira la TV: la partida empieza cuando el anfitrión pulse empezar.</p>
+      <p>Estás dentro. La partida empieza cuando el anfitrión pulse empezar.</p>
       <p class="hint">${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} en la sala · se juega a ${st.target} puntos</p>
     </div></div>`;
   } else if (st.phase === 'submit') {
@@ -1569,7 +1939,7 @@ function renderPhone() {
         <div class="phone-panel">
           <div class="kicker">ERES EL JUEZ</div>
           <h2>Los demás están respondiendo</h2>
-          <p>Cuando la TV muestre las cartas, elige tu favorita desde aquí o con el mando de la TV.</p>
+          <p>Cuando terminen todas las respuestas se revelarán las cartas juntas y elegirás tu favorita desde aquí o con el mando de la TV.</p>
           <p class="hint">${st.players.filter(p => p.submitted).length}/${st.players.length - 1} respuestas recibidas</p>
         </div>
       </div>`;
@@ -1582,7 +1952,7 @@ function renderPhone() {
           <div class="kicker">CARTA ENVIADA</div>
           <h2>Buena maldad</h2>
           <div class="sent-card">${me.submitted.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
-          <p>Mira la TV. Esperando respuestas: <b>${sent}/${others.length}</b></p>
+          <p>Mira la pantalla principal. Esperando respuestas: <b>${sent}/${others.length}</b></p>
           <div class="spinner" style="margin:14px auto 0"></div>
         </div>
       </div>`;
@@ -1629,7 +1999,7 @@ function renderPhone() {
           <div class="kicker">FASE DE JUICIO</div>
           <h2>${judge ? escapeHtml(judge.name) : 'El juez'} está eligiendo…</h2>
           ${me.submitted ? `<div class="sent-card">${me.submitted.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>` : ''}
-          <p>Mira la TV para ver las respuestas finalistas.</p>
+          <p>Mira la pantalla principal: todas las respuestas ya están reveladas.</p>
           <div class="spinner" style="margin:14px auto 0"></div>
         </div>
       </div>`;
@@ -1659,20 +2029,26 @@ function renderPhone() {
           <span class="pts">${p.score}</span>
         </div>`).join('')}
       </div>
-      <p>Mira la TV para la revancha o para abrir una sala nueva.</p>
+      <p>Mira la pantalla principal para la revancha o para abrir una sala nueva.</p>
     </div></div>`;
   } else {
     body = '<div class="phone-scroll"><div class="phone-panel"><p>Esperando a la TV…</p></div></div>';
   }
 
   const key = `${st.round}:${st.phase}:${st.judgeIdx}`;
-  root.innerHTML = header + body;
+  const mainHtml = renderRemoteStage(st, me, judge, isJudge);
+  root.innerHTML = header + `<div class="remote-shell">
+    <section class="remote-stage" aria-label="Pantalla principal">${mainHtml}</section>
+    <section class="remote-hand" aria-label="Tu mano">
+      <div class="remote-hand-head"><span class="kicker">TU MANO</span><span class="p-score">${escapeHtml(me.name)} · <b>${me.score}</b> pts</span></div>
+      ${body}
+    </section>
+  </div>`;
   P.lastPhaseKey = key;
   const scroller = root.querySelector('.phone-scroll');
-  if (scroller) {
-    scroller.scrollTop = prevScroll;
-    // if selection changed via state (not tap), keep visible enough
-  }
+  if (scroller) scroller.scrollTop = prevScroll;
+  const stageEl = root.querySelector('.remote-stage');
+  if (stageEl) stageEl.scrollTop = prevStageScroll;
   updatePhoneSubmitButton(me);
 }
 
@@ -1738,9 +2114,8 @@ function pickFromPhone(subId) {
 
 // ---------- boot / reset ----------
 function boot() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  const join = (params.get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-  if (join.length === 4) {
+  const { join, game } = hashRoomCodes();
+  if (join) {
     startClient(join);
     return;
   }
@@ -1748,12 +2123,13 @@ function boot() {
   probePublicBase();
   if (!FIXED_SEED) {
     const savedRoom = saved.get('room', null);
-    if (savedRoom && typeof savedRoom === 'object' && savedRoom.room && Array.isArray(savedRoom.players) && savedRoom.phase && savedRoom.phase !== 'over') {
+    if (savedRoom && typeof savedRoom === 'object' && savedRoom.room && Array.isArray(savedRoom.players) && savedRoom.phase && savedRoom.phase !== 'over' && (!game || savedRoom.room === game)) {
       G = savedRoom;
       if (G.target == null) G.target = TARGET;
       if (G.phase === 'judge' && Array.isArray(G.submissions)) {
         G.selectedIdx = Math.min(G.selectedIdx || 0, Math.max(0, G.submissions.length - 1));
       }
+      updateHash({ join: null, game: G.room });
       bindHostBus();
       show('playing');
       renderHost();
@@ -1761,6 +2137,7 @@ function boot() {
       return;
     }
   }
+  if (game) { createLobby(game); return; }
   // Wait on the title screen.
 }
 
@@ -1770,13 +2147,18 @@ function reset() {
   createLobby();
 }
 
-function createLobby() {
+function createLobby(forceRoom) {
   mode = 'host';
   probePublicBase();
   let room = '';
-  do {
-    room = Array.from({ length: 4 }, () => ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)]).join('');
-  } while (room === G?.room);
+  const wanted = String(forceRoom || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (wanted.length === 4) room = wanted;
+  else {
+    do {
+      room = Array.from({ length: 4 }, () => ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)]).join('');
+    } while (room === G?.room);
+  }
+  updateHash({ join: null, room: null, code: null, game: room });
   G = {
     room, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
     players: [], submissions: [], black: null, whiteDeck: [], blackDeck: [], discard: [],
@@ -1970,6 +2352,7 @@ function resized() {
 }
 
 function draw(dt) {
+  ensureMusic();
   BG.t += dt;
   for (const c of BG.cards) {
     const b = c.base;
@@ -1988,6 +2371,95 @@ function draw(dt) {
 }
 
 // ---------- input & UI events ----------
+// TV remote / D-pad spatial navigation between visible buttons on the host screens.
+function tvControls() {
+  let root = null;
+  if (state === 'title') root = $('title');
+  else if (state === 'won' || state === 'over') root = $('over');
+  else if (state === 'playing' && mode === 'host' && G && G.phase === 'lobby') root = $('lobby-view');
+  if (!root) return [];
+  return Array.from(root.querySelectorAll('button, a[href], input')).filter(el => {
+    if (el.disabled) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return false;
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden';
+  });
+}
+function tvNextControl(list, cur, anchorRect, code) {
+  const cx = anchorRect ? anchorRect.left + anchorRect.width / 2 : innerWidth / 2;
+  const cy = anchorRect ? anchorRect.top + anchorRect.height / 2 : innerHeight / 2;
+  let best = null, bestScore = Infinity, fallback = null, fallbackScore = Infinity;
+  for (const el of list) {
+    if (el === cur) continue;
+    const r = el.getBoundingClientRect();
+    const ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+    const dx = ex - cx, dy = ey - cy;
+    const dist = Math.abs(dx) + Math.abs(dy);
+    if (dist < fallbackScore) { fallbackScore = dist; fallback = el; }
+    let primary, secondary;
+    if (code === 'ArrowLeft') { if (dx > -8) continue; primary = -dx; secondary = Math.abs(dy) * 1.8; }
+    else if (code === 'ArrowRight') { if (dx < 8) continue; primary = dx; secondary = Math.abs(dy) * 1.8; }
+    else if (code === 'ArrowUp') { if (dy > -8) continue; primary = -dy; secondary = Math.abs(dx) * 1.8; }
+    else { if (dy < 8) continue; primary = dy; secondary = Math.abs(dx) * 1.8; }
+    const score = primary + secondary;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  return best || fallback;
+}
+function tvKey(event) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const code = event.code;
+  const arrow = code === 'ArrowLeft' || code === 'ArrowRight' || code === 'ArrowUp' || code === 'ArrowDown';
+  const activate = code === 'Enter' || code === 'NumpadEnter' || code === 'Space';
+  if (!arrow && !activate) return;
+  const active = document.activeElement;
+  const tag = active?.tagName;
+  const inInput = tag === 'INPUT' || tag === 'TEXTAREA';
+  if (inInput) {
+    if (code === 'Enter' || code === 'NumpadEnter') {
+      if (active.id === 'join-code-input') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        titleJoin();
+        return;
+      }
+      if (active.id === 'phone-name') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        active.closest('.phone-panel')?.querySelector('[data-act="join"]')?.click();
+        return;
+      }
+    }
+    const vertical = code === 'ArrowUp' || code === 'ArrowDown';
+    if (!(active.id === 'join-code-input' && vertical)) return;
+  }
+  const list = tvControls();
+  if (!list.length) return;
+  if (arrow) {
+    if (inInput && code !== 'ArrowUp' && code !== 'ArrowDown') return;
+    const cur = !inInput && list.includes(active) ? active : null;
+    let next = tvNextControl(list, cur, (inInput ? active : cur)?.getBoundingClientRect(), code);
+    if (!cur && !inInput) {
+      const preferred = state === 'title' ? 'create-btn' : (state === 'won' || state === 'over') ? 'rematch-btn' : 'add-bot-btn';
+      next = list.find(el => el.id === preferred) || list[0];
+    }
+    if (!next) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (inInput) active.blur();
+    try { next.focus({ preventScroll: true }); } catch { next.focus(); }
+    try { next.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch {}
+    _unlockSound();
+  } else {
+    if (inInput || !list.includes(active) || active.disabled) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    _unlockSound();
+    active.click();
+  }
+}
+window.addEventListener('keydown', tvKey, true);
 window.addEventListener('keydown', event => {
   if (event.target && event.target.closest && event.target.closest('input, textarea')) event.stopImmediatePropagation();
 }, true);
@@ -1995,7 +2467,10 @@ window.addEventListener('keydown', event => {
 function titleJoin() {
   const raw = ($('join-code-input').value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   if (raw.length !== 4) { toast('Escribe un código de 4 letras'); return; }
-  location.hash = 'join=' + raw;
+  const p = hashParams();
+  ['game', 'room', 'code'].forEach(k => p.delete(k));
+  p.set('join', raw);
+  location.hash = p.toString();
   location.reload();
 }
 
