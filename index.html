@@ -1,0 +1,2149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mala Leche · Party TV</title>
+<meta name="description" content="Juego de cartas para TV y móviles: crea un lobby, comparte el QR y reparte mala leche">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
+  body.theme-dark {
+    --paper-bg: color-mix(in srgb, var(--foreground) 90%, white);
+    --paper-fg: color-mix(in srgb, var(--background) 70%, black);
+    --ink-bg: color-mix(in srgb, var(--background) 68%, black);
+    --ink-fg: color-mix(in srgb, var(--foreground) 94%, white);
+    --panel-bg: color-mix(in srgb, var(--background) 84%, transparent);
+    --line: color-mix(in srgb, var(--foreground) 15%, transparent);
+  }
+  body.theme-light {
+    --paper-bg: color-mix(in srgb, var(--background) 94%, white);
+    --paper-fg: var(--foreground);
+    --ink-bg: color-mix(in srgb, var(--foreground) 88%, black);
+    --ink-fg: color-mix(in srgb, var(--background) 90%, white);
+    --panel-bg: color-mix(in srgb, var(--background) 86%, transparent);
+    --line: color-mix(in srgb, var(--foreground) 18%, transparent);
+  }
+  body > canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, transparent 18%, color-mix(in srgb, var(--background) 72%, transparent) 100%); }
+  #hud { display: none; }
+  .screen { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 62%, transparent); backdrop-filter: blur(4px); overflow: auto; padding: 24px; }
+  .screen.show { display: grid; }
+  .screen > div { padding: 28px 44px; border-radius: 18px; background: var(--panel-bg); border: 1px solid var(--line); box-shadow: 0 24px 80px color-mix(in srgb, var(--background) 70%, black); }
+  .screen button, .screen [data-click], .screen a { pointer-events: auto; }
+  .screen h1 { margin: 0 0 14px; font-size: clamp(40px, 6vw, 72px); letter-spacing: 2px; color: var(--accent); line-height: 0.95; }
+  .screen p { margin: 8px 0; font-size: 17px; }
+  .key { color: var(--accent); }
+  .dim { color: color-mix(in srgb, var(--foreground) 55%, var(--background)); }
+  .kicker { font-size: 12px; letter-spacing: 3px; color: color-mix(in srgb, var(--foreground) 60%, var(--background)); text-transform: uppercase; }
+  .hint { font-size: 14px; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); margin: 10px 0 0; }
+  .hint.small { font-size: 12px; }
+  .hint.center { text-align: center; }
+  .btn { pointer-events: auto; appearance: none; cursor: pointer; font: inherit; font-size: 14px; letter-spacing: 1px; font-weight: 700; text-transform: uppercase; color: var(--foreground); background: color-mix(in srgb, var(--foreground) 8%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 12px 20px; transition: transform .12s ease, background .15s ease, border-color .15s ease; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--foreground) 15%, transparent); border-color: color-mix(in srgb, var(--accent) 60%, transparent); transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: var(--background); border-color: transparent; }
+  .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, white); border-color: transparent; }
+  .btn.big { font-size: 18px; padding: 16px 30px; border-radius: 12px; }
+  .btn.small { font-size: 11px; padding: 8px 12px; border-radius: 8px; }
+  .btn.ghost { background: transparent; }
+  .tag { font-size: 10px; letter-spacing: 1px; padding: 2px 6px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); font-style: normal; font-weight: 700; }
+
+  /* ---------- Title ---------- */
+  #title { background: color-mix(in srgb, var(--background) 28%, transparent); backdrop-filter: none; }
+  #title > div { background: transparent; border: none; box-shadow: none; max-width: 1120px; padding: 20px; }
+  #title h1 { font-size: clamp(64px, 12.5vw, 176px); letter-spacing: -4px; line-height: .82; margin: 12px 0 18px; color: var(--foreground); text-shadow: 0 8px 0 color-mix(in srgb, var(--background) 80%, black), 0 0 60px color-mix(in srgb, var(--accent) 35%, transparent); }
+  #title h1 span { color: var(--accent); display: inline-block; transform: rotate(-2deg); text-shadow: 0 6px 0 color-mix(in srgb, var(--background) 85%, black); }
+  #title .tagline { max-width: 620px; margin: 0 auto 28px; font-size: clamp(15px, 1.5vw, 20px); line-height: 1.5; color: color-mix(in srgb, var(--foreground) 78%, var(--background)); }
+  .title-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin: 0 auto 8px; }
+  .title-actions .btn.primary { font-size: 20px; padding: 18px 34px; }
+  .join-inline { display: inline-flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-bg); }
+  .join-inline input { width: 104px; font: inherit; font-size: 16px; letter-spacing: 3px; text-transform: uppercase; text-align: center; color: var(--foreground); background: color-mix(in srgb, var(--background) 60%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 10px 8px; outline: none; }
+  .join-inline input:focus { border-color: var(--accent); }
+  input, textarea { font-family: inherit; }
+  #title .hint { margin-top: 22px; }
+
+  /* ---------- Shared views ---------- */
+  .view { position: fixed; inset: 0; z-index: 5; display: none; }
+  .view.show { display: flex; }
+  .hidden { display: none !important; }
+  .avatar { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-weight: 800; font-size: 17px; flex: 0 0 auto; }
+  .avatar.lg { width: 52px; height: 52px; font-size: 22px; }
+
+  /* ---------- TV Lobby ---------- */
+  .tv-lobby { flex: 1; display: grid; grid-template-columns: minmax(280px, 34%) 1fr; gap: 24px; padding: clamp(18px, 3vw, 44px); align-items: stretch; overflow: auto; }
+  .lobby-left, .lobby-right { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 2.4vw, 34px); display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+  .lobby-right { align-items: stretch; justify-content: flex-start; gap: 16px; }
+  .room-line { display: flex; align-items: baseline; gap: 14px; margin: 10px 0 16px; font-size: 15px; letter-spacing: 2px; color: color-mix(in srgb, var(--foreground) 65%, var(--background)); }
+  .room-code { font-size: clamp(42px, 5.5vw, 76px); font-weight: 800; letter-spacing: 10px; color: var(--accent); line-height: 1; }
+  .qr-wrap { background: color-mix(in srgb, var(--background) 10%, white); padding: 12px; border-radius: 16px; box-shadow: 0 10px 40px color-mix(in srgb, var(--background) 70%, black); line-height: 0; }
+  #qr-canvas { width: clamp(180px, 20vw, 270px); height: clamp(180px, 20vw, 270px); display: block; border-radius: 6px; image-rendering: pixelated; }
+  .join-url { margin-top: 14px; font-size: 11px; word-break: break-all; max-width: 100%; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); background: color-mix(in srgb, var(--background) 55%, transparent); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); text-align: center; }
+  .lobby-links { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+  .lobby-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .lobby-head h2 { margin: 4px 0 0; font-size: clamp(24px, 2.6vw, 40px); letter-spacing: -1px; }
+  .lobby-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .player-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-content: start; min-height: 120px; }
+  .player-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--foreground) 5%, transparent); animation: popIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
+  .player-card.empty { border-style: dashed; opacity: .45; justify-content: center; font-size: 12px; letter-spacing: 1px; }
+  .player-card .p-name { font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player-card .p-sub { font-size: 11px; color: color-mix(in srgb, var(--foreground) 55%, var(--background)); margin-top: 2px; }
+  .lobby-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .lobby-foot .hint { margin: 0; }
+
+  /* ---------- TV Stage ---------- */
+  .tv-stage { flex: 1; display: flex; flex-direction: column; padding: clamp(12px, 2vw, 28px) clamp(14px, 2.4vw, 36px) clamp(14px, 2vw, 26px); gap: 12px; overflow: hidden; }
+  .tv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .pill { font-size: 12px; letter-spacing: 2px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-bg); color: color-mix(in srgb, var(--foreground) 70%, var(--background)); }
+  .pill b { color: var(--foreground); letter-spacing: 1px; }
+  .tv-progress { font-size: 13px; letter-spacing: 3px; color: color-mix(in srgb, var(--foreground) 65%, var(--background)); padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-bg); backdrop-filter: blur(8px); }
+  .tv-progress b { color: var(--accent); }
+  .stage-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(160px, 230px) 1fr; gap: clamp(12px, 1.6vw, 20px); }
+  .scoreboard { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 18px; padding: 14px; overflow: auto; backdrop-filter: blur(8px); display: flex; flex-direction: column; gap: 8px; }
+  .score-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid transparent; background: color-mix(in srgb, var(--foreground) 4%, transparent); transition: background .2s, border-color .2s, transform .2s; }
+  .score-row .avatar { width: 32px; height: 32px; font-size: 14px; }
+  .score-row .score-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-row .score-pts { font-size: 19px; font-weight: 800; color: var(--accent); min-width: 20px; text-align: right; }
+  .score-row.judge { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .score-row.judge::after { content: "JUEZ"; font-size: 8px; letter-spacing: .5px; color: var(--accent); font-weight: 800; }
+  .score-row.won { background: color-mix(in srgb, var(--green) 18%, transparent); border-color: color-mix(in srgb, var(--green) 55%, transparent); transform: scale(1.02); }
+  .table-area { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 1.6vh, 18px); overflow: auto; padding: clamp(12px, 1.6vw, 22px); background: color-mix(in srgb, var(--background) 66%, transparent); border: 1px solid var(--line); border-radius: 24px; backdrop-filter: blur(10px); }
+  .table-head { text-align: center; }
+  .table-head h2 { margin: 4px 0 0; font-size: clamp(18px, 2vw, 28px); letter-spacing: -0.5px; }
+  .black-card { position: relative; width: min(560px, 62vw); min-height: clamp(180px, 26vh, 270px); background: var(--ink-bg); color: var(--ink-fg); border-radius: 22px; padding: clamp(20px, 2.2vw, 34px); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: 0 22px 60px color-mix(in srgb, var(--background) 75%, black), inset 0 0 0 1px color-mix(in srgb, var(--ink-fg) 14%, transparent); animation: cardDrop .35s cubic-bezier(.2,.9,.3,1.15) both; }
+  .black-card.small { width: min(460px, 52vw); min-height: 0; padding: 16px 24px; border-radius: 16px; }
+  .black-card.small .bc-text { font-size: clamp(16px, 1.6vw, 22px); }
+  .black-card::before { content: ""; position: absolute; inset: 9px; border-radius: 15px; border: 1px dashed color-mix(in srgb, var(--ink-fg) 18%, transparent); pointer-events: none; }
+  .bc-brand { font-size: 11px; letter-spacing: 4px; font-weight: 800; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+  .bc-text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.18; letter-spacing: -0.5px; }
+  .bc-foot { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: 2px; color: color-mix(in srgb, var(--ink-fg) 60%, var(--ink-bg)); }
+  .pips { display: inline-flex; gap: 4px; }
+  .pip { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); display: inline-block; }
+  .blank { display: inline-block; min-width: 2.2em; padding: 0 .2em; margin: 0 .08em; border-bottom: 4px solid var(--accent); color: var(--accent); text-align: center; border-radius: 4px 4px 0 0; }
+  .blank.filled { border-bottom-color: transparent; background: var(--paper-bg); color: var(--paper-fg); padding: .05em .32em; border-radius: 8px; font-size: .86em; vertical-align: baseline; }
+  .wait-panel { text-align: center; max-width: 700px; width: 100%; }
+  .wait-title { font-size: 12px; letter-spacing: 3px; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .dots { display: inline-flex; gap: 4px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: blink 1s infinite; }
+  .dots i:nth-child(2) { animation-delay: .18s; }
+  .dots i:nth-child(3) { animation-delay: .36s; }
+  .wait-players { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .wait-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-bg); font-size: 13px; font-weight: 700; }
+  .wait-chip .avatar { width: 26px; height: 26px; font-size: 12px; }
+  .wait-chip .tick { margin-left: 2px; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; border: 1px solid var(--line); color: transparent; }
+  .wait-chip.done .tick { background: var(--green); border-color: var(--green); color: var(--background); }
+  .wait-chip.done { border-color: color-mix(in srgb, var(--green) 50%, transparent); }
+  .submissions { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.4vw, 20px); justify-content: center; align-items: stretch; width: 100%; }
+  .paper-card { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; position: relative; display: flex; flex-direction: column; gap: 10px; width: clamp(170px, 15vw, 230px); min-height: clamp(150px, 21vh, 220px); padding: 22px 18px 16px; border-radius: 16px; background: var(--paper-bg); color: var(--paper-fg); border: 2px solid transparent; text-align: left; box-shadow: 0 14px 34px color-mix(in srgb, var(--background) 65%, black); cursor: pointer; font: inherit; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; animation: cardDrop .3s cubic-bezier(.2,.9,.3,1.1) both; }
+  .paper-card .card-text { font-weight: 800; font-size: clamp(15px, 1.35vw, 19px); line-height: 1.22; letter-spacing: -0.2px; }
+  .paper-card .card-text q { quotes: "“" "”"; }
+  .paper-card .plus { display: block; font-size: 11px; letter-spacing: 2px; opacity: .55; margin: 4px 0; }
+  .paper-card .sub-letter { position: absolute; top: -10px; left: 12px; min-width: 28px; height: 28px; padding: 0 6px; display: grid; place-items: center; border-radius: 8px; background: var(--accent); color: var(--background); font-size: 15px; font-weight: 800; box-shadow: 0 4px 10px color-mix(in srgb, var(--background) 60%, black); }
+  .sub-card:hover { transform: translateY(-4px) rotate(-0.6deg); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .sub-card.selected { border-color: var(--accent); transform: translateY(-8px) scale(1.04) rotate(0.8deg); box-shadow: 0 20px 44px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .win-grid { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 3vw, 44px); width: 100%; flex-wrap: wrap; }
+  .win-main { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .winner-badge { background: var(--green); color: color-mix(in srgb, var(--background) 85%, black); font-size: clamp(14px, 1.6vw, 20px); font-weight: 800; letter-spacing: 1px; padding: 10px 22px; border-radius: 999px; text-transform: uppercase; animation: popIn .35s .1s cubic-bezier(.2,.9,.3,1.4) both; }
+  .win-side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .winner-paper { width: clamp(190px, 17vw, 260px); min-height: 170px; transform: rotate(1.5deg); border-color: var(--green); cursor: default; animation: cardDrop .4s cubic-bezier(.2,.9,.3,1.2) both; }
+  .winner-paper .winner-name { margin-top: auto; font-size: 13px; font-weight: 800; opacity: .7; }
+  .others { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 420px; }
+  .others .mini-paper { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11px; font-weight: 700; background: var(--paper-bg); color: var(--paper-fg); padding: 7px 10px; border-radius: 8px; opacity: .55; transform: rotate(-1deg); max-width: 190px; }
+  .phase-track { height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 10%, transparent); overflow: hidden; flex: 0 0 auto; }
+  #phase-bar { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(1); transition: transform .1s linear; }
+
+  /* ---------- Phone ---------- */
+  #phone { z-index: 30; flex-direction: column; overflow: hidden; background: transparent; }
+  #phone-inner { flex: 1; display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 720px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); }
+  .phone-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 4px 12px; flex: 0 0 auto; }
+  .phone-head .p-room { font-size: 12px; letter-spacing: 2px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-bg); }
+  .phone-head .p-room b { color: var(--accent); letter-spacing: 2px; }
+  .phone-head .p-score { font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--foreground) 75%, var(--background)); }
+  .phone-head .p-score b { color: var(--accent); font-size: 18px; }
+  .phone-scroll { flex: 1; min-height: 0; overflow: auto; padding: 2px 4px 8px; }
+  .phone-card-prompt { width: 100%; background: var(--ink-bg); color: var(--ink-fg); border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; box-shadow: 0 10px 26px color-mix(in srgb, var(--background) 65%, black); }
+  .phone-card-prompt .prompt-text { font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 19px; line-height: 1.22; }
+  .phone-card-prompt .prompt-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: 1.5px; color: color-mix(in srgb, var(--ink-fg) 62%, var(--ink-bg)); margin-top: 10px; }
+  .hand { display: flex; flex-direction: column; gap: 9px; }
+  .hand-card { position: relative; display: block; width: 100%; text-align: left; background: var(--paper-bg); color: var(--paper-fg); border: 2px solid transparent; border-radius: 14px; padding: 15px 16px; font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 17px; line-height: 1.24; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--background) 55%, black); transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
+  .hand-card:active { transform: scale(.985); }
+  .hand-card.selected { border-color: var(--accent); transform: translateX(4px) scale(1.015); box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .hand-card .pick-num { position: absolute; top: -8px; right: 10px; background: var(--accent); color: var(--background); font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; display: none; }
+  .hand-card.selected .pick-num { display: block; }
+  .phone-submit-wrap { flex: 0 0 auto; padding-top: 10px; background: linear-gradient(to top, var(--background) 65%, transparent); }
+  .phone-submit-wrap .btn { width: 100%; padding: 16px; font-size: 16px; border-radius: 14px; }
+  .phone-panel { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 18px; padding: 22px 18px; margin-top: 10px; text-align: center; backdrop-filter: blur(8px); }
+  .phone-panel h2 { margin: 8px 0; font-size: 26px; letter-spacing: -0.5px; }
+  .phone-panel p { margin: 8px 0; font-size: 14px; line-height: 1.45; color: color-mix(in srgb, var(--foreground) 72%, var(--background)); }
+  .phone-input { width: 100%; font-size: 18px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--background) 55%, transparent); color: var(--foreground); outline: none; margin: 12px 0; text-align: center; }
+  .phone-input:focus { border-color: var(--accent); }
+  .phone-sub-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .phone-sub-card { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; background: var(--paper-bg); color: var(--paper-fg); border: 2px solid transparent; border-radius: 14px; padding: 14px; font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 16px; line-height: 1.24; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--background) 55%, black); }
+  .phone-sub-card .letter { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--background); display: grid; place-items: center; font-size: 13px; }
+  .phone-sub-card:disabled { opacity: .6; }
+  .phone-sub-card.chosen { border-color: var(--green); }
+  .phone-rank { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .phone-rank-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--foreground) 6%, transparent); text-align: left; }
+  .phone-rank-row .name { flex: 1; font-weight: 700; font-size: 14px; }
+  .phone-rank-row .pts { font-weight: 800; color: var(--accent); }
+  .phone-rank-row.me { outline: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+  .waiting-big { display: grid; place-items: center; gap: 10px; padding: 34px 10px; text-align: center; }
+  .waiting-big .spinner { width: 38px; height: 38px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--foreground) 15%, transparent); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+  .sent-card { background: var(--paper-bg); color: var(--paper-fg); border-radius: 14px; padding: 16px; font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 17px; line-height: 1.24; box-shadow: 0 8px 24px color-mix(in srgb, var(--background) 55%, black); transform: rotate(-1deg); margin: 12px 0; }
+
+  /* ---------- Pause / Help / Over ---------- */
+  #paused > div, #help > div { max-width: 720px; }
+  #help table { margin: 14px auto; border-spacing: 18px 8px; font-size: 16px; text-align: left; }
+  #over > div { max-width: 820px; width: min(92vw, 820px); }
+  #over-title { color: var(--accent); }
+  #over-detail { font-size: 16px; color: color-mix(in srgb, var(--foreground) 75%, var(--background)); }
+  #over-ranking { display: flex; flex-direction: column; gap: 8px; margin: 18px 0; text-align: left; }
+  .rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--foreground) 6%, transparent); border: 1px solid transparent; }
+  .rank-row.first { border-color: color-mix(in srgb, var(--green) 55%, transparent); background: color-mix(in srgb, var(--green) 12%, transparent); }
+  .rank-row .rank-pos { width: 30px; font-weight: 800; color: var(--accent); font-size: 18px; }
+  .rank-row .rank-name { flex: 1; font-weight: 700; font-size: 17px; text-align: left; }
+  .rank-row .rank-pts { font-weight: 800; font-size: 20px; }
+  .over-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); z-index: 200; background: var(--accent); color: var(--background); font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @keyframes popIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+  @keyframes cardDrop { from { opacity: 0; transform: translateY(-16px) rotate(-1.5deg) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes blink { 0%, 100% { opacity: .2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 820px) {
+    .tv-lobby { grid-template-columns: 1fr; }
+    .lobby-left, .lobby-right { justify-content: flex-start; }
+    .stage-grid { grid-template-columns: 1fr; }
+    .scoreboard { flex-direction: row; overflow-x: auto; }
+    .score-row { flex: 0 0 auto; }
+    .score-row.judge::after { display: none; }
+    .black-card { width: 92vw; }
+  }
+</style>
+<!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
+     three.min.js beside the games, since a page opened from a file can load a
+     script next to it but not a module. -->
+<script src="./three.min.js"></script>
+</head>
+<body>
+<div id="hud"><span id="score">0</span><span class="dim">BEST <span id="best">—</span></span></div>
+
+<div id="title" class="screen show"><div>
+  <div class="kicker">PARTY GAME · TV + MÓVILES</div>
+  <h1>MALA<br><span>LECHE</span></h1>
+  <p class="tagline">El juego de cartas donde la peor respuesta gana.<br>La TV pone la pregunta. Tu móvil, la maldad.</p>
+  <div class="title-actions">
+    <button class="btn primary" id="create-btn">CREAR LOBBY</button>
+    <div class="join-inline">
+      <input id="join-code-input" maxlength="4" placeholder="CÓDIGO" autocomplete="off" spellcheck="false" aria-label="Código de sala">
+      <button class="btn" id="join-code-btn">UNIRSE</button>
+    </div>
+  </div>
+  <p class="hint"><span class="key">Space</span> crear lobby · <span class="key">?</span> controles · <span class="key">M</span> sonido · los jugadores entran con el QR desde el móvil</p>
+</div></div>
+
+<div id="paused" class="screen"><div>
+  <h1>EN PAUSA</h1>
+  <p>Pulsa <span class="key">Esc</span> para continuar</p>
+  <p class="leave">Pulsa <span class="key">Q</span> para volver a Game Vibes</p>
+</div></div>
+
+<div id="over" class="screen"><div>
+  <div class="kicker">FIN DE LA PARTIDA</div>
+  <h1 id="over-title">GAME OVER</h1>
+  <p id="over-detail"></p>
+  <p id="over-best" class="key"></p>
+  <div id="over-ranking"></div>
+  <div class="over-actions">
+    <button class="btn primary" id="rematch-btn">REVANCHA</button>
+    <button class="btn" id="new-room-btn">NUEVA SALA</button>
+  </div>
+  <p class="hint">Space: nueva sala · Esc: volver a Game Vibes</p>
+</div></div>
+
+<div id="help" class="screen"><div>
+  <h1>CONTROLES</h1>
+  <table>
+    <tr><td class="key">Space</td><td>Crear lobby · añadir bot · empezar · saltar</td></tr>
+    <tr><td class="key">← → / A D</td><td>El juez mueve la selección en la TV</td></tr>
+    <tr><td class="key">Enter</td><td>Confirmar respuesta ganadora</td></tr>
+    <tr><td class="key">Esc / P</td><td>Pausa, reanudar, volver a la lista</td></tr>
+    <tr><td class="key">Q</td><td>Volver a Game Vibes</td></tr>
+    <tr><td class="key">M</td><td>Sonido on / off</td></tr>
+    <tr><td class="key">?</td><td>Esta ayuda</td></tr>
+  </table>
+  <p class="dim">Los móviles escanean el QR del lobby y juegan su mano.</p>
+  <p class="dim">Pulsa cualquier tecla para cerrar</p>
+</div></div>
+
+<main id="tv" class="view">
+  <section id="lobby-view" class="tv-lobby hidden">
+    <div class="lobby-left">
+      <div class="kicker">SALA DE ESPERA</div>
+      <div class="room-line">CÓDIGO <span id="room-code" class="room-code">----</span></div>
+      <div class="qr-wrap"><canvas id="qr-canvas"></canvas></div>
+      <div class="join-url" id="join-url"></div>
+      <div class="lobby-links">
+        <button class="btn small" id="copy-url-btn">COPIAR ENLACE</button>
+        <a class="btn small" id="open-phone-link" target="_blank" rel="noopener">ABRIR MÓVIL ↗</a>
+      </div>
+      <p class="hint small" id="lan-hint">Escanea el QR con el móvil o abre el enlace en otra pestaña para entrar.</p>
+    </div>
+    <div class="lobby-right">
+      <div class="lobby-head">
+        <div>
+          <div class="kicker">JUGADORES <span id="player-count">0</span>/10</div>
+          <h2>¿Quién se atreve?</h2>
+        </div>
+        <div class="lobby-btns">
+          <button class="btn small" id="add-bot-btn">+ AÑADIR BOT</button>
+          <button class="btn small" id="close-lobby-btn">CERRAR SALA</button>
+        </div>
+      </div>
+      <div id="lobby-players" class="player-grid"></div>
+      <div class="lobby-foot">
+        <p class="hint">Mínimo 3 jugadores · se juega a <b id="lobby-target">5</b> puntos · la TV muestra la mesa y cada móvil su mano.</p>
+        <button class="btn primary big" id="start-game-btn" disabled>EMPEZAR PARTIDA</button>
+        <p class="hint small"><span class="key">Space</span> añade bots si faltan y empieza con 3+ jugadores</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stage-view" class="tv-stage hidden">
+    <header class="tv-top">
+      <div class="pill">SALA <b id="stage-room">----</b></div>
+      <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> A <b id="stage-target">5</b> PUNTOS</div>
+      <div class="pill">JUEZ <b id="stage-judge">—</b></div>
+    </header>
+    <div class="stage-grid">
+      <aside class="scoreboard">
+        <div class="kicker">MARCADOR</div>
+        <div id="score-list"></div>
+      </aside>
+      <section class="table-area" id="table-area"></section>
+    </div>
+    <div class="phase-track"><div id="phase-bar"></div></div>
+  </section>
+</main>
+
+<section id="phone" class="view"><div id="phone-inner"></div></section>
+<div id="toast"></div>
+
+<script>
+/* QR Code Generator for JavaScript (c) 2009 Kazuhiko Arase — MIT — qrcode-generator 1.4.4 */
+var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(l=4*u+17),e(0,0),e(l-7,0),e(0,l-7),i(),o(),v(t,r),7<=u&&h(t),null==n&&(n=w(u,f,c)),d(n,r)}var u=t,f=y[r],g=null,l=0,n=null,c=[],s={},e=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||l<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||l<=r+n||(g[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var t=8;t<l-8;t+=1)null==g[t][6]&&(g[t][6]=t%2==0);for(var r=8;r<l-8;r+=1)null==g[6][r]&&(g[6][r]=r%2==0)},i=function(){for(var t=B.getPatternPosition(u),r=0;r<t.length;r+=1)for(var e=0;e<t.length;e+=1){var n=t[r],o=t[e];if(null==g[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)g[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},h=function(t){for(var r=B.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!t&&1==(r>>e&1);g[Math.floor(e/3)][e%3+l-8-3]=n}for(e=0;e<18;e+=1){n=!t&&1==(r>>e&1);g[e%3+l-8-3][Math.floor(e/3)]=n}},v=function(t,r){for(var e=f<<3|r,n=B.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!t&&1==(n>>o&1);o<6?g[o][8]=i:o<8?g[o+1][8]=i:g[l-15+o][8]=i}for(o=0;o<15;o+=1){i=!t&&1==(n>>o&1);o<8?g[8][l-o-1]=i:o<9?g[8][15-o-1+1]=i:g[8][15-o-1]=i}g[l-8][8]=!t},d=function(t,r){for(var e=-1,n=l-1,o=7,i=0,a=B.getMaskFunction(r),u=l-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==g[n][u-f]){var c=!1;i<t.length&&(c=1==(t[i]>>>o&1)),a(n,u-f)&&(c=!c),g[n][u-f]=c,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||l<=n){n-=e,e=-e;break}}},w=function(t,r,e){for(var n=b.getRSBlocks(t,r),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=C(i[u],l.getLength()-1).mod(l);a[u]=new Array(l.getLength()-1);for(g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=0<=s?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};s.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=x(t);break;case"Alphanumeric":e=m(t);break;case"Byte":e=L(t);break;case"Kanji":e=D(t);break;default:throw"mode:"+r}c.push(e),n=null},s.isDark=function(t,r){if(t<0||l<=t||r<0||l<=r)throw t+","+r;return g[t][r]},s.getModuleCount=function(){return l},s.make=function(){if(u<1){for(var t=1;t<40;t++){for(var r=b.getRSBlocks(t,f),e=M(),n=0;n<c.length;n++){var o=c[n];e.put(o.getMode(),4),e.put(o.getLength(),B.getLengthInBits(o.getMode(),t)),o.write(e)}var i=0;for(n=0;n<r.length;n++)i+=r[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=t}a(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){a(!0,e);var n=B.getLostPoint(s);(0==e||n<t)&&(t=n,r=e)}return r}())},s.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(t,r,e,n){var o={};"object"==typeof t&&(t=(o=t).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,f,c=s.getModuleCount()*t+2*r,g="";for(f="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",g+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',g+=o.scalable?"":' width="'+c+'px" height="'+c+'px"',g+=' viewBox="0 0 '+c+" "+c+'" ',g+=' preserveAspectRatio="xMinYMin meet"',g+=n.text||e.text?' role="img" aria-labelledby="'+p([n.id,e.id].join(" ").trim())+'"':"",g+=">",g+=n.text?'<title id="'+p(n.id)+'">'+p(n.text)+"</title>":"",g+=e.text?'<description id="'+p(e.id)+'">'+p(e.text)+"</description>":"",g+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',g+='<path d="',a=0;a<s.getModuleCount();a+=1)for(u=a*t+r,i=0;i<s.getModuleCount();i+=1)s.isDark(a,i)&&(g+="M"+(i*t+r)+","+u+f);return g+='" stroke="transparent" fill="black"/>',g+="</svg>"},s.createDataURL=function(o,t){o=o||2,t=void 0===t?4*o:t;var r=s.getModuleCount()*o+2*t,i=t,a=r-t;return I(r,r,function(t,r){if(i<=t&&t<a&&i<=r&&r<a){var e=Math.floor((t-i)/o),n=Math.floor((r-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=s.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=s.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=p(e),o+='"'),o+="/>"};var p=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return s.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*s.getModuleCount()+2*t,u=t,f=a-t,c={"██":"█","█ ":"▀"," █":"▄","  ":" "},g={"██":"▀","█ ":"▀"," █":" ","  ":" "},l="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=r&&r<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=r+1&&r+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",l+=t<1&&f<=r+1?g[i]:c[i];l+="\n"}return a%2&&0<t?l.substring(0,l.length-a-1)+Array(1+a).join("▀"):l.substring(0,l.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=s.getModuleCount()*t+2*r,u=r,f=a-r,c=Array(t+1).join("██"),g=Array(t+1).join("  "),l="",h="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),h="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/t))&&(i=0),h+=i?c:g;for(o=0;o<t;o+=1)l+=h+"\n"}return l.substring(0,l.length-1)},s.renderTo2dContext=function(t,r){r=r||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=s.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},s}i.stringToBytes=(i.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,i.createStringToBytes=function(u,f){var i=function(){function t(){var t=r.read();if(-1==t)throw"eof";return t}for(var r=S(u),e=0,n={};;){var o=r.read();if(-1==o)break;var i=t(),a=t()<<8|t();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);if(n<128)r.push(n);else{var o=i[t.charAt(e)];"number"==typeof o?(255&o)==o?r.push(o):(r.push(o>>>8),r.push(255&o)):r.push(a)}}return r}};var r,t,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},e=0,n=1,c=2,g=3,l=4,h=5,s=6,v=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],(t={}).getBCHTypeInfo=function(t){for(var r=t<<10;0<=d(r)-d(1335);)r^=1335<<d(r)-d(1335);return 21522^(t<<10|r)},t.getBCHTypeNumber=function(t){for(var r=t<<12;0<=d(r)-d(7973);)r^=7973<<d(r)-d(7973);return t<<12|r},t.getPatternPosition=function(t){return r[t-1]},t.getMaskFunction=function(t){switch(t){case e:return function(t,r){return(t+r)%2==0};case n:return function(t,r){return t%2==0};case c:return function(t,r){return r%3==0};case g:return function(t,r){return(t+r)%3==0};case l:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case h:return function(t,r){return t*r%2+t*r%3==0};case s:return function(t,r){return(t*r%2+t*r%3)%2==0};case v:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},t.getErrorCorrectPolynomial=function(t){for(var r=C([1],0),e=0;e<t;e+=1)r=r.multiply(C([1,w.gexp(e)],0));return r},t.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+t}}},t.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},t);function d(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r}var w=function(){for(var r=new Array(256),e=new Array(256),t=0;t<8;t+=1)r[t]=1<<t;for(t=8;t<256;t+=1)r[t]=r[t-4]^r[t-5]^r[t-6]^r[t-8];for(t=0;t<255;t+=1)e[r[t]]=t;var n={glog:function(t){if(t<1)throw"glog("+t+")";return e[t]},gexp:function(t){for(;t<0;)t+=255;for(;256<=t;)t-=255;return r[t]}};return n}();function C(n,o){if(void 0===n.length)throw n.length+"/"+o;var r=function(){for(var t=0;t<n.length&&0==n[t];)t+=1;for(var r=new Array(n.length-t+o),e=0;e<n.length-t;e+=1)r[e]=n[e+t];return r}(),i={getAt:function(t){return r[t]},getLength:function(){return r.length},multiply:function(t){for(var r=new Array(i.getLength()+t.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<t.getLength();n+=1)r[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(t.getAt(n)));return C(r,0)},mod:function(t){if(i.getLength()-t.getLength()<0)return i;for(var r=w.glog(i.getAt(0))-w.glog(t.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<t.getLength();n+=1)e[n]^=w.gexp(w.glog(t.getAt(n))+r);return C(e,0).mod(t)}};return i}function p(){var e=[],o={writeByte:function(t){e.push(255&t)},writeShort:function(t){o.writeByte(t),o.writeByte(t>>>8)},writeBytes:function(t,r,e){r=r||0,e=e||t.length;for(var n=0;n<e;n+=1)o.writeByte(t[n+r])},writeString:function(t){for(var r=0;r<t.length;r+=1)o.writeByte(t.charCodeAt(r))},toByteArray:function(){return e},toString:function(){var t="";t+="[";for(var r=0;r<e.length;r+=1)0<r&&(t+=","),t+=e[r];return t+="]"}};return o}var k,A,b=(k=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(t,r){var e=function(t,r){switch(r){case y.L:return k[4*(t-1)+0];case y.M:return k[4*(t-1)+1];case y.Q:return k[4*(t-1)+2];case y.H:return k[4*(t-1)+3];default:return}}(t,r);if(void 0===e)throw"bad rs block @ typeNumber:"+t+"/errorCorrectionLevel:"+r;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],c=e[3*u+1],g=e[3*u+2],l=0;l<f;l+=1)a.push((n=g,o=void 0,(o={}).totalCount=c,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(t){var r=Math.floor(t/8);return 1==(e[r]>>>7-t%8&1)},put:function(t,r){for(var e=0;e<r;e+=1)o.putBit(1==(t>>>r-e-1&1))},getLengthInBits:function(){return n},putBit:function(t){var r=Math.floor(n/8);e.length<=r&&e.push(0),t&&(e[r]|=128>>>n%8),n+=1}};return o},x=function(t){var r=a,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+2<r.length;)t.put(o(r.substring(e,e+3)),10),e+=3;e<r.length&&(r.length-e==1?t.put(o(r.substring(e,e+1)),4):r.length-e==2&&t.put(o(r.substring(e,e+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return e},m=function(t){var r=u,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+1<r.length;)t.put(45*o(r.charAt(e))+o(r.charAt(e+1)),11),e+=2;e<r.length&&t.put(o(r.charAt(e)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return e},L=function(t){var r=o,e=i.stringToBytes(t),n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=0;r<e.length;r+=1)t.put(e[r],8)}};return n},D=function(t){var r=f,e=i.stringToBytesFuncs.SJIS;if(!e)throw"sjis not supported.";!function(){var t=e("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=e(t),n={getMode:function(){return r},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return n},S=function(t){var e=t,n=0,o=0,i=0,r={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var t=e.charAt(n);if(n+=1,"="==t)return i=0,-1;t.match(/^\s$/)||(o=o<<6|a(t.charCodeAt(0)),i+=6)}var r=o>>>i-8&255;return i-=8,r}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return r},I=function(t,r,e){for(var n=function(t,r){var n=t,o=r,l=new Array(t*r),e={setPixel:function(t,r,e){l[r*n+t]=e},write:function(t){t.writeString("GIF87a"),t.writeShort(n),t.writeShort(o),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(n),t.writeShort(o),t.writeByte(0);var r=i(2);t.writeByte(2);for(var e=0;255<r.length-e;)t.writeByte(255),t.writeBytes(r,e,255),e+=255;t.writeByte(r.length-e),t.writeBytes(r,e,r.length-e),t.writeByte(0),t.writeString(";")}},i=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,o=h(),i=0;i<r;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(r)),o.add(String.fromCharCode(e));var a=p(),u=function(t){var e=t,n=0,o=0,r={write:function(t,r){if(t>>>r!=0)throw"length over";for(;8<=n+r;)e.writeByte(255&(t<<n|o)),r-=8-n,t>>>=8-n,n=o=0;o|=t<<n,n+=r},flush:function(){0<n&&e.writeByte(o)}};return r}(a);u.write(r,n);var f=0,c=String.fromCharCode(l[f]);for(f+=1;f<l.length;){var g=String.fromCharCode(l[f]);f+=1,o.contains(c+g)?c+=g:(u.write(o.indexOf(c),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(c+g)),c=g)}return u.write(o.indexOf(c),n),u.write(e,n),u.flush(),a.toByteArray()},h=function(){var r={},e=0,n={add:function(t){if(n.contains(t))throw"dup key:"+t;r[t]=e,e+=1},size:function(){return e},indexOf:function(t){return r[t]},contains:function(t){return void 0!==r[t]}};return n};return e}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=p();n.write(a);for(var u=function(){function e(t){a+=String.fromCharCode(r(63&t))}var n=0,o=0,i=0,a="",t={},r=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return t.writeByte=function(t){for(n=n<<8|255&t,o+=8,i+=1;6<=o;)e(n>>>o-6),o-=6},t.flush=function(){if(0<o&&(e(n<<6-o),o=n=0),i%3!=0)for(var t=3-i%3,r=0;r<t;r+=1)a+="="},t.toString=function(){return a},t}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||57344<=n?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script type="module">
+
+// =============================================================================
+// SETTINGS — change these.
+// NAME namespaces saved data. PALETTE is the desktop's theme, which Game Vibes hands the game
+// as it opens; the colours written here only stand in without one, so leave them and take
+// every colour in the game from PALETTE.
+// =============================================================================
+const NAME = 'mala-leche';
+const PALETTE = themed({
+  mode: 'dark',
+  background: '#1a1b26', foreground: '#a9b1d6', accent: '#7aa2f7', muted: '#414868',
+  red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab', orange: '#eb927b',
+});
+const BEST_IS = 'higher';
+const formatScore = value => Math.floor(value).toLocaleString();
+const KEY_REPEAT = true;                  // held arrows repeat for choosing the winning card
+
+// =============================================================================
+// THE FRAME, PART ONE: what the game builds on. Keep it; change only ACTIONS, the camera,
+// the lights and the fog. The game may use: renderer, scene, camera, sun, fitCamera, saved,
+// FIXED_SEED, random, isHeld, wasPressed, pointer, wasClicked, pick, pickPlane, sound, noise,
+// score, best, state, shake, $. Names starting with _ are the frame's alone.
+// =============================================================================
+
+// omarchy-games-vibes-launch opens the game as index.html#palette=<the current theme as JSON>, and
+// `omarchy agent look page --theme` does the same for another theme. #seed=1 replays the same round.
+function launchParam(name) {
+  return new URLSearchParams(location.hash.slice(1)).get(name);
+}
+
+function themed(fallback) {
+  let current = {};
+  try { current = JSON.parse(launchParam('palette') ?? '{}'); } catch {}
+  const palette = { ...fallback };
+  for (const key of Object.keys(fallback)) {
+    const value = current[key];
+    if (key === 'mode' ? value === 'light' || value === 'dark' : /^#[0-9a-f]{6}$/i.test(value ?? '')) palette[key] = value;
+  }
+  return palette;
+}
+
+for (const [key, value] of Object.entries(PALETTE)) document.documentElement.style.setProperty(`--${key}`, value);
+
+// Saved data. Storage can fail or hold junk; the game must still run.
+const saved = {
+  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`omarchy-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
+  remove(key) { try { localStorage.removeItem(`omarchy-game:${NAME}:${key}`); } catch {} },
+};
+
+// Seeded randomness, so #seed=1 plays the same round on every run.
+const FIXED_SEED = launchParam('seed') !== null;
+let _seed = Number(launchParam('seed') ?? Date.now()) >>> 0;
+function random() {
+  _seed = (_seed + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(_seed ^ (_seed >>> 15), _seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+// Without WebGL nothing can draw, so say so in the window rather than show a title screen that never starts.
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (error) {
+  for (const screen of document.querySelectorAll('.screen, #hud')) screen.remove();
+  document.body.insertAdjacentHTML('beforeend', '<div class="screen show"><div><h1>NO 3D</h1><p>This game needs WebGL, and the browser could not start it on this computer.</p><p class="dim"></p></div></div>');
+  document.querySelector('.screen .dim').textContent = error.message;
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PALETTE.background);
+scene.fog = new THREE.Fog(PALETTE.background, 30, 70);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+
+// Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
+const _light = PALETTE.mode === 'light';
+scene.add(new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.7 : 0.9));
+const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.2 : 1.5);
+sun.position.set(6, 15, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 50 });
+scene.add(sun);
+
+// Aim the camera down at a width × depth area around target, tilted from the horizontal, and back it
+// off until all four corners of the area are inside the window with a margin. Call it from resized().
+function fitCamera(width, depth, { tilt = 0.9, target = [0, 0, 0], margin = 0.9 } = {}) {
+  const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => new THREE.Vector3(target[0] + x * width / 2, target[1], target[2] + z * depth / 2));
+  const place = distance => {
+    camera.position.set(target[0], target[1] + distance * Math.sin(tilt), target[2] + distance * Math.cos(tilt));
+    camera.lookAt(...target);
+    camera.updateMatrixWorld();
+  };
+  const fits = () => corners.every(corner => {
+    if (corner.clone().applyMatrix4(camera.matrixWorldInverse).z >= 0) return false;   // behind the camera
+    const p = corner.clone().project(camera);
+    return Math.abs(p.x) <= margin && Math.abs(p.y) <= margin;
+  });
+  let near = 0.5, far = 1000;
+  for (let i = 0; i < 40; i++) {
+    const distance = (near + far) / 2;
+    place(distance);
+    if (fits()) far = distance; else near = distance;
+  }
+  place(far);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (typeof resized === 'function') resized();
+});
+
+// Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
+// frame for the screens, and once per simulation step inside update(), so a press is never lost or doubled.
+const ACTIONS = {
+  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
+};
+const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
+let _inStep = false;
+const isHeld = action => ACTIONS[action].some(code => _held.has(code));
+const wasPressed = action => ACTIONS[action].some(code => (_inStep ? _stepPressed : _pressed).has(code));
+addEventListener('keydown', event => {
+  if (Object.values(ACTIONS).flat().includes(event.code)) event.preventDefault();
+  const moving = ['left', 'right', 'up', 'down'].some(action => ACTIONS[action].includes(event.code));
+  if (!event.repeat || (KEY_REPEAT && moving)) { _pressed.add(event.code); _stepPressed.add(event.code); }
+  _held.add(event.code);
+  _unlockSound();
+});
+addEventListener('keyup', event => _held.delete(event.code));
+addEventListener('blur', () => _held.clear());
+
+// The mouse, for games that want it. pointer.x/y run -1..1 across the window; wasClicked(button) works
+// like wasPressed (0 left, 1 middle, 2 right); pick(objects) is the nearest hit under the pointer, or null.
+const pointer = new THREE.Vector2(), _clicks = new Set(), _stepClicks = new Set(), _raycaster = new THREE.Raycaster();
+const wasClicked = (button = 0) => (_inStep ? _stepClicks : _clicks).has(button);
+renderer.domElement.addEventListener('pointermove', event => pointer.set(event.clientX / innerWidth * 2 - 1, -(event.clientY / innerHeight) * 2 + 1));
+renderer.domElement.addEventListener('pointerdown', event => { _clicks.add(event.button); _stepClicks.add(event.button); _unlockSound(); });
+renderer.domElement.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });  // a clicked button must not keep focus for Space
+function pick(objects) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.intersectObjects(objects, true)[0] ?? null;
+}
+function pickPlane(y = 0) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
+}
+
+// Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
+let _audio = null, _muted = saved.get('muted', false);
+function _unlockSound() {
+  try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
+}
+function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, osc = _audio.createOscillator(), gain = _audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(gain).connect(_audio.destination);
+  osc.start(t);
+  osc.stop(t + seconds);
+}
+// Noise for knocks, thuds, explosions and mechanical clicks: lower `tone` sounds duller.
+function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, buffer = _audio.createBuffer(1, Math.ceil(_audio.sampleRate * seconds), _audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = _audio.createBufferSource(), filter = _audio.createBiquadFilter(), gain = _audio.createGain();
+  source.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.value = tone;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  source.connect(filter).connect(gain).connect(_audio.destination);
+  source.start(t);
+}
+
+const $ = id => document.getElementById(id);
+let state = 'title', score = 0, best = saved.get('best', null), shake = 0;
+let _helpFrom = 'title';
+
+// =============================================================================
+// THE GAME — Mala Leche TV
+// =============================================================================
+const WHITE = [
+  'Un ataque de risa en el peor momento', 'Dormir abrazado a una empanada', 'La prima que habla con fantasmas',
+  'Un pato adicto al café', 'Mi ex tocando la zambomba', 'El vecino que hace reforma a las 8 de la mañana',
+  'Una resaca espiritual', 'El perro del vecino con complejo de jefe', 'Un curso de mindfulness para ladrones',
+  'La crisis de los cuarenta a los veintitrés', 'Un gimnasio solo para gente insegura', 'La tortilla sin cebolla',
+  'Un influencer explicando la teoría de cuerdas', 'El pelo de la ducha de un hotel', 'Un funeral con barra libre',
+  'La abuela en TikTok', 'Un masajista con malas intenciones', 'Comprar un coche por Wallapop',
+  'La mafia de los pintores de uñas', 'Un altar con la foto de mi jefe', 'La dieta de las patatas fritas',
+  'Un profesor con resaca', 'El secreto de la Coca-Cola', 'Una boda en un McDonald\'s',
+  'El primo que vende cremas milagrosas', 'Hablar mal de la gente con buenas intenciones', 'Una entrada agotada para un concierto al que no quería ir',
+  'El grupo de vecinos en guerra por el aparcamiento', 'Un grupo de rock formado en una residencia de ancianos', 'La magia negra de Hacienda',
+  'Un inodoro japonés con inteligencia artificial', 'La carta de amor que nunca envié', 'Comprarse una moto por una crisis de pareja',
+  'Un test de embarazo caducado', 'El olor de un ascensor en verano', 'Una piscina pública después de las cuatro',
+  'El gato que mira como si supiera algo', 'Un complot de palomas', 'La pensión de mi tío imaginario',
+  'Un médico que te diagnostica por WhatsApp', 'Una tarta de cumpleaños con fecha de caducidad', 'El secreto de un buen bocadillo de tortilla',
+  'Un vecino que toca el saxo a medianoche', 'La resaca de un amor prohibido', 'Un loro que dice la verdad',
+  'Una reunión familiar sin final', 'El Wi-Fi del bar de abajo', 'Un calendario erótico de fontaneros',
+  'La culpa cristiana del domingo', 'Un supermercado con música de terror', 'Un abrazo sudado y demasiado largo',
+  'La cuenta en el grupo de WhatsApp de la familia', 'Un coche con olor a perro mojado', 'El horóscopo escrito por un becario',
+  'Un curso de primeros auxilios con malos actores', 'La voz de mi madre diciendo "te lo dije"', 'Un invento que consistía en una piedra con cara',
+  'La venganza de un camarero sin propina', 'Un parque de atracciones abandonado', 'La crisis de fe en el menú del día',
+  'Un pijama muy revelador', 'El fantasma de una croqueta', 'Un concurso de gritos en la biblioteca',
+  'La suegra con un megáfono', 'Un vuelo de bajo coste con asientos verticales', 'El amor de mi vida que no sabe que existo',
+  'Un perro disfrazado de fiscal', 'La luz de la nevera por la noche', 'Un bautizo en una discoteca',
+  'El primo que suspira fuerte', 'Una tía con opiniones sobre todo', 'Comprar saldo en el móvil a las 4 de la mañana',
+  'Un robot que cocina sopa con malas ideas', 'El arte de fingir que trabajas', 'Una manifestación de vecinos anti-lunes',
+  'El libro que nunca terminé', 'Un gimnasio con espejos que mienten', 'La siesta más larga de la historia',
+  'Un semáforo que tarda lo que le da la gana', 'La primavera con alergia', 'Un padrino que insiste en hacer discursos',
+  'El verdadero dueño de la casa: mi gato', 'Un concurso de mentiras en el grupo de amigos', 'La moral de un hombre que va a trabajar sin lavarse',
+  'Un transatlántico lleno de influencers', 'El tapón del lavabo de la cocina', 'Una carta de despido escrita a mano',
+  'El amor eterno de dos horas y media', 'Un perro que solo obedece en sueños', 'La pizza con piña de la discordia',
+  'Una cita a ciegas con el reflejo del móvil', 'El miedo a quedarse a solas con un payaso', 'Un entierro con globos de colores',
+  'La academia de baile para osos', 'Un presidente con peluca', 'El manual de instrucciones en chino',
+  'Una abuela con un dron', 'La envidia de los domingos por la tarde', 'Un gato que maúlla con acento de barrio',
+  'La máquina de café que eligió un bando', 'Un secuestro resuelto por un uniforme de zombis', 'El reggaetón de la panadería',
+  'Una comunidad de propietarios en llamas', 'El olor de un gimnasio de pueblo', 'Un hombre que dice "cariño" a todos',
+  'La silla que siempre cojea', 'Un aeropuerto sin baños', 'El carisma de un caracol',
+  'Una boda por poderes con la mesa de la cena', 'El buzón lleno de cartas de odio', 'Un mariachi sin nivel',
+  'La pereza de un domingo con lluvia', 'Un reloj que solo marca las malas horas', 'La clave del Wi-Fi escrita en un post-it',
+  'Un bebé con cara de juez', 'El único vegetal que sabe a miedo', 'Una beca para estudiar a los famosos',
+  'El grupo de amigos que nunca decide dónde cenar', 'Un hámster con ambiciones políticas', 'La nostalgia de un verano que no existió',
+  'Un jefe que habla en primera persona del plural', 'El silencio incómodo del ascensor', 'Una tarta de queso con secretos',
+  'El ruido de las obras en mi cabeza', 'Una pareja que discute por el termostato', 'El exnovio que aparece en el supermercado',
+  'Un abogado que llora en los juicios', 'La lista de la compra sin verdura', 'Un perro que se cree un muñeco de ventrílocuo',
+  'El arte de pedir perdón por WhatsApp', 'Una muiñeira mal bailada', 'La crisis del papel higiénico',
+  'Un ordenador con alma de abuela', 'El manual de autoayuda para villanos', 'Una piscina de bolas para adultos',
+  'El primo que solo aparece cuando hay comida', 'Un programa de tarde con risas enlatadas', 'La decepción de un regalo con envoltorio bonito',
+  'Un grupo de WhatsApp fuera de control', 'El miedo a la cámara del móvil', 'Una invasión de moscas dialécticas',
+  'El secreto mejor guardado del amor', 'Un domingo con la familia política', 'La pereza de levantarse a las diez',
+  'Un tutor de inglés con acento inventado', 'El ruido de mi propio cerebro', 'Una fiesta de pijamas con extraños',
+  'El viaje en bus sin auriculares', 'Un plato típico que nadie sabe cocinar', 'La risa contagiosa de un funeral',
+  'Un robot que aprende a hacer chistes malos', 'El reggaetón que suena en mi funeral', 'Una quedada de excompañeros de clase',
+  'El niño que muerde las graderías', 'Un caballo con aires de influencer', 'La última galleta del paquete',
+  'Un concierto de flauta en un ascensor', 'La fe ciega en el horóscopo', 'Un ayuntamiento con demasiado presupuesto',
+  'El gato que roba el asiento',
+];
+
+const BLACK = [
+  { t: 'Nada arruina una boda como ____.', p: 1 },
+  { t: 'El nuevo cargo del gobierno: Ministro de ____.', p: 1 },
+  { t: 'Mi terapeuta dice que mi problema es ____.', p: 1 },
+  { t: 'La verdadera razón por la que se cayó el WiFi: ____.', p: 1 },
+  { t: 'En el examen de la autoescuela me preguntaron por ____.', p: 1 },
+  { t: 'El menú del día del bar de la esquina: ____ con patatas.', p: 1 },
+  { t: 'Lo que encontré debajo del sofá después de tres años: ____.', p: 1 },
+  { t: 'El próximo éxito de Netflix: "____: La Serie".', p: 1 },
+  { t: 'No hay nada más español que ____.', p: 1 },
+  { t: 'Mi funeral ideal incluye ____.', p: 1 },
+  { t: 'El secreto mejor guardado de la NASA: ____.', p: 1 },
+  { t: 'La IA se volvió loca cuando le pedí que dibujara ____.', p: 1 },
+  { t: 'Se busca compañero de piso. Imprescindible: ____.', p: 1 },
+  { t: 'La causa oficial del apagón fue ____.', p: 1 },
+  { t: 'Lo que realmente hay en la carta de los Reyes Magos: ____.', p: 1 },
+  { t: 'El grupo de WhatsApp de la familia murió cuando alguien mandó ____.', p: 1 },
+  { t: 'Dios se quedó sin ideas el día que creó ____.', p: 1 },
+  { t: 'La nueva tendencia de TikTok que debería estar prohibida: ____.', p: 1 },
+  { t: 'En la primera cita, lo que me hizo levantarme y huir fue ____.', p: 1 },
+  { t: 'El motivo por el que me echaron del gimnasio: ____.', p: 1 },
+  { t: 'La peor herencia que te puede dejar un tío rico: ____.', p: 1 },
+  { t: 'La campaña de Navidad de este año: ____.', p: 1 },
+  { t: 'Mi epitafio favorito: "Aquí yace ____".', p: 1 },
+  { t: 'El verdadero significado de la Navidad: ____.', p: 1 },
+  { t: 'Un plan perfecto para el viernes: ____.', p: 1 },
+  { t: 'La razón por la que no me fío de los médicos: ____.', p: 1 },
+  { t: 'El nuevo sabor de patatas fritas: ____.', p: 1 },
+  { t: 'Lo que le falta a mi vida para ser completa: ____.', p: 1 },
+  { t: 'En el juicio, el juez dictó sentencia: ____.', p: 1 },
+  { t: 'El secreto de una buena paella: ____.', p: 1 },
+  { t: 'La última moda en cirugía estética: ____.', p: 1 },
+  { t: 'El título del libro que me va a hacer rico: "____ para Dummies".', p: 1 },
+  { t: 'Dicen que en Marte ya hay vida: ____.', p: 1 },
+  { t: 'El verdadero motivo de la extinción de los dinosaurios: ____.', p: 1 },
+  { t: 'La cosa más incómoda que te pueden decir en la oficina: ____.', p: 1 },
+  { t: 'Mi superpoder favorito, aunque no está muy bien visto: ____.', p: 1 },
+  { t: 'El peor regalo para una boda: ____.', p: 1 },
+  { t: 'El próximo anuncio de la lotería empieza con ____.', p: 1 },
+  { t: 'La asignatura que deberían impartir en el colegio: Educación para ____.', p: 1 },
+  { t: 'El único superviviente del apocalipsis zombi fue ____.', p: 1 },
+  { t: 'El nuevo uniforme escolar incluye ____.', p: 1 },
+  { t: 'La razón por la que el guionista de mi serie se fue: ____.', p: 1 },
+  { t: 'Cuando abrí el correo del banco estaban cobrándome ____.', p: 1 },
+  { t: 'Lo que no puede faltar en mi mochila de emergencia: ____.', p: 1 },
+  { t: '____ y ____: la pareja que todos queremos evitar en la fiesta.', p: 2 },
+  { t: 'El nuevo producto estrella: ____ con un toque de ____.', p: 2 },
+  { t: 'Le pedí a la IA una receta y me devolvió ____ con ____.', p: 2 },
+  { t: 'Mi review de este restaurante: 5 estrellas para ____, 0 para ____.', p: 2 },
+  { t: 'Cambié mi nombre por ____ para impresionar a ____.', p: 2 },
+  { t: 'El gobierno ha sustituido los impuestos por ____ y ____.', p: 2 },
+  { t: 'La serie que estoy viendo trata sobre ____ y ____.', p: 2 },
+  { t: 'En el altar, en vez de los votos, dije ____ y ____.', p: 2 },
+];
+
+const BOT_NAMES = ['Paco', 'Lola', 'Mari', 'Toño', 'Bea', 'Chus', 'Rocío', 'Manolo', 'Pili', 'Kike'];
+const PLAYER_COLORS = [PALETTE.accent, PALETTE.red, PALETTE.green, PALETTE.yellow, PALETTE.blue, PALETTE.magenta, PALETTE.cyan, PALETTE.orange];
+const HAND_SIZE = 8, TARGET = 5, SUBMIT_LIMIT = 75, REVEAL_TIME = 4.2;
+const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const channelKey = (room, kind) => `mala-leche:${room}:${kind}`;
+
+// ---------- small helpers ----------
+function mixHex(a, b, t) {
+  const pa = parseInt(a.replace('#', ''), 16), pb = parseInt(b.replace('#', ''), 16);
+  const ch = (shift) => {
+    const ca = (pa >> shift) & 255, cb = (pb >> shift) & 255;
+    return Math.round(ca + (cb - ca) * t);
+  };
+  return '#' + [ch(16), ch(8), ch(0)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function luminance(hex) {
+  const p = parseInt(hex.replace('#', ''), 16);
+  return 0.2126 * ((p >> 16) & 255) + 0.7152 * ((p >> 8) & 255) + 0.0722 * (p & 255);
+}
+function contrastInk(hex) { return luminance(hex) > 150 ? '#101014' : '#ffffff'; }
+function playerColor(i) { return PLAYER_COLORS[((i % PLAYER_COLORS.length) + PLAYER_COLORS.length) % PLAYER_COLORS.length]; }
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function initialOf(name) { return (String(name || '?').trim()[0] || '?').toUpperCase(); }
+function avatarHtml(p, extra = '') {
+  const color = playerColor(p.colorIdx);
+  return `<span class="avatar ${extra}" style="background:${color};color:${contrastInk(color)}">${escapeHtml(initialOf(p.name))}</span>`;
+}
+function makeId() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function cleanName(name) { return String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+let _toastTimer = 0;
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+document.body.classList.add(PALETTE.mode === 'light' ? 'theme-light' : 'theme-dark');
+
+// ---------- multiplayer state ----------
+let mode = null;            // 'host' | 'client'
+let G = null;               // authoritative state on the TV
+let P = null;               // phone client state
+let hostBus = null;
+let _booted = false;
+
+function setView(view) {
+  $('tv').classList.toggle('show', view === 'tv');
+  $('phone').classList.toggle('show', view === 'phone');
+}
+
+// ---------- public online relay (MQTT 3.1.1 over WebSocket) ----------
+// The public copy of this page is what phones open from the QR. Both sides sync
+// through a public MQTT broker, so different devices can play together.
+const PUBLIC_JOIN_BASE = 'https://azidevnom.github.io/mala-leche/';
+const RELAY_BROKERS = ['wss://broker.hivemq.com:8884/mqtt'];
+const relayTopic = room => `malaleche/v2/${room}/bus`;
+let publicAvailable = false;
+let relayStatus = 'idle';
+let hostRelay = null, clientRelay = null;
+
+function isLoopbackHost() {
+  const h = location.hostname;
+  return location.protocol === 'file:' || !h || h === 'localhost' || h === '127.0.0.1' || h === '127.0.0.2' || h === '::1' || h === '[::1]';
+}
+function probePublicBase() {
+  if (!PUBLIC_JOIN_BASE) return;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 3200);
+  fetch(PUBLIC_JOIN_BASE, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
+    .then(() => { publicAvailable = true; })
+    .catch(() => { publicAvailable = false; })
+    .finally(() => {
+      clearTimeout(timer);
+      if (mode === 'host' && G && G.phase === 'lobby') renderLobby();
+    });
+}
+function makeLocalJoinUrl(room) { return location.href.split('#')[0] + '#join=' + room; }
+function makeJoinUrl(room) {
+  if (isLoopbackHost() && PUBLIC_JOIN_BASE && publicAvailable) return PUBLIC_JOIN_BASE + '#join=' + room;
+  return makeLocalJoinUrl(room);
+}
+function updateLobbyHint() {
+  const el = $('lan-hint'); if (!el) return;
+  const phoneOk = !isLoopbackHost() || (PUBLIC_JOIN_BASE && publicAvailable);
+  const how = phoneOk ? 'Escanea el QR con tu móvil' : 'Abre el enlace en otra pestaña del navegador';
+  const net = relayStatus === 'online' ? 'sincronización online lista' : relayStatus === 'connecting' ? 'conectando sincronización online…' : 'sin conexión online: solo pestañas de este navegador';
+  el.textContent = `${how} · ${net}.`;
+}
+
+function mqttVarLen(n) {
+  const out = [];
+  do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; out.push(d); } while (n > 0);
+  return out;
+}
+function mqttStr(s) {
+  const b = new TextEncoder().encode(s);
+  return [b.length >> 8, b.length & 255, ...b];
+}
+class RelayClient {
+  constructor(room, role, handlers = {}) {
+    this.topic = relayTopic(room);
+    this.role = role;
+    this.onMessage = handlers.onMessage || (() => {});
+    this.onOnline = handlers.onOnline || (() => {});
+    this.onStatus = handlers.onStatus || (() => {});
+    this.closed = false; this.ws = null; this.ready = false; this.buf = new Uint8Array(0);
+    this.brokerIdx = 0; this.retry = 0; this.pingTimer = null; this.connectTimer = null; this.retryTimer = null;
+    this.connect();
+  }
+  setStatus(s) { try { this.onStatus(s); } catch {} }
+  connect() {
+    if (this.closed) return;
+    this.setStatus('connecting');
+    const url = RELAY_BROKERS[this.brokerIdx % RELAY_BROKERS.length];
+    let ws;
+    try { ws = new WebSocket(url); } catch { this.scheduleReconnect(); return; }
+    this.ws = ws; ws.binaryType = 'arraybuffer'; this.buf = new Uint8Array(0); this.ready = false;
+    clearTimeout(this.connectTimer);
+    this.connectTimer = setTimeout(() => { if (this.ws === ws && !this.ready) { try { ws.close(); } catch {} } }, 7000);
+    ws.onopen = () => {
+      if (this.closed || this.ws !== ws) return;
+      ws.send(this.packetConnect('ml-' + Math.random().toString(36).slice(2, 12)));
+    };
+    ws.onmessage = event => {
+      if (this.ws !== ws) return;
+      this.feed(new Uint8Array(event.data));
+    };
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.cleanup();
+      if (!this.closed) this.scheduleReconnect();
+    };
+    ws.onerror = () => { try { ws.close(); } catch {} };
+  }
+  cleanup() {
+    this.ready = false;
+    clearInterval(this.pingTimer); this.pingTimer = null;
+    clearTimeout(this.connectTimer); this.connectTimer = null;
+    this.ws = null;
+  }
+  scheduleReconnect() {
+    this.setStatus('offline');
+    if (this.closed) return;
+    clearTimeout(this.retryTimer);
+    this.retry++;
+    if (this.retry > 2) { this.brokerIdx++; this.retry = 0; }
+    const delay = Math.min(7000, 1200 + this.retry * 1300 + Math.floor(Math.random() * 600));
+    this.retryTimer = setTimeout(() => this.connect(), delay);
+  }
+  close() {
+    this.closed = true;
+    clearTimeout(this.retryTimer); clearInterval(this.pingTimer); clearTimeout(this.connectTimer);
+    const ws = this.ws; this.ws = null; this.ready = false;
+    if (ws) { try { ws.send(new Uint8Array([0xE0, 0x00])); ws.close(); } catch {} }
+  }
+  packetConnect(cid) {
+    const body = [...mqttStr('MQTT'), 4, 0x02, 0, 60, ...mqttStr(cid)];
+    return new Uint8Array([0x10, ...mqttVarLen(body.length), ...body]);
+  }
+  packetSubscribe() {
+    const body = [0, 1, ...mqttStr(this.topic), 0];
+    return new Uint8Array([0x82, ...mqttVarLen(body.length), ...body]);
+  }
+  packetPublish(text) {
+    const tb = new TextEncoder().encode(this.topic), pb = new TextEncoder().encode(text);
+    const body = [tb.length >> 8, tb.length & 255, ...tb, ...pb];
+    return new Uint8Array([0x30, ...mqttVarLen(body.length), ...body]);
+  }
+  feed(chunk) {
+    const merged = new Uint8Array(this.buf.length + chunk.length);
+    merged.set(this.buf); merged.set(chunk, this.buf.length); this.buf = merged;
+    while (this.buf.length >= 2) {
+      let mul = 1, rem = 0, i = 1, byte;
+      while (true) {
+        if (i >= this.buf.length) return;
+        byte = this.buf[i++];
+        rem += (byte & 127) * mul;
+        if (!(byte & 128)) break;
+        mul *= 128;
+        if (mul > 128 * 128 * 128 * 128) { this.buf = new Uint8Array(0); return; }
+      }
+      if (this.buf.length < i + rem) return;
+      const header = this.buf[0];
+      const body = this.buf.slice(i, i + rem);
+      this.buf = this.buf.slice(i + rem);
+      this.handlePacket(header, body);
+      if (this.closed) return;
+    }
+  }
+  handlePacket(header, body) {
+    const type = header & 0xF0;
+    if (type === 0x20) {
+      if (body.length >= 2 && body[1] === 0) {
+        this.ready = true; this.retry = 0; clearTimeout(this.connectTimer);
+        if (this.ws?.readyState === 1) this.ws.send(this.packetSubscribe());
+        this.setStatus('online');
+        clearInterval(this.pingTimer);
+        this.pingTimer = setInterval(() => {
+          if (this.ws?.readyState === 1) { try { this.ws.send(new Uint8Array([0xC0, 0x00])); } catch {} }
+        }, 20000);
+        try { this.onOnline(); } catch (err) { console.error(err); }
+      } else { try { this.ws?.close(); } catch {} }
+    } else if (type === 0x30) {
+      if (body.length < 2) return;
+      const tlen = (body[0] << 8) | body[1];
+      if (body.length < 2 + tlen) return;
+      const qos = (header >> 1) & 3;
+      const pos = 2 + tlen + (qos > 0 ? 2 : 0);
+      const topic = new TextDecoder().decode(body.slice(2, 2 + tlen));
+      if (topic !== this.topic) return;
+      try {
+        const msg = JSON.parse(new TextDecoder().decode(body.slice(pos)));
+        if (msg && typeof msg === 'object') this.onMessage(msg);
+      } catch {}
+    }
+  }
+  send(obj) {
+    if (!this.ready || !this.ws || this.ws.readyState !== 1) return false;
+    try { this.ws.send(this.packetPublish(JSON.stringify({ ...obj, from: this.role }))); return true; }
+    catch { return false; }
+  }
+}
+
+function startHostRelay() {
+  if (hostRelay) { try { hostRelay.close(); } catch {} hostRelay = null; }
+  if (!G) return;
+  relayStatus = 'connecting';
+  hostRelay = new RelayClient(G.room, 'host', {
+    onMessage: msg => { if (!msg || msg.from === 'host') return; handleHostMsg(msg); },
+    onOnline: () => { if (G && mode === 'host') broadcast(); },
+    onStatus: status => { relayStatus = status; updateLobbyHint(); },
+  });
+}
+
+function startClientRelay() {
+  if (clientRelay) { try { clientRelay.close(); } catch {} clientRelay = null; }
+  if (!P) return;
+  P.relay = 'connecting';
+  clientRelay = new RelayClient(P.room, 'client', {
+    onMessage: msg => {
+      if (!msg || msg.from !== 'host') return;
+      if (msg.type === 'state' && msg.state && msg.state.room === P.room) applyClientState(msg.state);
+      else if (msg.type === 'reject' && msg.to === P.id) {
+        P.reject = msg.reason || 'No se puede entrar';
+        P.pending = false;
+        renderPhone();
+      }
+    },
+    onOnline: () => {
+      if (!P) return;
+      if (P.name) { P.pending = true; sendClientMsg({ type: 'join', id: P.id, name: P.name }); }
+      else sendClientMsg({ type: 'hello' });
+    },
+    onStatus: status => { if (P) P.relay = status; if (mode === 'client') renderPhone(); },
+  });
+}
+
+// ---------- host networking ----------
+function bindHostBus() {
+  if (hostBus) { try { hostBus.close(); } catch {} }
+  hostBus = new BroadcastChannel('mala-leche:' + G.room);
+  hostBus.onmessage = event => handleHostMsg(event.data);
+  startHostRelay();
+}
+
+function broadcast() {
+  if (!G) return;
+  const payload = { type: 'state', state: G };
+  try { hostBus?.postMessage(payload); } catch {}
+  try { localStorage.setItem(channelKey(G.room, 'state'), JSON.stringify({ ...payload, _t: Date.now() })); } catch {}
+  hostRelay?.send(payload);
+}
+
+function sendReject(to, reason) {
+  try { hostBus?.postMessage({ type: 'reject', to, reason }); } catch {}
+  hostRelay?.send({ type: 'reject', to, reason });
+}
+
+function saveHost() {
+  if (FIXED_SEED || !G) return;
+  if (G.phase === 'over') saved.remove('room');
+  else saved.set('room', G);
+}
+
+function handleHostMsg(msg) {
+  if (!msg || !G || mode !== 'host') return;
+  if (msg.room && msg.room !== G.room) return;
+  switch (msg.type) {
+    case 'hello': broadcast(); break;
+    case 'join': joinPlayer(msg); break;
+    case 'submit': handleSubmit(msg.id, msg.cards); break;
+    case 'pick': handlePick(msg.id, msg.subId); break;
+  }
+}
+
+addEventListener('storage', event => {
+  if (!event.key) return;
+  if (mode === 'host' && G && event.key === channelKey(G.room, 'msg')) {
+    try { handleHostMsg(JSON.parse(event.newValue)); } catch {}
+  }
+  if (mode === 'client' && P && event.key === channelKey(P.room, 'state')) {
+    try {
+      const payload = JSON.parse(event.newValue);
+      if (payload?.type === 'state' && payload.state) applyClientState(payload.state);
+    } catch {}
+  }
+});
+
+function joinPlayer(msg) {
+  if (!G || G.phase !== 'lobby') { sendReject(msg.id, 'La partida ya ha empezado'); return; }
+  const name = cleanName(msg.name) || 'Jugador';
+  let p = G.players.find(x => x.id === msg.id);
+  if (p) {
+    p.name = name;
+    p.connected = true;
+  } else {
+    if (G.players.length >= 10) { sendReject(msg.id, 'La sala está llena'); return; }
+    p = { id: msg.id, name, colorIdx: G.players.length, isBot: false, score: 0, hand: [], submitted: null, botAt: 0, connected: true };
+    G.players.push(p);
+    sound(660, 0.07, 'triangle', 880, 0.06);
+  }
+  saveHost(); broadcast(); renderHost();
+}
+
+function addBot() {
+  if (!G || G.phase !== 'lobby') return;
+  if (G.players.length >= 10) { toast('Sala llena (10 jugadores)'); return; }
+  const used = new Set(G.players.map(p => p.name));
+  let label = 'Bot';
+  for (let n = 0; n < BOT_NAMES.length; n++) {
+    if (!G.players.some(p => p.isBot && p.name === `Bot ${BOT_NAMES[n]}`)) { label = `Bot ${BOT_NAMES[n]}`; break; }
+  }
+  if (used.has(label)) label = 'Bot ' + (G.players.filter(p => p.isBot).length + 1);
+  G.players.push({ id: 'bot-' + makeId(), name: label, colorIdx: G.players.length, isBot: true, score: 0, hand: [], submitted: null, botAt: 0, connected: true });
+  sound(520, 0.06, 'triangle', 700, 0.05);
+  saveHost(); broadcast(); renderHost();
+}
+
+function beginSubmit() {
+  G.phase = 'submit';
+  G.phaseT = 0;
+  G.submissions = [];
+  G.selectedIdx = 0;
+  G.winnerSubmissionId = null;
+  G.lastResult = null;
+  G.black = drawBlack();
+  for (let i = 0; i < G.players.length; i++) {
+    const p = G.players[i];
+    p.submitted = null;
+    if (p.isBot) p.botAt = 1.2 + random() * 2.4;
+  }
+  broadcast(); saveHost(); renderHost();
+}
+
+function startGame() {
+  if (!G || G.phase !== 'lobby' || G.players.length < 3) return;
+  G.round = 1;
+  G.judgeIdx = Math.floor(random() * G.players.length);
+  G.whiteDeck = shuffle(WHITE.map((_, i) => i));
+  G.blackDeck = shuffle(BLACK.map((_, i) => i));
+  G.discard = [];
+  for (const p of G.players) {
+    p.score = 0; p.hand = []; p.submitted = null; p.botAt = 0;
+    dealHand(p);
+  }
+  sound(440, 0.12, 'square', 880, 0.09);
+  beginSubmit();
+}
+
+function dealHand(p) { while (p.hand.length < HAND_SIZE) p.hand.push(drawWhite()); }
+function drawWhite() {
+  if (!G.whiteDeck.length) G.whiteDeck = shuffle(G.discard.splice(0));
+  if (!G.whiteDeck.length) G.whiteDeck = shuffle(WHITE.map((_, i) => i));
+  return G.whiteDeck.pop();
+}
+function drawBlack() {
+  if (!G.blackDeck.length) G.blackDeck = shuffle(BLACK.map((_, i) => i));
+  const b = BLACK[G.blackDeck.pop()];
+  return { text: b.t, pick: b.p };
+}
+
+function randomCardsFor(p, n) {
+  const pool = [...p.hand];
+  shuffle(pool);
+  return pool.slice(0, Math.min(n, pool.length));
+}
+
+function handleSubmit(playerId, cards) {
+  if (!G || G.phase !== 'submit') return;
+  const p = G.players.find(x => x.id === playerId);
+  if (!p || p.submitted) return;
+  if (!Array.isArray(cards) || cards.length !== G.black.pick) return;
+  if (!cards.every(c => Number.isInteger(c) && p.hand.includes(c))) return;
+  submitForPlayer(p, cards.map(Number));
+}
+
+function submitForPlayer(p, cards) {
+  if (!G || G.phase !== 'submit' || p.submitted) return;
+  if (G.players[G.judgeIdx] === p) return;
+  if (!cards.every(c => p.hand.includes(c))) return;
+  p.submitted = { cards: [...cards], texts: cards.map(id => WHITE[id]) };
+  p.hand = p.hand.filter(c => !cards.includes(c));
+  G.discard.push(...cards);
+  dealHand(p);
+  G.submissions.push({ id: makeId(), playerId: p.id, cards: [...cards] });
+  sound(620, 0.05, 'triangle', 820, 0.05);
+  const others = G.players.filter((_, i) => i !== G.judgeIdx);
+  if (others.every(x => x.submitted)) beginJudge();
+  else { broadcast(); saveHost(); renderHost(); }
+}
+
+function beginJudge() {
+  shuffle(G.submissions);
+  G.phase = 'judge';
+  G.phaseT = 0;
+  G.selectedIdx = 0;
+  const judge = G.players[G.judgeIdx];
+  if (judge?.isBot) judge.botAt = 2.2 + random() * 1.6;
+  sound(523, 0.1, 'square', 784, 0.08);
+  broadcast(); saveHost(); renderHost();
+}
+
+function handlePick(playerId, subId) {
+  if (!G || G.phase !== 'judge') return;
+  const judge = G.players[G.judgeIdx];
+  if (!judge || playerId !== judge.id) return;
+  pickSubmission(subId);
+}
+
+function pickSubmission(subId) {
+  if (!G || G.phase !== 'judge') return;
+  const sub = G.submissions.find(s => s.id === subId);
+  if (!sub) return;
+  const winner = G.players.find(p => p.id === sub.playerId);
+  if (!winner) return;
+  winner.score += 1;
+  G.winnerSubmissionId = sub.id;
+  G.lastResult = {
+    winnerId: winner.id,
+    winnerName: winner.name,
+    cards: [...sub.cards],
+    texts: sub.cards.map(id => WHITE[id]),
+  };
+  G.phase = 'reveal';
+  G.phaseT = 0;
+  shake = 0.35;
+  sound(523, 0.14, 'triangle', 523, 0.1);
+  sound(659, 0.14, 'triangle', 659, 0.1);
+  sound(784, 0.24, 'triangle', 784, 0.12);
+  broadcast(); saveHost(); renderHost();
+}
+
+function nextRoundOrEnd() {
+  if (!G || G.phase !== 'reveal') return;
+  if (G.players.some(p => p.score >= G.target)) return finishGame();
+  G.round += 1;
+  G.judgeIdx = (G.judgeIdx + 1) % G.players.length;
+  sound(392, 0.09, 'triangle', 523, 0.07);
+  beginSubmit();
+}
+
+function finishGame() {
+  if (!G) return;
+  const sorted = [...G.players].sort((a, b) => b.score - a.score);
+  G.finalRanking = sorted.map(p => ({ name: p.name, score: p.score, colorIdx: p.colorIdx, isBot: p.isBot }));
+  G.phase = 'over';
+  saved.remove('room');
+  broadcast();
+  setView(null);
+  const winner = sorted[0];
+  endRound(true, { title: winner ? '¡GANA ' + winner.name.toUpperCase() + '!' : 'FIN DE LA PARTIDA', detail: 'Puntuación final: ' + sorted.map(p => `${p.name} ${p.score}`).join(' · ') });
+  $('over-best').textContent = '';
+  renderRanking();
+  sound(523, 0.2, 'triangle', 523, 0.1);
+  sound(784, 0.3, 'triangle', 784, 0.1);
+}
+
+function rematch() {
+  if (!G || G.phase !== 'over') return;
+  for (const p of G.players) { p.score = 0; p.hand = []; p.submitted = null; p.botAt = 0; }
+  G.phase = 'lobby'; G.round = 0; G.judgeIdx = 0; G.submissions = []; G.black = null;
+  G.lastResult = null; G.winnerSubmissionId = null; G.finalRanking = null;
+  show('playing');
+  saveHost(); broadcast(); renderHost();
+  sound(440, 0.1, 'triangle', 660, 0.07);
+}
+
+function closeLobby() {
+  if (G && !FIXED_SEED) saved.remove('room');
+  if (hostBus) { try { hostBus.close(); } catch {} hostBus = null; }
+  if (hostRelay) { try { hostRelay.close(); } catch {} hostRelay = null; }
+  relayStatus = 'idle';
+  G = null;
+  show('title');
+  setView(null);
+  sound(300, 0.12, 'triangle', 180, 0.08);
+}
+
+// ---------- host: update & timers ----------
+function update(dt) {
+  if (mode !== 'host' || !G) return;
+  if (G.phase === 'lobby') {
+    if (wasPressed('action')) {
+      if (G.players.length >= 3) startGame();
+      else addBot();
+    }
+    return;
+  }
+  if (G.phase === 'over') return;
+  G.phaseT += dt;
+  if (G.phase === 'submit') {
+    for (const p of G.players) {
+      if (p.isBot && !p.submitted && G.players[G.judgeIdx] !== p) {
+        p.botAt -= dt;
+        if (p.botAt <= 0) {
+          submitForPlayer(p, randomCardsFor(p, G.black.pick));
+          if (G.phase !== 'submit') break;
+        }
+      }
+    }
+    if (G.phase === 'submit' && G.phaseT > SUBMIT_LIMIT) {
+      for (const p of G.players) {
+        if (G.players[G.judgeIdx] !== p && !p.submitted) {
+          submitForPlayer(p, randomCardsFor(p, G.black.pick));
+          if (G.phase !== 'submit') break;
+        }
+      }
+    }
+  } else if (G.phase === 'judge') {
+    const judge = G.players[G.judgeIdx];
+    const n = G.submissions.length;
+    if (n) {
+      if (wasPressed('left')) { G.selectedIdx = (G.selectedIdx - 1 + n) % n; sound(480, 0.03, 'triangle', 480, 0.04); updateHostJudgeSelection(); }
+      if (wasPressed('right') || wasPressed('down')) { G.selectedIdx = (G.selectedIdx + 1) % n; sound(520, 0.03, 'triangle', 520, 0.04); updateHostJudgeSelection(); }
+      if (wasPressed('up')) { G.selectedIdx = (G.selectedIdx - 1 + n) % n; sound(480, 0.03, 'triangle', 480, 0.04); updateHostJudgeSelection(); }
+      if (wasPressed('action') && !judge?.isBot) { pickSubmission(G.submissions[G.selectedIdx].id); return; }
+      if (judge?.isBot) {
+        judge.botAt -= dt;
+        if (judge.botAt <= 0) { pickSubmission(G.submissions[Math.floor(random() * n)].id); return; }
+      }
+    }
+  } else if (G.phase === 'reveal') {
+    if (G.phaseT > REVEAL_TIME || wasPressed('action')) { nextRoundOrEnd(); return; }
+  }
+  updatePhaseBar();
+}
+
+function updatePhaseBar() {
+  const bar = $('phase-bar');
+  if (!bar || !G) return;
+  let v = 1;
+  if (G.phase === 'submit') v = Math.max(0, 1 - G.phaseT / SUBMIT_LIMIT);
+  else if (G.phase === 'reveal') v = Math.max(0, 1 - G.phaseT / REVEAL_TIME);
+  bar.style.transform = `scaleX(${v.toFixed(3)})`;
+}
+
+// ---------- host: rendering ----------
+function renderHost() {
+  if (!G) { setView(null); return; }
+  if (G.phase === 'over') { setView(null); return; }
+  setView('tv');
+  const lobby = G.phase === 'lobby';
+  $('lobby-view').classList.toggle('hidden', !lobby);
+  $('stage-view').classList.toggle('hidden', lobby);
+  score = Math.max(0, Math.round(G.round || 0));
+  if (lobby) renderLobby(); else renderStage();
+  updatePhaseBar();
+}
+
+function renderLobby() {
+  $('room-code').textContent = G.room;
+  const url = makeJoinUrl(G.room);
+  $('join-url').textContent = url;
+  $('open-phone-link').href = url;
+  $('lobby-target').textContent = G.target;
+  if ($('qr-canvas').dataset.room !== G.room) renderQR(url, G.room);
+  $('player-count').textContent = G.players.length;
+  const cells = G.players.map(p => `
+    <div class="player-card">
+      ${avatarHtml(p, 'lg')}
+      <div>
+        <div class="p-name">${escapeHtml(p.name)}</div>
+        <div class="p-sub">${p.isBot ? 'BOT · juega solo' : 'MÓVIL conectado'}</div>
+      </div>
+      ${p.isBot ? '<em class="tag" style="margin-left:auto">BOT</em>' : ''}
+    </div>`).join('');
+  const empty = G.players.length === 0
+    ? Array.from({ length: 3 }, () => '<div class="player-card empty">ESPERANDO JUGADOR…</div>').join('')
+    : '';
+  $('lobby-players').innerHTML = cells + empty;
+  const startBtn = $('start-game-btn');
+  startBtn.disabled = G.players.length < 3;
+  const missing = Math.max(0, 3 - G.players.length);
+  startBtn.textContent = missing > 0 ? `FALTAN ${missing} JUGADOR${missing === 1 ? '' : 'ES'}` : 'EMPEZAR PARTIDA';
+  updateLobbyHint();
+}
+
+function renderQR(url, room) {
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    const count = qr.getModuleCount();
+    const quiet = 2, total = count + quiet * 2;
+    const scale = Math.max(2, Math.floor(280 / total));
+    const px = total * scale;
+    const canvas = $('qr-canvas');
+    canvas.width = px; canvas.height = px;
+    canvas.dataset.room = room;
+    const ctx = canvas.getContext('2d');
+    const light = mixHex(PALETTE.background, '#ffffff', 0.94);
+    const dark = mixHex(PALETTE.background, '#000000', 0.86);
+    ctx.fillStyle = light; ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = dark;
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+      }
+    }
+  } catch (err) {
+    console.error('QR error', err);
+  }
+}
+
+function renderBlackCard(black, opts = {}) {
+  const parts = String(black.text).split('____');
+  let body = '';
+  for (let i = 0; i < parts.length; i++) {
+    body += escapeHtml(parts[i]);
+    if (i < parts.length - 1) {
+      const filled = opts.fills ? opts.fills[i] : null;
+      body += filled != null
+        ? `<span class="blank filled">${escapeHtml(filled)}</span>`
+        : '<span class="blank">?</span>';
+    }
+  }
+  const pips = Array.from({ length: black.pick }, () => '<i class="pip"></i>').join('');
+  return `<div class="black-card ${opts.small ? 'small' : ''}">
+    <div class="bc-brand"><span>MALA LECHE</span><span>RONDA ${G.round}</span></div>
+    <div class="bc-text">${body}</div>
+    <div class="bc-foot"><span>ELIGE ${black.pick} ${black.pick === 1 ? 'CARTA' : 'CARTAS'}</span><span class="pips">${pips}</span></div>
+  </div>`;
+}
+
+function renderSubmissionText(cards) {
+  const texts = cards.map(id => WHITE[id]);
+  if (texts.length === 1) return `<q>${escapeHtml(texts[0])}</q>`;
+  return texts.map(t => `<q>${escapeHtml(t)}</q>`).join('<span class="plus">+</span>');
+}
+
+function renderScores() {
+  const judge = G.players[G.judgeIdx];
+  const winnerId = G.phase === 'reveal' && G.lastResult ? G.lastResult.winnerId : null;
+  $('score-list').innerHTML = G.players.map(p => `
+    <div class="score-row ${p === judge ? 'judge' : ''} ${p.id === winnerId ? 'won' : ''}">
+      ${avatarHtml(p)}
+      <span class="score-name">${escapeHtml(p.name)}</span>
+      <span class="score-pts">${p.score}</span>
+    </div>`).join('');
+}
+
+function renderStage() {
+  const judge = G.players[G.judgeIdx];
+  $('stage-room').textContent = G.room;
+  $('stage-round').textContent = G.round;
+  $('stage-target').textContent = G.target;
+  $('stage-judge').textContent = judge ? judge.name : '—';
+  renderScores();
+  const table = $('table-area');
+  if (G.phase === 'submit') {
+    const waiting = G.players.filter((_, i) => i !== G.judgeIdx);
+    table.innerHTML = `
+      <div class="table-head">
+        <span class="kicker">RONDA ${G.round} · FASE DE RESPUESTAS</span>
+        <h2><b style="color:var(--accent)">${escapeHtml(judge.name)}</b> es el juez</h2>
+      </div>
+      ${renderBlackCard(G.black)}
+      <div class="wait-panel">
+        <div class="wait-title">ESPERANDO RESPUESTAS <span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="wait-players">
+          ${waiting.map(p => `
+            <span class="wait-chip ${p.submitted ? 'done' : ''}">
+              ${avatarHtml(p)}
+              ${escapeHtml(p.name)}
+              <span class="tick">${p.submitted ? '✓' : ''}</span>
+            </span>`).join('')}
+        </div>
+      </div>`;
+  } else if (G.phase === 'judge') {
+    table.innerHTML = `
+      <div class="table-head">
+        <span class="kicker">RONDA ${G.round} · EL JUEZ ELIGE</span>
+        <h2>${escapeHtml(judge?.name || '')} ${judge?.isBot ? 'está eligiendo…' : 'elige la respuesta ganadora'}</h2>
+      </div>
+      ${renderBlackCard(G.black, { small: true })}
+      <div class="submissions" id="submissions">
+        ${G.submissions.map((s, i) => `
+          <button class="paper-card sub-card ${i === G.selectedIdx ? 'selected' : ''}" data-sub="${s.id}" data-idx="${i}">
+            <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
+            <span class="card-text">${renderSubmissionText(s.cards)}</span>
+          </button>`).join('')}
+      </div>
+      <p class="hint center">${judge?.isBot ? 'El bot elegirá en unos segundos' : '← → para mover · Enter para confirmar · o elige desde el móvil del juez'}</p>`;
+  } else if (G.phase === 'reveal' && G.lastResult) {
+    const res = G.lastResult;
+    const subs = G.submissions.filter(s => s.id !== G.winnerSubmissionId);
+    table.innerHTML = `
+      <div class="table-head">
+        <span class="kicker">RONDA ${G.round} · RESULTADO</span>
+      </div>
+      <div class="win-grid">
+        <div class="win-main">
+          ${renderBlackCard(G.black, { fills: res.texts })}
+          <div class="winner-badge">+1 PUNTO PARA ${escapeHtml(res.winnerName)}</div>
+        </div>
+        <div class="win-side">
+          <div class="kicker">EL JUEZ ELIGIÓ</div>
+          <div class="paper-card winner-paper">
+            <span class="card-text">${renderSubmissionText(res.cards)}</span>
+            <span class="winner-name">— ${escapeHtml(res.winnerName)}</span>
+          </div>
+          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => WHITE[id]).join(' + '))}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+      <p class="hint center">Siguiente ronda en unos segundos · Space para continuar</p>`;
+  }
+}
+
+function updateHostJudgeSelection() {
+  if (!G || G.phase !== 'judge') return;
+  const cards = document.querySelectorAll('#submissions .sub-card');
+  cards.forEach((el, i) => el.classList.toggle('selected', i === G.selectedIdx));
+}
+
+function renderRanking() {
+  if (!G || !G.finalRanking) return;
+  $('over-ranking').innerHTML = G.finalRanking.map((p, i) => `
+    <div class="rank-row ${i === 0 ? 'first' : ''}">
+      <span class="rank-pos">${i + 1}º</span>
+      ${avatarHtml(p)}
+      <span class="rank-name">${escapeHtml(p.name)}${p.isBot ? ' <em class="tag">BOT</em>' : ''}</span>
+      <span class="rank-pts">${p.score}</span>
+    </div>`).join('');
+}
+
+// ---------- phone: networking ----------
+function sendClientMsg(msg) {
+  if (!P) return;
+  const full = { ...msg, room: P.room, id: P.id };
+  try { clientBus?.postMessage(full); } catch {}
+  try { localStorage.setItem(channelKey(P.room, 'msg'), JSON.stringify({ ...full, _n: ++P.nonce, _t: Date.now() })); } catch {}
+  clientRelay?.send(full);
+}
+
+let clientBus = null;
+
+function startClient(room) {
+  mode = 'client';
+  P = {
+    room,
+    id: sessionStorage.getItem('mala-leche:id') || makeId(),
+    name: cleanName(localStorage.getItem('mala-leche:name') || ''),
+    draftName: '',
+    state: null,
+    joined: false,
+    selected: [],
+    picked: null,
+    nonce: 0,
+    sig: '',
+    roundKey: '',
+    lastPhaseKey: '',
+    pending: false,
+    reject: '',
+    timeout: false,
+    relay: 'connecting',
+  };
+  P.draftName = P.name;
+  sessionStorage.setItem('mala-leche:id', P.id);
+  clientBus = new BroadcastChannel('mala-leche:' + room);
+  clientBus.onmessage = event => {
+    const msg = event.data;
+    if (!msg) return;
+    if (msg.type === 'state' && msg.state && msg.state.room === P.room) applyClientState(msg.state);
+    else if (msg.type === 'reject' && msg.to === P.id) {
+      P.reject = msg.reason || 'No se puede entrar';
+      P.pending = false;
+      renderPhone();
+    }
+  };
+  startClientRelay();
+  setView('phone');
+  show('playing');
+  renderPhone();
+  if (P.name) {
+    P.pending = true;
+    sendClientMsg({ type: 'join', id: P.id, name: P.name });
+  } else {
+    sendClientMsg({ type: 'hello' });
+  }
+  P.hello = setInterval(() => {
+    if (!P) return;
+    if (!P.joined) sendClientMsg({ type: 'hello' });
+  }, 900);
+  setTimeout(() => {
+    if (P && !P.state) { P.timeout = true; renderPhone(); }
+  }, 4500);
+}
+
+function applyClientState(st) {
+  if (!P || !st || st.room !== P.room) return;
+  const sig = JSON.stringify(st);
+  if (sig === P.sig) return;
+  P.sig = sig;
+  P.state = st;
+  const wasJoined = P.joined;
+  const me = st.players.find(p => p.id === P.id);
+  P.joined = !!me;
+  if (P.joined) { P.reject = ''; P.pending = false; }
+  const roundKey = `${st.round}:${st.phase}`;
+  if (P.roundKey !== roundKey) {
+    P.roundKey = roundKey;
+    P.selected = [];
+    P.picked = null;
+    if (wasJoined && P.joined && st.phase === 'submit') sound(520, 0.04, 'triangle', 700, 0.03);
+  }
+  renderPhone();
+}
+
+// ---------- phone: rendering ----------
+function phoneBlackPrompt(black, meta) {
+  const parts = String(black.text).split('____');
+  let body = '';
+  for (let i = 0; i < parts.length; i++) {
+    body += escapeHtml(parts[i]);
+    if (i < parts.length - 1) body += '<span class="blank">?</span>';
+  }
+  const pips = Array.from({ length: black.pick }, () => '<i class="pip"></i>').join('');
+  return `<div class="phone-card-prompt">
+    <div class="prompt-text">${body}</div>
+    <div class="prompt-meta"><span>${escapeHtml(meta || '')}</span><span class="pips">${pips}</span></div>
+  </div>`;
+}
+
+function renderPhone() {
+  if (mode !== 'client' || !P) return;
+  const root = $('phone-inner');
+  const active = document.activeElement;
+  const keepFocus = active && active.id === 'phone-name';
+  const prevScroll = root.querySelector('.phone-scroll')?.scrollTop || 0;
+  const st = P.state;
+  let html = '';
+
+  if (!st) {
+    html = `<div class="waiting-big" style="flex:1;justify-content:center">
+      <div class="kicker">SALA <span style="color:var(--accent)">${escapeHtml(P.room)}</span></div>
+      <div class="spinner"></div>
+      <p style="font-weight:700;margin:0">Conectando con la TV…</p>
+      <p class="hint" style="max-width:300px">${P.timeout ? 'No encuentro la TV. Comprueba que el lobby sigue abierto en la TV y que hay conexión a internet.' : 'Mantén esta pestaña abierta en tu móvil.'}</p>
+      <p class="hint" style="max-width:300px;font-size:11px">${P.relay === 'online' ? 'Relay online conectado · buscando la sala…' : P.relay === 'offline' ? 'Sin conexión al relay online; reintentando…' : 'Conectando al relay online…'}</p>
+    </div>`;
+    root.innerHTML = html;
+    return;
+  }
+
+  const me = st.players.find(p => p.id === P.id);
+  if (!me) {
+    if (st.phase !== 'lobby') {
+      html = `<div class="phone-panel" style="margin-top:12vh">
+        <div class="kicker">SALA ${escapeHtml(P.room)}</div>
+        <h2>La partida ya ha empezado</h2>
+        <p>Pide al anfitrión que termine la partida o abra una nueva sala y vuelve a escanear el QR.</p>
+      </div>`;
+    } else {
+      html = `<div class="phone-panel" style="margin-top:10vh">
+        <div class="kicker">SALA <span style="color:var(--accent)">${escapeHtml(P.room)}</span></div>
+        <h2>Entra en la partida</h2>
+        <p>Escribe tu nombre para recibir tu mano de cartas.</p>
+        <input id="phone-name" class="phone-input" maxlength="16" placeholder="Tu nombre" value="${escapeHtml(P.draftName || '')}" autocomplete="nickname" autocapitalize="words">
+        ${P.reject ? `<p style="color:var(--red);font-weight:700">${escapeHtml(P.reject)}</p>` : ''}
+        <button class="btn primary big" data-act="join" style="width:100%">ENTRAR</button>
+        ${P.pending ? '<p class="hint">Entrando…</p>' : ''}
+      </div>`;
+    }
+    root.innerHTML = html;
+    if (keepFocus) { const inp = root.querySelector('#phone-name'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+    return;
+  }
+
+  const color = playerColor(me.colorIdx);
+  const judge = st.players[st.judgeIdx];
+  const isJudge = judge && judge.id === me.id;
+  const header = `<div class="phone-head">
+    <div class="p-room">SALA <b>${escapeHtml(st.room)}</b></div>
+    <div class="p-score">RONDA ${st.round || 0}/${st.target} · <b>${me.score}</b> pts</div>
+  </div>`;
+  let body = '';
+
+  if (st.phase === 'lobby') {
+    body = `<div class="phone-scroll"><div class="phone-panel" style="margin-top:16px">
+      ${avatarHtml(me, 'lg')}
+      <h2>${escapeHtml(me.name)}</h2>
+      <p>Estás dentro. Mira la TV: la partida empieza cuando el anfitrión pulse empezar.</p>
+      <p class="hint">${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} en la sala · se juega a ${st.target} puntos</p>
+    </div></div>`;
+  } else if (st.phase === 'submit') {
+    if (isJudge) {
+      body = `<div class="phone-scroll">
+        ${phoneBlackPrompt(st.black, 'PREGUNTA DE LA RONDA')}
+        <div class="phone-panel">
+          <div class="kicker">ERES EL JUEZ</div>
+          <h2>Los demás están respondiendo</h2>
+          <p>Cuando la TV muestre las cartas, elige tu favorita desde aquí o con el mando de la TV.</p>
+          <p class="hint">${st.players.filter(p => p.submitted).length}/${st.players.length - 1} respuestas recibidas</p>
+        </div>
+      </div>`;
+    } else if (me.submitted) {
+      const others = st.players.filter((_, i) => i !== st.judgeIdx);
+      const sent = others.filter(p => p.submitted).length;
+      body = `<div class="phone-scroll">
+        ${phoneBlackPrompt(st.black, 'TU RESPUESTA')}
+        <div class="phone-panel">
+          <div class="kicker">CARTA ENVIADA</div>
+          <h2>Buena maldad</h2>
+          <div class="sent-card">${me.submitted.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
+          <p>Mira la TV. Esperando respuestas: <b>${sent}/${others.length}</b></p>
+          <div class="spinner" style="margin:14px auto 0"></div>
+        </div>
+      </div>`;
+    } else {
+      const pick = st.black.pick;
+      const selected = P.selected.filter(id => me.hand.includes(id));
+      if (selected.length !== P.selected.length) P.selected = selected;
+      const hand = me.hand.map(id => {
+        const pos = P.selected.indexOf(id);
+        return `<button class="hand-card ${pos >= 0 ? 'selected' : ''}" data-act="card" data-card="${id}">
+          <span class="pick-num">${pos >= 0 ? pos + 1 : ''}</span>
+          <q>${escapeHtml(WHITE[id])}</q>
+        </button>`;
+      }).join('');
+      const label = pick === 1 ? 'ENVIAR ESTA CARTA' : `ENVIAR ${pick} CARTAS`;
+      body = `<div class="phone-scroll">
+        ${phoneBlackPrompt(st.black, `JUEZ: ${judge ? judge.name : '—'}`)}
+        <div class="kicker" style="padding:2px 2px 8px">TU MANO · ELIGE ${pick} ${pick === 1 ? 'CARTA' : 'CARTAS'}</div>
+        <div class="hand">${hand}</div>
+      </div>
+      <div class="phone-submit-wrap">
+        <button class="btn primary" id="phone-submit" data-act="submit" ${P.selected.length === pick ? '' : 'disabled'}>${P.selected.length === pick ? label : `ELIGE ${P.selected.length}/${pick}`}</button>
+      </div>`;
+    }
+  } else if (st.phase === 'judge') {
+    if (isJudge) {
+      body = `<div class="phone-scroll">
+        ${phoneBlackPrompt(st.black, 'ELIGE LA GANADORA')}
+        <div class="phone-sub-list">
+          ${st.submissions.map((s, i) => {
+            const chosen = P.picked === s.id;
+            return `<button class="phone-sub-card ${chosen ? 'chosen' : ''}" data-act="pick" data-sub="${s.id}" ${P.picked ? 'disabled' : ''}>
+              <span class="letter">${String.fromCharCode(65 + i)}</span>
+              <span>${s.cards.map(id => `<q>${escapeHtml(WHITE[id])}</q>`).join(' + ')}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${P.picked ? '<p class="hint" style="text-align:center">Enviando elección…</p>' : '<p class="hint" style="text-align:center">Toca la respuesta que más te haga reír.</p>'}
+      </div>`;
+    } else {
+      body = `<div class="phone-scroll">
+        ${phoneBlackPrompt(st.black, `JUEZ: ${judge ? judge.name : '—'}`)}
+        <div class="phone-panel">
+          <div class="kicker">FASE DE JUICIO</div>
+          <h2>${judge ? escapeHtml(judge.name) : 'El juez'} está eligiendo…</h2>
+          ${me.submitted ? `<div class="sent-card">${me.submitted.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>` : ''}
+          <p>Mira la TV para ver las respuestas finalistas.</p>
+          <div class="spinner" style="margin:14px auto 0"></div>
+        </div>
+      </div>`;
+    }
+  } else if (st.phase === 'reveal' && st.lastResult) {
+    const res = st.lastResult;
+    const won = res.winnerId === me.id;
+    body = `<div class="phone-scroll">
+      ${phoneBlackPrompt(st.black, 'RESULTADO')}
+      <div class="phone-panel">
+        <div class="kicker">${won ? '¡PUNTO PARA TI!' : 'RESPUESTA GANADORA'}</div>
+        <h2>${won ? '¡HAS GANADO!' : 'Gana ' + escapeHtml(res.winnerName)}</h2>
+        <div class="sent-card">${res.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
+        <p>${won ? 'La TV y el juez han hablado.' : `+1 punto para ${escapeHtml(res.winnerName)}.`} Siguiente ronda en unos segundos…</p>
+      </div>
+    </div>`;
+  } else if (st.phase === 'over') {
+    const ranking = st.finalRanking || [...st.players].sort((a, b) => b.score - a.score);
+    const winner = ranking[0];
+    body = `<div class="phone-scroll"><div class="phone-panel">
+      <div class="kicker">FIN DE LA PARTIDA</div>
+      <h2>${winner ? 'Gana ' + escapeHtml(winner.name) : 'Fin'}</h2>
+      <div class="phone-rank">
+        ${ranking.map((p, i) => `<div class="phone-rank-row ${p.name === me.name ? 'me' : ''}">
+          <span>${i + 1}º</span>
+          <span class="name">${escapeHtml(p.name)}</span>
+          <span class="pts">${p.score}</span>
+        </div>`).join('')}
+      </div>
+      <p>Mira la TV para la revancha o para abrir una sala nueva.</p>
+    </div></div>`;
+  } else {
+    body = '<div class="phone-scroll"><div class="phone-panel"><p>Esperando a la TV…</p></div></div>';
+  }
+
+  const key = `${st.round}:${st.phase}:${st.judgeIdx}`;
+  root.innerHTML = header + body;
+  P.lastPhaseKey = key;
+  const scroller = root.querySelector('.phone-scroll');
+  if (scroller) {
+    scroller.scrollTop = prevScroll;
+    // if selection changed via state (not tap), keep visible enough
+  }
+  updatePhoneSubmitButton(me);
+}
+
+function updatePhoneSelection() {
+  if (!P || !P.state) return;
+  const me = P.state.players.find(p => p.id === P.id);
+  if (!me) return;
+  document.querySelectorAll('#phone .hand-card').forEach(el => {
+    const id = Number(el.dataset.card);
+    const pos = P.selected.indexOf(id);
+    el.classList.toggle('selected', pos >= 0);
+    const badge = el.querySelector('.pick-num');
+    if (badge) badge.textContent = pos >= 0 ? String(pos + 1) : '';
+  });
+  updatePhoneSubmitButton(me);
+}
+
+function updatePhoneSubmitButton(me) {
+  if (!P || !P.state || P.state.phase !== 'submit' || !me || me.submitted) return;
+  const judge = P.state.players[P.state.judgeIdx];
+  if (judge && judge.id === me.id) return;
+  const pick = P.state.black.pick;
+  const btn = $('phone-submit');
+  if (!btn) return;
+  const n = P.selected.length;
+  btn.disabled = n !== pick;
+  btn.textContent = n === pick ? (pick === 1 ? 'ENVIAR ESTA CARTA' : `ENVIAR ${pick} CARTAS`) : `ELIGE ${n}/${pick}`;
+}
+
+function togglePhoneCard(id) {
+  if (!P || !P.state || P.state.phase !== 'submit') return;
+  const me = P.state.players.find(p => p.id === P.id);
+  if (!me || me.submitted) return;
+  const judge = P.state.players[P.state.judgeIdx];
+  if (judge && judge.id === me.id) return;
+  const pick = P.state.black.pick;
+  const at = P.selected.indexOf(id);
+  if (at >= 0) P.selected.splice(at, 1);
+  else {
+    if (P.selected.length >= pick) P.selected.shift();
+    P.selected.push(id);
+  }
+  updatePhoneSelection();
+}
+
+function submitPhone() {
+  if (!P || !P.state || P.state.phase !== 'submit') return;
+  const me = P.state.players.find(p => p.id === P.id);
+  if (!me || me.submitted) return;
+  const pick = P.state.black.pick;
+  if (P.selected.length !== pick) return;
+  sendClientMsg({ type: 'submit', id: P.id, cards: [...P.selected] });
+  P.selected = [];
+  P.pendingSubmit = true;
+}
+
+function pickFromPhone(subId) {
+  if (!P || !P.state || P.state.phase !== 'judge' || P.picked) return;
+  P.picked = subId;
+  sendClientMsg({ type: 'pick', id: P.id, subId });
+  renderPhone();
+}
+
+// ---------- boot / reset ----------
+function boot() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const join = (params.get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (join.length === 4) {
+    startClient(join);
+    return;
+  }
+  mode = 'host';
+  probePublicBase();
+  if (!FIXED_SEED) {
+    const savedRoom = saved.get('room', null);
+    if (savedRoom && typeof savedRoom === 'object' && savedRoom.room && Array.isArray(savedRoom.players) && savedRoom.phase && savedRoom.phase !== 'over') {
+      G = savedRoom;
+      if (G.target == null) G.target = TARGET;
+      if (G.phase === 'judge' && Array.isArray(G.submissions)) {
+        G.selectedIdx = Math.min(G.selectedIdx || 0, Math.max(0, G.submissions.length - 1));
+      }
+      bindHostBus();
+      show('playing');
+      renderHost();
+      broadcast();
+      return;
+    }
+  }
+  // Wait on the title screen.
+}
+
+function reset() {
+  if (!_booted) { _booted = true; boot(); return; }
+  if (mode !== 'host') return;
+  createLobby();
+}
+
+function createLobby() {
+  mode = 'host';
+  probePublicBase();
+  let room = '';
+  do {
+    room = Array.from({ length: 4 }, () => ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)]).join('');
+  } while (room === G?.room);
+  G = {
+    room, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
+    players: [], submissions: [], black: null, whiteDeck: [], blackDeck: [], discard: [],
+    selectedIdx: 0, winnerSubmissionId: null, lastResult: null, finalRanking: null, phaseT: 0,
+  };
+  bindHostBus();
+  show('playing');
+  setView('tv');
+  saveHost();
+  broadcast();
+  renderHost();
+  sound(440, 0.1, 'triangle', 660, 0.07);
+}
+
+// ---------- 3D backdrop ----------
+const BG = { cards: [], dust: null, t: 0 };
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function makeCardTexture(kind) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 352;
+  const ctx = canvas.getContext('2d');
+  const paper = mixHex(PALETTE.background, '#ffffff', PALETTE.mode === 'light' ? 0.5 : 0.92);
+  const ink = mixHex(PALETTE.background, '#000000', 0.82);
+  const accent = PALETTE.accent;
+  ctx.clearRect(0, 0, 256, 352);
+  if (kind === 'back') {
+    const base = mixHex(PALETTE.background, accent, 0.28);
+    ctx.fillStyle = base;
+    roundRectPath(ctx, 4, 4, 248, 344, 24); ctx.fill();
+    // diagonal stripes
+    ctx.save(); roundRectPath(ctx, 4, 4, 248, 344, 24); ctx.clip();
+    ctx.strokeStyle = mixHex(base, accent, 0.55);
+    ctx.globalAlpha = 0.35; ctx.lineWidth = 10;
+    for (let i = -352; i < 256; i += 34) {
+      ctx.beginPath(); ctx.moveTo(i, 352); ctx.lineTo(i + 352, 0); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = accent; ctx.lineWidth = 6;
+    roundRectPath(ctx, 16, 16, 224, 320, 16); ctx.stroke();
+    // central badge
+    ctx.fillStyle = mixHex(PALETTE.background, accent, 0.12);
+    roundRectPath(ctx, 46, 112, 164, 128, 20); ctx.fill();
+    ctx.strokeStyle = accent; ctx.lineWidth = 4;
+    roundRectPath(ctx, 46, 112, 164, 128, 20); ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.font = '900 82px ui-monospace, "JetBrainsMono Nerd Font", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('ML', 128, 168);
+    ctx.font = '700 15px ui-monospace, monospace';
+    ctx.fillStyle = mixHex(accent, '#ffffff', 0.35);
+    ctx.fillText('MALA LECHE', 128, 220);
+    // corner dots
+    ctx.fillStyle = accent;
+    for (const [x, y] of [[36, 36], [220, 36], [36, 316], [220, 316]]) {
+      ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = paper;
+    roundRectPath(ctx, 4, 4, 248, 344, 24); ctx.fill();
+    ctx.strokeStyle = mixHex(ink, paper, 0.72); ctx.lineWidth = 4;
+    roundRectPath(ctx, 16, 16, 224, 320, 16); ctx.stroke();
+    // quote mark blocks
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.arc(50, 62, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(82, 62, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(37, 62, 22, 26); ctx.fillRect(69, 62, 22, 26);
+    // text-like bars
+    ctx.fillStyle = ink;
+    const widths = [176, 196, 160, 180, 110];
+    let y = 132;
+    for (const w of widths) {
+      roundRectPath(ctx, 34, y, w, 14, 7); ctx.fill();
+      y += 30;
+    }
+    ctx.fillStyle = accent;
+    roundRectPath(ctx, 34, 294, 76, 10, 5); ctx.fill();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return texture;
+}
+
+function build() {
+  document.body.classList.add(PALETTE.mode === 'light' ? 'theme-light' : 'theme-dark');
+  scene.fog = new THREE.Fog(PALETTE.background, 16, 46);
+  camera.fov = 48;
+  camera.position.set(0, 1.2, 16);
+  camera.lookAt(0, 0.4, 0);
+  camera.updateProjectionMatrix();
+
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), new THREE.MeshBasicMaterial({ color: PALETTE.background }));
+  backdrop.position.set(0, 0, -16);
+  scene.add(backdrop);
+
+  const floorColor = mixHex(PALETTE.background, PALETTE.accent, 0.07);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(34, 64), new THREE.MeshBasicMaterial({ color: floorColor }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -5.4;
+  scene.add(floor);
+  const grid = new THREE.GridHelper(80, 40, mixHex(PALETTE.background, PALETTE.accent, 0.4), mixHex(PALETTE.background, PALETTE.foreground, 0.16));
+  grid.position.y = -5.38;
+  scene.add(grid);
+
+  // coloured stage lights
+  const lampA = new THREE.PointLight(PALETTE.accent, 90, 42, 2);
+  lampA.position.set(-8, 5, 6);
+  scene.add(lampA);
+  const lampB = new THREE.PointLight(PALETTE.magenta, 70, 42, 2);
+  lampB.position.set(8, -2, 5);
+  scene.add(lampB);
+  const lampC = new THREE.PointLight(PALETTE.cyan, 45, 38, 2);
+  lampC.position.set(0, 6, -4);
+  scene.add(lampC);
+
+  const texBack = makeCardTexture('back');
+  const texWhite = makeCardTexture('white');
+  const cardGeo = new THREE.PlaneGeometry(2.15, 2.96);
+  const matBack = new THREE.MeshStandardMaterial({ map: texBack, roughness: 0.55, metalness: 0.08, side: THREE.DoubleSide });
+  const matWhite = new THREE.MeshStandardMaterial({ map: texWhite, roughness: 0.85, metalness: 0.0, side: THREE.DoubleSide });
+
+  const clusters = [
+    { x: -6.7, y: 0.4, z: 0.2, ry: 0.55, rz: 0.18 },
+    { x: 6.7, y: 0.4, z: 0.2, ry: -0.55, rz: -0.18 },
+    { x: -8.2, y: 3.2, z: -5.2, ry: 0.62, rz: 0.36 },
+    { x: 8.2, y: 3.2, z: -5.2, ry: -0.62, rz: -0.36 },
+    { x: -8.4, y: -3.2, z: -4.2, ry: 0.58, rz: -0.34 },
+    { x: 8.4, y: -3.2, z: -4.2, ry: -0.58, rz: 0.34 },
+    { x: -2.9, y: 4.7, z: -8.5, ry: 0.18, rz: -0.16 },
+    { x: 2.9, y: 4.7, z: -8.5, ry: -0.18, rz: 0.16 },
+  ];
+  clusters.forEach((cl, ci) => {
+    const fan = 3;
+    for (let k = 0; k < fan; k++) {
+      const useWhite = (ci + k) % 3 === 0;
+      const mesh = new THREE.Mesh(cardGeo, useWhite ? matWhite : matBack);
+      const off = (k - (fan - 1) / 2);
+      const base = {
+        x: cl.x + off * 0.85,
+        y: cl.y + Math.abs(off) * 0.35 - 0.2,
+        z: cl.z - Math.abs(off) * 0.9,
+        ry: cl.ry + off * 0.18,
+        rz: cl.rz + off * 0.26,
+      };
+      mesh.position.set(base.x, base.y, base.z);
+      mesh.rotation.set(0.05, base.ry, base.rz);
+      const scale = 0.86 + ((ci * 7 + k * 3) % 5) * 0.075;
+      mesh.scale.setScalar(scale);
+      scene.add(mesh);
+      BG.cards.push({ mesh, base, phase: ci * 1.1 + k * 0.7, speed: 0.35 + ((ci + k) % 4) * 0.08, amp: 0.16 + (k % 2) * 0.08 });
+    }
+  });
+
+  // drifting dust / sparks
+  const N = 170;
+  const positions = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    positions[i * 3] = (random() * 2 - 1) * 14;
+    positions[i * 3 + 1] = (random() * 2 - 1) * 8;
+    positions[i * 3 + 2] = -6 + random() * 10;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const dustMat = new THREE.PointsMaterial({
+    color: mixHex(PALETTE.accent, '#ffffff', 0.35),
+    size: 0.075, transparent: true, opacity: PALETTE.mode === 'light' ? 0.35 : 0.6, depthWrite: false,
+  });
+  BG.dust = new THREE.Points(dustGeo, dustMat);
+  scene.add(BG.dust);
+}
+
+function resized() {
+  const aspect = innerWidth / innerHeight;
+  camera.fov = 48;
+  camera.position.z = aspect < 1.25 ? 23 : 16;
+  camera.updateProjectionMatrix();
+}
+
+function draw(dt) {
+  BG.t += dt;
+  for (const c of BG.cards) {
+    const b = c.base;
+    c.mesh.position.y = b.y + Math.sin(BG.t * c.speed + c.phase) * c.amp;
+    c.mesh.position.x = b.x + Math.cos(BG.t * c.speed * 0.5 + c.phase) * 0.1;
+    c.mesh.rotation.z = b.rz + Math.sin(BG.t * c.speed * 0.6 + c.phase) * 0.07;
+    c.mesh.rotation.y = b.ry + Math.sin(BG.t * c.speed * 0.4 + c.phase) * 0.16;
+  }
+  if (BG.dust) {
+    BG.dust.rotation.y = BG.t * 0.012;
+    BG.dust.position.y = Math.sin(BG.t * 0.25) * 0.25;
+  }
+  camera.position.x = Math.sin(BG.t * 0.12) * 0.35;
+  camera.position.y = 1.2 + Math.sin(BG.t * 0.09) * 0.14;
+  camera.lookAt(0, 0.4, 0);
+}
+
+// ---------- input & UI events ----------
+window.addEventListener('keydown', event => {
+  if (event.target && event.target.closest && event.target.closest('input, textarea')) event.stopImmediatePropagation();
+}, true);
+
+function titleJoin() {
+  const raw = ($('join-code-input').value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (raw.length !== 4) { toast('Escribe un código de 4 letras'); return; }
+  location.hash = 'join=' + raw;
+  location.reload();
+}
+
+$('create-btn').addEventListener('click', () => startRound());
+$('join-code-btn').addEventListener('click', titleJoin);
+$('join-code-input').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); titleJoin(); } });
+$('join-code-input').addEventListener('input', event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+
+$('add-bot-btn').addEventListener('click', () => addBot());
+$('start-game-btn').addEventListener('click', () => startGame());
+$('close-lobby-btn').addEventListener('click', () => closeLobby());
+$('copy-url-btn').addEventListener('click', async () => {
+  const url = G ? makeJoinUrl(G.room) : location.href;
+  try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); }
+  catch { toast('Copia el enlace que aparece arriba'); }
+});
+$('open-phone-link').addEventListener('click', () => { /* normal link opens new tab */ });
+$('rematch-btn').addEventListener('click', () => rematch());
+$('new-room-btn').addEventListener('click', () => startRound());
+
+$('stage-view').addEventListener('click', event => {
+  const card = event.target.closest('[data-sub]');
+  if (!card || !G || G.phase !== 'judge') return;
+  pickSubmission(card.dataset.sub);
+});
+
+$('phone').addEventListener('click', event => {
+  const el = event.target.closest('[data-act]');
+  if (!el || !P) return;
+  const act = el.dataset.act;
+  if (act === 'card') togglePhoneCard(Number(el.dataset.card));
+  else if (act === 'submit') submitPhone();
+  else if (act === 'pick') pickFromPhone(el.dataset.sub);
+  else if (act === 'join') {
+    const name = cleanName(($('phone-name')?.value ?? P.draftName) || '');
+    if (!name) { P.reject = 'Escribe un nombre'; renderPhone(); return; }
+    P.name = name;
+    P.draftName = name;
+    P.reject = '';
+    P.pending = true;
+    try { localStorage.setItem('mala-leche:name', name); } catch {}
+    sendClientMsg({ type: 'join', id: P.id, name });
+    renderPhone();
+  }
+});
+$('phone').addEventListener('input', event => {
+  if (event.target && event.target.id === 'phone-name' && P) P.draftName = event.target.value;
+});
+$('phone').addEventListener('keydown', event => {
+  if (event.target && event.target.id === 'phone-name' && event.key === 'Enter') {
+    event.preventDefault();
+    const btn = event.target.closest('.phone-panel')?.querySelector('[data-act="join"]');
+    btn?.click();
+  }
+});
+addEventListener('pointerdown', () => { try { _unlockSound(); } catch {} }, true);
+
+function screenInput(code) {
+  const active = document.activeElement;
+  if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return true;
+  return false;
+}
+
+
+// =============================================================================
+// THE FRAME, PART TWO: screens, rounds and the loop. Keep it.
+// =============================================================================
+$('best').textContent = best === null ? '—' : formatScore(best);
+
+function show(next) {
+  state = next;
+  for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+}
+
+function startRound() {
+  reset();
+  _stepPressed.clear();               // the key that started the round is not its first move
+  _stepClicks.clear();
+  show('playing');
+  sound(440, 0.12, 'square', 880);
+}
+
+function endRound(won, { title, detail } = {}) {
+  if (state !== 'playing') return;
+  // A first round that scored nothing sets no best worth cheering.
+  const isBest = BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0);
+  if (isBest) { best = score; saved.set('best', best); $('best').textContent = formatScore(best); }
+  $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
+  $('over-detail').textContent = detail ?? `Score ${formatScore(score)}`;
+  $('over-best').textContent = isBest ? 'New best!' : '';
+  show(won ? 'won' : 'over');
+}
+
+for (const line of document.querySelectorAll('.leave')) line.hidden = history.length <= 1;
+
+// The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
+const STEP = 1 / 120, _clock = new THREE.Clock();
+let _accumulator = 0;
+
+function frame() {
+  const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
+
+  if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
+  if (state === 'help') {
+    if (_pressed.size) show(_helpFrom);
+  } else if (wasPressed('help') && state !== 'playing') {
+    _helpFrom = state;
+    show('help');
+  } else if ((state === 'title' || state === 'over' || state === 'won') && wasPressed('pause') && history.length > 1) {
+    history.back();                                      // back to Game Vibes, which opened the game
+  } else if (state === 'title' || state === 'over' || state === 'won') {
+    const kept = typeof screenInput === 'function' && [..._pressed].some(code => screenInput(code));
+    if (!kept && (wasPressed('action') || wasClicked(0))) startRound();
+  } else if (state === 'paused') {
+    if (wasPressed('pause')) show('playing');
+    else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
+  } else if (wasPressed('pause')) {
+    show('paused');
+  } else {
+    _accumulator += dt;
+    for (let steps = 0; _accumulator >= STEP && steps < 12 && state === 'playing'; steps++) {
+      _inStep = true;
+      update(STEP);
+      _inStep = false;
+      _stepPressed.clear();
+      _stepClicks.clear();
+      _accumulator -= STEP;
+    }
+  }
+  if (state !== 'playing') { _accumulator = 0; _stepPressed.clear(); _stepClicks.clear(); }
+  _pressed.clear();
+  _clicks.clear();
+
+  if (typeof draw === 'function') draw(dt, _accumulator / STEP);
+  $('score').textContent = formatScore(score);
+  shake = Math.max(0, shake - dt);
+  const shakeX = (Math.random() - 0.5) * shake, shakeY = (Math.random() - 0.5) * shake;
+  camera.position.x += shakeX;
+  camera.position.y += shakeY;
+  renderer.render(scene, camera);
+  camera.position.x -= shakeX;
+  camera.position.y -= shakeY;
+}
+
+build();
+if (typeof resized === 'function') resized();
+reset();
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>
