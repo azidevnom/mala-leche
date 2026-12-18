@@ -236,133 +236,101 @@
     .black-card { width: 92vw; }
   }
 
-  /* ---------- TV browser / 10-foot UI ---------- */
-  .screen { padding: clamp(24px, 4vmin, 72px); }
-  .screen > div { max-height: calc(100vh - clamp(48px, 8vmin, 144px)); overflow: auto; }
-  .screen p { font-size: clamp(17px, 1.35vw, 23px); }
-  .kicker { font-size: clamp(12px, 0.9vw, 16px); letter-spacing: 3px; }
+  /* ---------- TV browser / 10-foot UI (compact) ---------- */
+  .screen { padding: clamp(18px, 3vmin, 48px); }
+  .screen > div { max-height: calc(100vh - clamp(36px, 6vmin, 96px)); overflow: auto; padding: clamp(20px, 2.4vmin, 30px); }
+  .screen p { font-size: clamp(15px, 1.05vw, 18px); }
+  .kicker { font-size: clamp(11px, 0.75vw, 14px); letter-spacing: 2px; }
   .dim { color: color-mix(in srgb, var(--foreground) 68%, var(--background)); }
-  .hint { font-size: clamp(15px, 1.1vw, 20px); color: color-mix(in srgb, var(--foreground) 76%, var(--background)); }
-  .hint.small { font-size: clamp(13px, 0.95vw, 17px); }
-  .btn { font-size: clamp(15px, 1.05vw, 20px); padding: clamp(12px, 1.3vh, 18px) clamp(18px, 1.6vw, 28px); min-height: 48px; border-radius: 12px; }
-  .btn.small { font-size: clamp(13px, 0.9vw, 17px); padding: 10px 16px; min-height: 42px; }
-  .btn.big { font-size: clamp(19px, 1.5vw, 26px); padding: clamp(16px, 1.8vh, 22px) clamp(26px, 2.4vw, 40px); border-radius: 14px; }
-  .join-inline { padding: 8px; }
-  .join-inline input { width: clamp(108px, 8vw, 150px); font-size: clamp(17px, 1.3vw, 24px); }
-  .screen h1 { font-size: clamp(44px, 7vw, 88px); }
-  #title h1 { font-size: clamp(72px, 14vw, 210px); }
-  #title .tagline { font-size: clamp(17px, 1.7vw, 24px); }
-  #title .hint { font-size: clamp(15px, 1.15vw, 20px); }
-  #help table { font-size: clamp(17px, 1.3vw, 23px); border-spacing: clamp(18px, 2.4vw, 34px) 10px; }
-  .join-url { font-size: clamp(12px, 0.95vw, 16px); }
-  .room-line { font-size: clamp(15px, 1.15vw, 20px); }
-  .tv-lobby { padding: clamp(20px, 3.2vmin, 52px); gap: clamp(18px, 2.2vw, 32px); }
-  .lobby-left, .lobby-right { padding: clamp(20px, 2.6vmin, 40px); }
-  .lobby-head h2 { font-size: clamp(26px, 2.8vw, 46px); }
-  .player-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(180px, 14vw, 250px), 1fr)); gap: clamp(10px, 1.2vh, 16px); }
-  .player-grid.many { grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 11vw, 200px), 1fr)); }
-  .player-card { padding: clamp(10px, 1.4vh, 16px); gap: 12px; }
-  .player-card .p-name { font-size: clamp(16px, 1.25vw, 22px); }
-  .player-card .p-sub { font-size: clamp(12px, 0.85vw, 15px); }
-  .tv-stage { padding: clamp(16px, 2.4vmin, 36px) clamp(18px, 3vmin, 52px) clamp(16px, 2vmin, 30px); gap: clamp(10px, 1.4vh, 18px); }
-  .tv-top { gap: 14px; }
-  .pill, .tv-progress { font-size: clamp(14px, 1vw, 18px); padding: 10px 18px; }
-  .stage-grid { grid-template-columns: minmax(200px, 260px) 1fr; gap: clamp(12px, 1.6vw, 22px); }
-  .stage-grid.many { grid-template-columns: minmax(280px, 360px) 1fr; }
-  .scoreboard { padding: clamp(12px, 1.4vh, 18px); gap: 8px; }
-  .score-row { padding: 8px 10px; gap: 10px; }
-  .score-row .score-name { font-size: clamp(14px, 1.05vw, 18px); }
-  .score-row .score-pts { font-size: clamp(18px, 1.4vw, 24px); }
-  .score-row .avatar { width: clamp(32px, 2.4vw, 40px); height: clamp(32px, 2.4vw, 40px); font-size: clamp(14px, 1.05vw, 18px); }
-  .scoreboard.many #score-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .scoreboard.many .score-row { padding: 6px 8px; gap: 7px; border-radius: 10px; }
-  .scoreboard.many .score-row .avatar { width: 26px; height: 26px; font-size: 12px; }
-  .scoreboard.many .score-row .score-name { font-size: clamp(12px, 0.9vw, 15px); }
-  .scoreboard.many .score-row .score-pts { font-size: clamp(15px, 1.1vw, 19px); }
-  .scoreboard.many .score-row.judge::after { content: "J"; font-size: 9px; letter-spacing: 0; }
-  .table-head h2 { font-size: clamp(20px, 2vw, 32px); }
-  .wait-title { font-size: clamp(14px, 1.05vw, 18px); }
-  .wait-chip { font-size: clamp(14px, 1.05vw, 18px); padding: 8px 14px 8px 8px; }
-  .wait-chip .avatar { width: 30px; height: 30px; font-size: 14px; }
-  .bc-brand { font-size: clamp(12px, 0.9vw, 15px); }
-  .bc-foot { font-size: clamp(11px, 0.8vw, 14px); }
-  .submissions.many { gap: clamp(8px, 1vw, 14px); }
-  .submissions.many .paper-card { width: clamp(128px, 11vw, 172px); min-height: clamp(108px, 15vh, 150px); padding: 16px 12px 12px; }
-  .submissions.many .card-text { font-size: clamp(13px, 1.05vw, 16px); }
-  .submissions.many .sub-letter { min-width: 24px; height: 24px; font-size: 13px; }
-  .hint.center { font-size: clamp(14px, 1.05vw, 18px); }
-  #over > div { width: min(94vw, 980px); }
-  #over-ranking { max-height: 48vh; overflow: auto; padding-right: 4px; }
-  #over-ranking.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  #over-ranking.many .rank-row { padding: 8px 12px; gap: 8px; }
-  #over-ranking.many .rank-row .rank-name { font-size: clamp(14px, 1.05vw, 18px); }
-  #over-ranking.many .rank-row .rank-pts { font-size: clamp(16px, 1.2vw, 20px); }
-  .rank-row .rank-name { font-size: clamp(16px, 1.2vw, 21px); }
-  .rank-row .rank-pts { font-size: clamp(18px, 1.4vw, 24px); }
-
-  /* Remote / D-pad focus ring */
-  #title button:focus, #title input:focus, #title a:focus,
-  #over button:focus, #over a:focus,
-  #tv button:focus, #tv a:focus, #tv .paper-card:focus {
-    outline: 4px solid var(--accent);
-    outline-offset: 4px;
-    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 24%, transparent), 0 14px 34px color-mix(in srgb, var(--background) 65%, black);
-  }
-  #tv .paper-card:focus { transform: translateY(-4px) scale(1.02); }
-
-  /* ---------- Remote player browser: main screen + own hand ---------- */
-  #phone-inner.remote-view { max-width: 1560px; }
-  .local-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .remote-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr); gap: clamp(12px, 1.4vw, 22px); }
-  .remote-stage { min-height: 0; overflow: auto; background: var(--panel-bg); border: 1px solid var(--line); border-radius: 20px; padding: clamp(14px, 1.6vw, 24px); display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.4vh, 16px); backdrop-filter: blur(10px); }
-  .remote-stage-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .remote-stage .table-head { text-align: center; }
-  .remote-stage .table-head h2 { margin: 4px 0 0; font-size: clamp(18px, 1.7vw, 26px); letter-spacing: -0.5px; }
-  .remote-stage .black-card { width: 100%; max-width: 620px; min-height: clamp(130px, 19vh, 210px); padding: clamp(16px, 1.8vw, 26px); }
-  .remote-stage .black-card.small { min-height: 0; padding: 12px 18px; }
-  .remote-stage .black-card.small .bc-text { font-size: clamp(15px, 1.35vw, 20px); }
-  .remote-stage .bc-text { font-size: clamp(19px, 2vw, 30px); }
-  .remote-scores { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .remote-score { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--foreground) 5%, transparent); font-size: clamp(11px, 0.85vw, 14px); font-weight: 700; white-space: nowrap; }
-  .remote-score .avatar { width: 24px; height: 24px; font-size: 11px; }
-  .remote-score b { color: var(--accent); }
-  .remote-score.judge { border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
-  .remote-score.me { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-  .remote-lobby-grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .remote-lobby-grid .player-card { padding: 10px 12px; gap: 10px; }
-  .remote-lobby-grid .player-card .p-name { font-size: clamp(14px, 1.1vw, 18px); }
-  .remote-stage .wait-panel { max-width: 100%; }
-  .remote-stage .wait-players { gap: 6px; }
-  .remote-stage .wait-chip { font-size: clamp(12px, 0.95vw, 15px); padding: 6px 11px 6px 6px; }
-  .remote-stage .wait-chip .avatar { width: 24px; height: 24px; font-size: 11px; }
-  .remote-stage .submissions { gap: 10px; }
-  .remote-stage .paper-card { width: clamp(140px, 13vw, 200px); min-height: clamp(110px, 16vh, 170px); padding: 16px 14px 12px; }
-  .remote-stage .paper-card .card-text { font-size: clamp(14px, 1.15vw, 18px); }
-  .remote-stage .paper-card.static { cursor: default; }
-  .remote-stage .paper-card.static:hover { transform: none; border-color: transparent; }
-  .remote-stage .winner-paper { width: clamp(160px, 15vw, 220px); min-height: 130px; }
-  .remote-stage .others { max-width: 360px; }
-  .remote-stage .rank-row { width: 100%; }
-  .remote-ranking { width: 100%; display: flex; flex-direction: column; gap: 6px; }
-  .remote-hand { min-height: 0; display: flex; flex-direction: column; }
-  .remote-hand-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 4px 8px; flex: 0 0 auto; }
-  .remote-hand-head .p-score { font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--foreground) 75%, var(--background)); }
-  .remote-hand-head .p-score b { color: var(--accent); font-size: 16px; }
-  .remote-hand .phone-scroll { flex: 1; min-height: 0; }
-
-  @media (max-width: 900px) {
-    #phone-inner.remote-view { max-width: 720px; }
-    .remote-shell { grid-template-columns: 1fr; grid-template-rows: minmax(0, 34vh) minmax(0, 1fr); gap: 8px; }
-    .remote-stage { padding: 10px 12px; border-radius: 14px; gap: 8px; }
-    .remote-stage .black-card { min-height: 0; padding: 12px 14px; border-radius: 14px; }
-    .remote-stage .bc-text { font-size: 16px; }
-    .remote-stage .table-head h2 { font-size: 16px; }
-    .remote-stage .paper-card { width: clamp(110px, 29vw, 150px); min-height: 96px; padding: 12px 10px; }
-    .remote-stage .paper-card .card-text { font-size: 13px; }
-    .remote-lobby-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-    .remote-score { font-size: 10px; padding: 3px 7px 3px 4px; }
-    .remote-score .avatar { width: 20px; height: 20px; font-size: 10px; }
-  }
+  .hint { font-size: clamp(13px, 0.9vw, 16px); color: color-mix(in srgb, var(--foreground) 76%, var(--background)); }
+  .hint.small { font-size: clamp(11px, 0.78vw, 14px); }
+  .btn { font-size: clamp(13px, 0.9vw, 17px); padding: clamp(10px, 1vh, 14px) clamp(16px, 1.3vw, 22px); min-height: 42px; border-radius: 10px; }
+  .btn.small { font-size: clamp(11px, 0.78vw, 15px); padding: 8px 12px; min-height: 36px; border-radius: 8px; }
+  .btn.big { font-size: clamp(17px, 1.25vw, 22px); padding: clamp(13px, 1.4vh, 18px) clamp(22px, 2vw, 32px); border-radius: 12px; }
+  .join-inline { padding: 6px; }
+  .join-inline input { width: clamp(100px, 7vw, 132px); font-size: clamp(15px, 1.05vw, 20px); padding: 9px 8px; }
+  .screen h1 { font-size: clamp(36px, 5.5vw, 64px); }
+  #title h1 { font-size: clamp(56px, 10vw, 140px); letter-spacing: -2px; margin: 8px 0 12px; }
+  #title .tagline { font-size: clamp(15px, 1.25vw, 19px); margin-bottom: 20px; }
+  #title .hint { font-size: clamp(13px, 0.95vw, 16px); margin-top: 16px; }
+  #title .title-actions { gap: 10px; }
+  .btn.choice { min-width: clamp(170px, 14vw, 240px); padding: 12px 18px; }
+  .btn.choice .btn-sub { font-size: 0.66em; }
+  #help table { font-size: clamp(15px, 1.05vw, 19px); border-spacing: clamp(14px, 1.8vw, 24px) 7px; }
+  .join-url { font-size: clamp(11px, 0.8vw, 14px); padding: 7px 10px; }
+  .room-line { font-size: clamp(13px, 0.95vw, 16px); margin: 8px 0 12px; }
+  .room-code { font-size: clamp(34px, 4vw, 56px); letter-spacing: 8px; }
+  #qr-canvas { width: clamp(150px, 15vw, 210px); height: clamp(150px, 15vw, 210px); }
+  .tv-lobby { grid-template-columns: minmax(240px, 30%) 1fr; padding: clamp(16px, 2.4vmin, 36px); gap: clamp(14px, 1.6vw, 24px); }
+  .lobby-left, .lobby-right { padding: clamp(16px, 2vmin, 28px); border-radius: 16px; gap: 10px; }
+  .lobby-head h2 { font-size: clamp(21px, 1.9vw, 32px); margin: 2px 0 0; }
+  .lobby-btns { gap: 6px; }
+  .player-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(155px, 10.5vw, 200px), 1fr)); gap: clamp(8px, 0.9vh, 12px); min-height: 90px; }
+  .player-grid.many { grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 8.5vw, 168px), 1fr)); }
+  .player-card { padding: clamp(8px, 1vh, 12px); gap: 9px; border-radius: 11px; }
+  .player-card .avatar.lg { width: 38px; height: 38px; font-size: 17px; }
+  .player-card .p-name { font-size: clamp(13px, 0.95vw, 17px); }
+  .player-card .p-sub { font-size: clamp(10px, 0.7vw, 12px); }
+  .lobby-foot { padding-top: 12px; gap: 8px; }
+  .set-picker { padding: 9px 0 0; gap: 6px; }
+  .tv-stage { padding: clamp(12px, 1.8vmin, 26px) clamp(14px, 2.2vmin, 36px) clamp(12px, 1.6vmin, 22px); gap: clamp(8px, 1vh, 14px); }
+  .tv-top { gap: 10px; }
+  .pill, .tv-progress { font-size: clamp(11px, 0.78vw, 15px); padding: 7px 13px; letter-spacing: 1.5px; }
+  .stage-grid { grid-template-columns: minmax(175px, 215px) 1fr; gap: clamp(10px, 1.2vw, 16px); }
+  .stage-grid.many { grid-template-columns: minmax(230px, 290px) 1fr; }
+  .scoreboard { padding: clamp(9px, 1vh, 13px); gap: 6px; border-radius: 14px; }
+  .score-row { padding: 5px 8px; gap: 7px; border-radius: 9px; }
+  .score-row .score-name { font-size: clamp(12px, 0.85vw, 15px); }
+  .score-row .score-pts { font-size: clamp(15px, 1.1vw, 19px); }
+  .score-row .avatar { width: clamp(26px, 1.9vw, 32px); height: clamp(26px, 1.9vw, 32px); font-size: clamp(12px, 0.85vw, 15px); }
+  .scoreboard.many #score-list { gap: 4px; }
+  .scoreboard.many .score-row { padding: 4px 6px; gap: 5px; }
+  .scoreboard.many .score-row .avatar { width: 22px; height: 22px; font-size: 10px; }
+  .scoreboard.many .score-row .score-name { font-size: clamp(10px, 0.72vw, 12px); }
+  .scoreboard.many .score-row .score-pts { font-size: clamp(13px, 0.95vw, 16px); }
+  .table-area { gap: clamp(8px, 1.2vh, 13px); padding: clamp(10px, 1.1vw, 16px); border-radius: 18px; }
+  .table-head h2 { font-size: clamp(17px, 1.5vw, 23px); margin: 2px 0 0; }
+  .black-card { width: min(480px, 56vw); min-height: clamp(145px, 21vh, 205px); border-radius: 18px; padding: clamp(16px, 1.6vw, 24px); gap: 8px; }
+  .black-card.small { width: min(410px, 48vw); padding: 12px 18px; border-radius: 14px; }
+  .black-card.small .bc-text { font-size: clamp(14px, 1.25vw, 18px); }
+  .bc-brand { font-size: clamp(10px, 0.72vw, 13px); letter-spacing: 3px; }
+  .bc-text { font-size: clamp(19px, 2vw, 27px); line-height: 1.16; }
+  .bc-foot { font-size: clamp(9px, 0.65vw, 11px); letter-spacing: 1.5px; }
+  .wait-panel { max-width: 620px; }
+  .wait-title { font-size: clamp(11px, 0.8vw, 14px); margin-bottom: 8px; letter-spacing: 2px; }
+  .wait-players { gap: 6px; }
+  .wait-chip { font-size: clamp(12px, 0.85vw, 15px); padding: 5px 10px 5px 5px; gap: 6px; }
+  .wait-chip .avatar { width: 24px; height: 24px; font-size: 11px; }
+  .wait-chip .tick { width: 16px; height: 16px; font-size: 10px; }
+  .submissions { gap: clamp(8px, 1vw, 14px); }
+  .paper-card { width: clamp(145px, 11.5vw, 190px); min-height: clamp(120px, 17vh, 170px); padding: 16px 13px 11px; border-radius: 13px; gap: 8px; }
+  .paper-card .card-text { font-size: clamp(12px, 1.05vw, 15px); line-height: 1.2; }
+  .paper-card .sub-letter { top: -8px; left: 10px; min-width: 24px; height: 24px; font-size: 13px; border-radius: 7px; }
+  .submissions.many { gap: clamp(6px, 0.8vw, 10px); }
+  .submissions.many .paper-card { width: clamp(112px, 9vw, 140px); min-height: clamp(92px, 13vh, 120px); padding: 13px 9px 9px; }
+  .submissions.many .card-text { font-size: clamp(11px, 0.85vw, 13px); }
+  .submissions.many .sub-letter { min-width: 21px; height: 21px; font-size: 11px; }
+  .winner-badge { font-size: clamp(12px, 1.15vw, 16px); padding: 8px 16px; }
+  .winner-paper { width: clamp(165px, 14vw, 210px); min-height: 135px; }
+  .winner-paper .winner-name { font-size: 11px; }
+  .others { gap: 6px; max-width: 340px; }
+  .others .mini-paper { font-size: 10px; padding: 5px 8px; max-width: 160px; }
+  .hint.center { font-size: clamp(12px, 0.85vw, 15px); }
+  .win-grid { gap: clamp(14px, 2.2vw, 30px); }
+  .win-main { gap: 8px; }
+  .win-side { gap: 8px; }
+  #over > div { width: min(92vw, 760px); }
+  #over-detail { font-size: clamp(14px, 1vw, 17px); }
+  #over-ranking { max-height: 44vh; overflow: auto; padding-right: 4px; gap: 6px; margin: 12px 0; }
+  #over-ranking.many { gap: 6px; }
+  #over-ranking.many .rank-row { padding: 6px 10px; gap: 7px; }
+  #over-ranking.many .rank-row .rank-name { font-size: clamp(12px, 0.9vw, 15px); }
+  #over-ranking.many .rank-row .rank-pts { font-size: clamp(14px, 1.05vw, 17px); }
+  .rank-row { padding: 7px 10px; gap: 9px; border-radius: 10px; }
+  .rank-row .rank-pos { width: 24px; font-size: 15px; }
+  .rank-row .rank-name { font-size: clamp(14px, 1vw, 17px); }
+  .rank-row .rank-pts { font-size: clamp(16px, 1.15vw, 20px); }
+  .over-actions { gap: 8px; }
 
   /* Fallbacks for older TV browsers without color-mix */
   @supports not (color: color-mix(in srgb, red, blue)) {
@@ -716,120 +684,144 @@ let _helpFrom = 'title';
 // =============================================================================
 // THE GAME — Mala Leche TV
 // =============================================================================
-// ---------- Mazo Chile (base total) ----------
-// 1000 respuestas y 410 frases, generadas de forma determinista a partir de
-// referencias, modismos y cultura chilena. Los mazos son Chile; no hay mazo España.
+// ---------- Mazo Chile (base total, humor negro) ----------
+// 1000 respuestas y 410 frases. Mazo único Chile, sin España.
 const CHILE_WHITE_BASE = [
-  'El terremoto de las 3 de la mañana', 'La once con pan amasado y palta', 'Un completo italiano con mayo hasta los codos',
-  'El tío que baila cueca en las fondas', 'El Mamo a medio construir en el cerro', 'La micro que no para en el paradero',
-  'El Metro en hora punta con la puerta trabada', 'Un asado de domingo con carbón de boliche', 'El pisco sour del 18 de septiembre',
-  'Los fuegos artificiales en la playa', 'Un huaso con celular de última generación', 'El Caleuche en la bahía de Chiloé',
-  'La Pincoya en la playa de Carelmapu', 'El vendedor de sopaipillas en día de lluvia', 'Un jote a las cuatro de la mañana',
-  'La señora que vende empanadas por Marketplace', 'El cabro chico que responde en todo', 'La abuela que dice "al tiro"',
-  'El compadre que tiene un dato para todo', 'La pyme que vende por Instagram', 'El "profe" que no enseña nada',
-  'Un carrete que termina en la posta', 'La pichanga de los sábados en la cancha de tierra', 'El "cachái" en medio de una discusión seria',
-  'Un fome que mira completa la teleserie', 'La teleserie de las nueve', 'El chisme en el grupo de WhatsApp del edificio',
-  'Un terremoto en pleno examen', 'La bolsa de palta a cinco lucas', 'El "weón" dicho con cariño',
-  'El micro de la Teletón', 'La Teletón en el horario estelar', 'El Chavo del Ocho en repetición',
-  'Patana', '31 Minutos', 'Sábado Gigante',
-  'Un sketch de Morandé', 'Los Prisioneros en la radio', 'Mon Laferte en el Lollapalooza',
-  'El "Míster Piña" del barrio', 'La puteada en el taco de la Alameda', 'El smog de Santiago en invierno',
-  'El invierno con lluvia y viento', 'La costa de Valparaíso con olor a mar', 'El ascensor de Valparaíso',
-  'El cumpleaños con torta de milhojas', 'El baby shower con cumbia', 'El matrimonio en el campo con lechón',
-  'La fonda de barrio', 'El rodeo con huasos', 'El clásico entre Colo-Colo y la U',
-  'La barra brava en el estadio', 'El hincha que llora por el equipo', 'La gente que hace fila por el "gratis"',
-  'Un choque de autos por mirar el celular', 'El maestro chasquilla', 'El flete que arma el mueble',
-  'La feria libre con gritos de ofertas', 'Las sopaipillas pasadas', 'Los picarones en el parque',
-  'El mote con huesillos', 'El helado de lúcuma', 'La manzana acaramelada',
-  'El terremoto en el vaso', 'La piscola', 'El vino pipeño',
-  'El chancho en piedra', 'La once del viernes: té y galletas', 'El pan con chancho',
-  'La marraqueta', 'El pan amasado de la abuela', 'La empanada de pino',
-  'La empanada de queso', 'Una humita', 'Un pastel de choclo',
-  'El charquicán', 'La cazuela de ave', 'El curanto en hoyo',
-  'La costilla de cerdo al palo', 'El cordero al palo', 'El vino tinto con Coca-Cola',
-  'El "es lo que hay" resignado', 'Un grupo de WhatsApp familiar en cadena', 'El "te lo dije" de la mamá',
-  'La fila del banco a fin de mes', 'El sueldo mínimo en tres cuotas', 'El "ya fue" dicho con orgullo',
-  'La campaña electoral con cumbia', 'El diputado que reparte panfletos', 'La vecina que sabe todo del barrio',
-  'El perro que ladra en la reja', 'El "carrete" de la oficina', 'La oficina con calefacción y chaqueta',
-  'Un trámite que dura tres meses', 'El "no hay sistema" en la caja', 'La tarjeta de crédito al límite',
-  'El "amigo" que vende su entrada', 'La prenda de marca falsa', 'El "bailarín" de la disco',
-  'La fila por un pan', 'Un terremoto que interrumpe la once', 'La "hora chilena" para llegar a todas partes',
-  'El gallo que canta a las 4 de la mañana', 'Un vendedor de velas en la feria', 'La once con huevo duro y té',
-  'El pan con palta y sal', 'La once de los niños después del colegio', 'El almuerzo de los domingos en casa de la abuela',
-  'El "tomar once" a las 6 de la tarde', 'Un "café pasado" en la oficina', 'La máquina de café del pasillo',
-  'El "vamos a ver" que nunca se concreta', 'El "ya voy" que significa en una hora', 'El "al tiro" que tarda tres días',
-  'La "micro" que pasa cuando ya te fuiste', 'El "coleto" del bus', 'La "bip" que no carga',
-  'El "transantiago" en hora punta', 'El "metro" con las puertas cerrando', 'El "pago en cuotas" sin interés',
-  'La "cuota" que nunca termina', 'El "cae el sistema" del banco', 'El "trámite" con tres fotocopias',
-  'La "firma" del notario', 'El "sello" del papel', 'La "carpeta" con todos los papeles',
-  'El "archivador" de la oficina', 'La "reunión" que pudo ser un correo', 'El "correo" que nadie leyó',
-  'El "grupo de WhatsApp" del trabajo', 'La "cadena" de buenos días', 'El "video" de la abuela en Facebook',
-  'La "llamada perdida" de la mamá', 'El "te llamo luego" que nunca llega', 'La "tía" que pregunta por la polola',
-  'El "yerno" favorito de la suegra', 'La "suegra" que opina de todo', 'El "cuñado" que sabe de todo',
-  'La "cuñada" que vende cosméticos', 'El "primo" que vive en el extranjero', 'La "familia" en la cena de Navidad',
-  'El "regalo" de amigo secreto', 'La "once" de Año Nuevo', 'El "abrazo" de cumpleaños',
-  'La "torta" de cumpleaños de la abuela', 'El "feliz cumpleaños" cantado con desgano', 'La "vela" del pastel',
-  'El "deseo" pedido en silencio', 'La "mochila" de emergencia', 'La "linterna" que no funciona',
-  'El "radio" a pila', 'La "vela" en caso de corte de luz', 'El "apagón" en pleno partido',
-  'La "parrilla" con carbón mojado', 'El "asado" bajo la lluvia', 'La "once" en el patio',
+  'La DINA', 'El Estadio Nacional', 'El exilio forzado', 'El helicóptero de Piñera', 'El lago donde se ahogó Piñera',
+  'La dictadura militar', 'El toque de queda', 'Los desaparecidos', 'El Mamo a medio construir', 'La Pincoya',
+  'El Caleuche', 'El Trauco', 'La Viuda', 'El Chupacabra de Chiloé', 'El Cuchivilu',
+  'Un cura con los pantalones abajo', 'La Iglesia Católica encubriendo curas', 'Un pastor evangélico con avión privado',
+  'La confesión de un pederasta', 'El obispo pidiendo limosna', 'La Virgen del Carmen', 'El Diablo', 'El infierno',
+  'La culpa católica', 'El pecado original', 'Un exorcismo en la once', 'La misa con guitarra', 'El cura que baila cueca',
+  'Un funeral con barra libre', 'El testamento de la abuela', 'El seguro de vida del suegro', 'Un transplante de órganos por Marketplace',
+  'La morgue', 'El Cementerio General', 'Un ataúd de oferta en el Persa', 'La cremación con parrilla', 'El finiquito',
+  'La pensión de alimentos', 'El divorcio', 'La depresión', 'El psiquiatra', 'El ataque de pánico',
+  'La pastilla del día después', 'Un aborto clandestino', 'El Viagra caducado', 'La disfunción eréctil', 'La eyaculación precoz',
+  'Un dildo con forma de huaso', 'El vibrador de la abuela', 'Una orgía en la casa de reposo', 'La infidelidad con el cuñado',
+  'El amante de la mamá', 'Un trío con los testigos de Jehová', 'El sexo en la micro', 'El pene del cura', 'La monja caliente',
+  'El seminarista con Tinder', 'La paja con la Biblia', 'El suicidio por WhatsApp', 'La carta de despedida en la nevera',
+  'El entierro de mascotas', 'Un perro con uniforme de carabinero', 'Un gato que habla mapudungun', 'Un loro que dice groserías',
+  'Una gallina en la feria', 'Un terremoto en el baño', 'Un tsunami en la piscina', 'Un volcán en erupción en el patio',
+  'Una manga de langostas en el Líder', 'Un turista perdido en La Pintana', 'Un gringo en la Vega', 'Un haitiano vendiendo sopaipillas',
+  'Un venezolano en el persa', 'Un peruano en la feria', 'Un argentino reclamando', 'Un boliviano en la frontera',
+  'Un colombiano en el carrete', 'Un cubano en la playa', 'Un español que dice coño', 'Un gringo que dice weón',
+  'Un huaso en un Lamborghini', 'Un caballo en el metro', 'Un terremoto de 9,5 en plena once', 'La Teletón con lucas del Estado',
+  'El Mamo en el congreso', 'El diputado que reparte panfletos', 'El alcalde con camioneta fiscal', 'La municipalidad pidiendo colación',
+  'La compra de votos con completos', 'La campaña electoral con cumbia', 'El candidato con cartel de "no robo"', 'La constitución de 1980',
+  'El plebiscito con fraude', 'El voto obligatorio con resaca', 'El presidente de turno', 'La ministra de la mujer despedida',
+  'El ministro de hacienda con Paraíso', 'La evasión del metro', 'El estallido social', 'El paco con escopeta',
+  'La radiopatrulla', 'El carabinero que se arrancó', 'La población con la luz cortada', 'La toma de terrenos',
+  'El campamento con vista al mar', 'La olla común', 'El plan ahorro', 'La cena de Navidad con pan y té',
+  'El regalo de amigo secreto reciclado', 'La ropa de la feria', 'La zapatilla falsa', 'El celular robado',
+  'La tarjeta de crédito al límite', 'La deuda del CAE', 'El sueldo mínimo', 'La pega de mierda',
+  'El jefe que no paga', 'La práctica no remunerada', 'El currículum con mentiras', 'El LinkedIn',
+  'La entrevista de trabajo', 'La carta de despido', 'El seguro de cesantía', 'La fila del banco',
+  'El trámite municipal', 'El mesón de la oficina', 'La funcionaria con cara de culo', 'El baño del hospital',
+  'La Posta Central', 'La urgencia con espera de siete horas', 'La camilla del pasillo', 'El doctor con resaca',
+  'La enfermera con turno de 48 horas', 'El bono de producción', 'La licencia médica', 'La receta',
+  'La farmacia', 'El remedio vencido', 'El narco', 'El sicario',
+  'El dealer', 'La pasta base', 'El cogollo', 'El pito',
+  'La marihuana', 'La cocaína', 'El mechero', 'El lanza',
+  'La punga', 'El estafador', 'El coimero', 'La mordida',
+  'El soborno', 'El juez comprado', 'El abogado', 'La cárcel',
+  'La visita al penal', 'El tatuaje de la cárcel', 'El cuchillo', 'La bala perdida',
+  'El ajuste de cuentas', 'El secuestro', 'La extorsión', 'El lavado de dinero',
+  'La plata de la corrupción', 'El pene de 15 cm', 'El pene pequeño', 'El pene enorme',
+  'Un vibrador con control remoto', 'Una orgía', 'El sexo oral', 'El sexo anal',
+  'La eyaculación facial', 'El squirting', 'La menstruación', 'El tampón',
+  'La copa menstrual', 'El pedo vaginal', 'El olor a culo', 'El sudor de la axila',
+  'La caspa', 'El vello púbico', 'Los granos', 'La diarrea',
+  'El condón roto', 'El embarazo no deseado', 'El parto', 'La cesárea',
+  'La lactancia', 'El biberón', 'El pañal usado', 'El chupete',
+  'La circuncisión', 'El pastor con avión privado', 'La virgen', 'El santo',
+  'La DINA en la once de la abuela', 'El Estadio Nacional en el 18', 'El exilio con pensión', 'La dictadura en el carrete',
+  'El toque de queda con asado', 'Los desaparecidos en la parrilla', 'El Mamo con camioneta fiscal', 'La Pincoya en el persa',
+  'El Caleuche en la micro', 'El Trauco en la plaza', 'La Viuda en el cumpleaños', 'El Chupacabra en la fonda',
+  'El Cuchivilu en la piscina', 'Un cura con los pantalones abajo en la confesión', 'La Iglesia encubriendo curas en la once',
+  'Un pastor con avión privado y diezmo', 'La confesión de un pederasta por WhatsApp', 'El obispo pidiendo limosna en la plaza',
+  'La Virgen del Carmen con lentes de sol', 'El Diablo en la micro', 'El infierno en la cancha', 'La culpa católica en el carrete',
+  'El pecado original en la once', 'Un exorcismo en la plaza de armas', 'La misa con guitarra en la fonda', 'El cura que baila cueca en el altar',
+  'Un funeral con barra libre en la playa', 'El testamento de la abuela con trampa', 'El seguro de vida del suegro', 'Un transplante de órganos por Marketplace',
+  'La morgue con olor a once', 'El Cementerio General en el carrete', 'Un ataúd de oferta en el Persa', 'La cremación con parrilla de asado',
+  'El finiquito en la once', 'La pensión de alimentos en el sueldo mínimo', 'El divorcio con testigos', 'La depresión en la pega',
+  'El psiquiatra con licencia', 'El ataque de pánico en la micro', 'La pastilla del día después', 'Un aborto clandestino en la casa de la abuela',
+  'El Viagra caducado', 'La disfunción eréctil en la primera cita', 'La eyaculación precoz en el motel', 'Un dildo con forma de huaso',
+  'El vibrador de la abuela', 'Una orgía en la casa de reposo', 'La infidelidad con el cuñado', 'El amante de la mamá',
+  'Un trío con los testigos de Jehová', 'El sexo en la micro', 'El pene del cura', 'La monja caliente en la sacristía',
+  'El seminarista con Tinder', 'La paja con la Biblia', 'El suicidio por WhatsApp', 'La carta de despedida en la nevera',
+  'El entierro de mascotas', 'Un perro con uniforme de carabinero', 'Un gato que habla mapudungun', 'Un loro que dice groserías',
 ];
 
-const CHILE_WHITE_THINGS = [
-  'una once con pan amasado y palta', 'un completo italiano con mayo hasta los codos', 'una empanada de pino recién horneada',
-  'un terremoto de magnitud 8,8', 'una micro que no para en el paradero', 'un asado de domingo con carbón de boliche',
-  'un pisco sour del 18', 'una cueca sin pañuelo', 'el Mamo a medio construir',
-  'un huaso con celular de última generación', 'la Pincoya en la playa', 'el Caleuche en la bahía',
-  'un jote a las cuatro de la mañana', 'una sopaipilla pasada', 'un mote con huesillos',
-  'una piscola', 'un vino pipeño', 'un chancho en piedra',
-  'un helado de lúcuma', 'una manzana acaramelada', 'un pastel de choclo',
-  'una humita', 'un curanto en hoyo', 'una costilla de cerdo al palo',
-  'un cordero al palo', 'un vino tinto con Coca-Cola', 'el maestro chasquilla',
-  'el flete que arma el mueble', 'la señora de la feria', 'el chofer de la micro',
-  'la abuela que dice "al tiro"', 'el cabro chico que responde en todo', 'el compadre que tiene un dato',
-  'la pyme que vende por Instagram', 'el "profe" que no enseña nada', 'la vecina que sabe todo del barrio',
-  'el perro que ladra en la reja', 'un grupo de WhatsApp familiar en cadena', 'el "te lo dije" de la mamá',
-  'la fila del banco a fin de mes', 'el sueldo mínimo en tres cuotas', 'el "ya fue" dicho con orgullo',
-  'la campaña electoral con cumbia', 'el diputado que reparte panfletos', 'el "carrete" de la oficina',
-  'un trámite que dura tres meses', 'el "no hay sistema" en la caja', 'la tarjeta de crédito al límite',
-  'la fila por un pan', 'el "al tiro" que tarda tres días', 'el "ya voy" que significa en una hora',
-  'la "hora chilena" para llegar', 'la once de las tres de la mañana', 'el pan con palta y sal',
+const CHILE_DARK_THINGS = [
+  'la DINA', 'el Estadio Nacional', 'el exilio forzado', 'la dictadura militar', 'el toque de queda',
+  'los desaparecidos', 'el Mamo', 'la Pincoya', 'el Caleuche', 'el Trauco',
+  'la Viuda', 'el Cuchivilu', 'un cura con los pantalones abajo', 'la Iglesia encubriendo curas', 'un pastor con avión privado',
+  'la confesión de un pederasta', 'la Virgen del Carmen', 'el Diablo', 'el infierno', 'la culpa católica',
+  'un funeral con barra libre', 'el testamento de la abuela', 'el seguro de vida del suegro', 'un transplante de órganos por Marketplace',
+  'la morgue', 'el Cementerio General', 'un ataúd de oferta en el Persa', 'la cremación con parrilla', 'el finiquito',
+  'la pensión de alimentos', 'el divorcio', 'la depresión', 'el psiquiatra', 'el ataque de pánico',
+  'la pastilla del día después', 'un aborto clandestino', 'el Viagra caducado', 'la disfunción eréctil', 'la eyaculación precoz',
+  'un dildo con forma de huaso', 'el vibrador de la abuela', 'una orgía en la casa de reposo', 'la infidelidad con el cuñado',
+  'el amante de la mamá', 'un trío con los testigos de Jehová', 'el sexo en la micro', 'el pene del cura', 'la monja caliente',
+  'el seminarista con Tinder', 'la paja con la Biblia', 'el suicidio por WhatsApp', 'la carta de despedida en la nevera',
+  'el entierro de mascotas', 'un perro con uniforme de carabinero', 'un gato que habla mapudungun', 'un loro que dice groserías',
+  'un terremoto en el baño', 'un tsunami en la piscina', 'un volcán en el patio', 'la Teletón con lucas del Estado',
+  'el Mamo en el congreso', 'el alcalde con camioneta fiscal', 'la compra de votos con completos', 'la constitución de 1980',
+  'el plebiscito con fraude', 'la evasión del metro', 'el estallido social', 'el paco con escopeta',
+  'la población con la luz cortada', 'la toma de terrenos', 'la olla común', 'la cena de Navidad con pan y té',
+  'el celular robado', 'la deuda del CAE', 'el sueldo mínimo', 'la pega de mierda',
+  'la práctica no remunerada', 'el currículum con mentiras', 'la fila del banco', 'la funcionaria con cara de culo',
+  'la Posta Central', 'la urgencia con espera de siete horas', 'el doctor con resaca', 'la licencia médica',
+  'el remedio vencido', 'el narco', 'el sicario', 'el dealer',
+  'la pasta base', 'el cogollo', 'el pito', 'la marihuana',
+  'la cocaína', 'el mechero', 'el lanza', 'la punga',
+  'el estafador', 'el coimero', 'la mordida', 'el soborno',
+  'el juez comprado', 'el abogado', 'la cárcel', 'el tatuaje de la cárcel',
+  'la bala perdida', 'el ajuste de cuentas', 'el secuestro', 'la extorsión',
+  'el lavado de dinero', 'la plata de la corrupción', 'un vibrador con control remoto', 'una orgía',
+  'el sexo oral', 'el sexo anal', 'la eyaculación facial', 'el squirting',
+  'la menstruación', 'el tampón', 'la copa menstrual', 'el pedo vaginal',
+  'el olor a culo', 'el sudor de la axila', 'la caspa', 'el vello púbico',
+  'los granos', 'la diarrea', 'el condón roto', 'el embarazo no deseado',
+  'el parto', 'la cesárea', 'la lactancia', 'el pañal usado',
+  'la circuncisión', 'el pastor con avión privado', 'la virgen', 'el santo',
 ];
+
+const CHILE_CONTEXTS = [
+  'en la once de la abuela', 'en el funeral', 'en la micro', 'en el metro', 'en la fonda',
+  'en el asado del 18', 'en el carrete', 'en la plaza', 'en la cárcel', 'en la posta',
+  'en el psiquiátrico', 'en la iglesia', 'en la confesión', 'en el congreso', 'en La Moneda',
+  'en la municipalidad', 'en el Persa', 'en la Vega', 'en la feria', 'en el mall',
+  'en la playa', 'en el terremoto', 'en la toma', 'en el campamento', 'en la olla común',
+  'en el velorio', 'en el cementerio', 'en el hospital', 'en la sala de espera', 'en la fila del banco',
+  'en el banco', 'en la oficina', 'en la pega', 'en la entrevista', 'en el motel',
+  'en la casa de reposo', 'en el furgón policial', 'en el estadio', 'en la cancha', 'en la disco',
+  'en el after', 'en el año nuevo', 'en la Navidad', 'en el cumpleaños', 'en la Teletón',
+  'en Chiloé', 'en Valparaíso', 'en Santiago', 'en La Pintana', 'en Las Condes',
+  'en el consultorio', 'en la farmacia', 'en el supermercado', 'en el paradero', 'en la cola del pan',
+  'en el toque de queda', 'en la dictadura', 'en el estallido', 'en la playa de Cartagena', 'en el sur con lluvia',
+];
+
+const CHILE_RELATIVES = ['abuela', 'tío', 'vecino', 'profe', 'compadre', 'suegra', 'yerno', 'primo', 'jefe', 'peluquero'];
 
 const CHILE_PLACES = [
   'Valparaíso', 'Chiloé', 'Santiago', 'Concepción', 'La Serena', 'Iquique', 'Antofagasta', 'Temuco',
   'Valdivia', 'Puerto Montt', 'Arica', 'Talca', 'Viña del Mar', 'Pucón', 'San Pedro de Atacama', 'Punta Arenas',
   'Calama', 'Curicó', 'Osorno', 'Pomaire', 'Isla Negra', 'Coyhaique', 'La Ligua', 'Constitución',
 ];
-
 const CHILE_ROLES = [
   'El tío', 'La abuela', 'El vecino', 'El profe', 'El maestro chasquilla', 'El chofer de la micro',
   'La señora de la feria', 'El cabro chico', 'El compadre', 'La pyme del barrio', 'El carnicero',
   'El vendedor de sopaipillas', 'El juez de la fonda', 'El hincha', 'El diputado', 'La vecina',
   'El nerd del grupo', 'El yerno', 'La suegra', 'El amigo que tiene un dato',
 ];
-
-const CHILE_DEEDS = [
-  'baila cueca en las fondas', 'vende empanadas por Marketplace', 'tiene un dato para todo',
-  'responde en todo', 'dice "al tiro"', 'mira completa la teleserie',
-  'sabe todo del barrio', 'arma el mueble con un flete', 'hace fila por el "gratis"',
-  'llega tarde a la pega', 'cuenta chistes fomes', 'no paga el TAG',
-  'habla con la Pincoya', 'tiene un primo en el congreso', 'vende su entrada',
-  'cobra en tres cuotas', 'se pitea la once', 'baila hasta en el metro',
-  'prepara el asado con carbón de boliche', 'saca la vuelta en la oficina',
-];
-
 const CHILE_EVENTS = [
   'La once', 'El asado', 'El carrete', 'La fonda', 'El 18 de septiembre', 'La Teletón', 'La pichanga', 'La feria libre',
   'El terremoto', 'La teleserie de las nueve', 'El clásico', 'La fila del banco', 'El trámite municipal',
   'La reunión de apoderados', 'El invierno con lluvia', 'El verano en la playa', 'La cena de Navidad',
   'El cumpleaños', 'El matrimonio en el campo', 'La micro en hora punta',
 ];
-
 const CHILE_EVENTS_LOWER = CHILE_EVENTS.map(e => e.charAt(0).toLowerCase() + e.slice(1));
-const CHILE_TIMES = [
-  'las 3 de la mañana', 'las 4 de la tarde', 'la hora de once', 'un domingo de terremoto', 'un lunes lluvioso',
-  'la madrugada del 19', 'la hora del almuerzo', 'el último viernes del mes', 'la previa del clásico', 'la sobremesa',
-];
 
 function chileCross(a, b, fn) {
   const out = [];
@@ -842,7 +834,7 @@ function buildChileWhite() {
   const seen = new Set();
   const add = text => {
     let t = String(text).trim();
-    if (!t || seen.has(t)) return;
+    if (!t) return;
     t = t.charAt(0).toUpperCase() + t.slice(1);
     if (seen.has(t)) return;
     seen.add(t);
@@ -850,14 +842,11 @@ function buildChileWhite() {
   };
   CHILE_WHITE_BASE.forEach(add);
   const streams = [
-    chileCross(CHILE_WHITE_THINGS, CHILE_PLACES, (x, y) => `${x} en ${y}`),
-    chileCross(CHILE_ROLES, CHILE_DEEDS, (x, y) => `${x} que ${y}`),
-    chileCross(CHILE_EVENTS, CHILE_WHITE_THINGS, (x, y) => `${x} con ${y}`),
-    chileCross(CHILE_WHITE_THINGS, CHILE_TIMES, (x, y) => `${x} a las ${y}`),
-    chileCross(CHILE_ROLES, CHILE_PLACES, (x, y) => `${x} de ${y}`),
-    chileCross(CHILE_EVENTS, CHILE_PLACES, (x, y) => `${x} en ${y}`),
-    chileCross(CHILE_EVENTS_LOWER, CHILE_WHITE_THINGS, (x, y) => `${y} durante ${x}`),
-    chileCross(CHILE_DEEDS, CHILE_PLACES, (x, y) => `Alguien que ${x} en ${y}`),
+    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `${x} ${y}`),
+    chileCross(CHILE_DARK_THINGS, CHILE_DARK_THINGS, (x, y) => x === y ? `${x} por partida doble` : `${x} y ${y}`),
+    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `Lo que encontré ${y}: ${x}`),
+    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `${x} durante ${y.substring(3)}`),
+    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `Nadie esperaba ${x} ${y}`),
   ];
   while (cards.length < 1000) {
     let progressed = false;
@@ -933,6 +922,112 @@ const CHILE_BLACK_BASE = [
   'El gran secreto de la empanada de pino: ____.',
   'En la playa de Cartagena, mi familia se olvidó de ____.',
   'La cuenta de la luz vino con un cargo extra por ____.',
+  'El verdadero motivo del golpe militar fue ____.',
+  'Lo que Pinochet escondía en el baúl: ____.',
+  'La DINA reclutó a mi abuela por ____.',
+  'En el Estadio Nacional se jugó ____.',
+  'El helicóptero de Piñera venía cargado de ____.',
+  'La verdadera causa de la muerte de Piñera: ____.',
+  'El exilio le enseñó a mi tío ____.',
+  'Lo que quedó de los desaparecidos fue ____.',
+  'La constitución de 1980 garantiza ____.',
+  'El estallido social empezó por ____.',
+  'Para evadir el metro solo necesitas ____.',
+  'El paco que disparó dijo que era ____.',
+  'En la comisaría encontraron ____.',
+  'La olla común se cocinó con ____.',
+  'En la toma de terrenos sobra ____.',
+  'El campamento tiene vista a ____.',
+  'La Teletón recaudó ____ y se gastó en ____.',
+  'La Iglesia Católica encubrió ____ durante décadas.',
+  'Un cura en la sacristía con ____.',
+  'La confesión del pederasta incluía ____.',
+  'El pastor evangélico pidió diezmo para ____.',
+  'La Virgen del Carmen apareció con ____.',
+  'El Diablo se apareció en ____.',
+  'En el infierno chileno lo peor es ____.',
+  'Lo que mi abuela reza para evitar: ____.',
+  'El funeral de mi abuelo terminó con ____.',
+  'El testamento de la abuela solo dejaba ____.',
+  'El seguro de vida pagó ____.',
+  'La morgue estaba llena de ____.',
+  'En el Cementerio General se escucha ____.',
+  'El ataúd de oferta venía con ____.',
+  'La cremación se hizo con ____.',
+  'El finiquito incluía ____.',
+  'La pensión de alimentos se pagó con ____.',
+  'El divorcio se celebró con ____.',
+  'El psiquiatra me recetó ____.',
+  'La depresión se cura con ____.',
+  'El ataque de pánico empezó por ____.',
+  'La pastilla del día después se tomó con ____.',
+  'El aborto clandestino se hizo con ____.',
+  'El Viagra caducado produjo ____.',
+  'La disfunción eréctil se resolvió con ____.',
+  'La eyaculación precoz arruinó ____.',
+  'Un dildo con forma de huaso sirve para ____.',
+  'El vibrador de la abuela se encontró en ____.',
+  'La orgía de la casa de reposo terminó con ____.',
+  'La infidelidad con el cuñado empezó por ____.',
+  'El amante de mi mamá es ____.',
+  'El trío con los testigos de Jehová incluyó ____.',
+  'El sexo en la micro terminó con ____.',
+  'El pene del cura fue noticia por ____.',
+  'La monja caliente confesó ____.',
+  'El seminarista con Tinder conoció a ____.',
+  'La paja con la Biblia terminó en ____.',
+  'El suicidio por WhatsApp lo causó ____.',
+  'La carta de despedida decía: ____.',
+  'El entierro de mascotas fue interrumpido por ____.',
+  'Un perro con uniforme de carabinero detuvo a ____.',
+  'Un gato que habla mapudungun me dijo ____.',
+  'Un loro que dice groserías aprendió ____.',
+  'La gallina de la feria puso ____.',
+  'El terremoto del baño lo causó ____.',
+  'El tsunami de la piscina se llevó ____.',
+  'El volcán del patio erupcionó ____.',
+  'Las langostas del Líder se comieron ____.',
+  'El turista perdido en La Pintana encontró ____.',
+  'El gringo de la Vega preguntó por ____.',
+  'El haitiano de las sopaipillas vende ____.',
+  'El venezolano del persa cambió ____ por ____.',
+  'El peruano de la feria trajo ____.',
+  'El argentino reclamó por ____.',
+  'El boliviano de la frontera escondía ____.',
+  'El colombiano del carrete trajo ____.',
+  'El cubano de la playa perdió ____.',
+  'El español que dice coño pidió ____.',
+  'El gringo que dice weón no entendió ____.',
+  'El huaso del Lamborghini llevaba ____.',
+  'El caballo del metro se bajó en ____.',
+  'El terremoto de 9,5 interrumpió ____.',
+  'El narco del barrio paga con ____.',
+  'El sicario se arrepintió por ____.',
+  'El dealer vendía ____ como si fuera ____.',
+  'La pasta base se cocina con ____.',
+  'El cogollo de la esquina vale ____.',
+  'El pito se compartió en ____.',
+  'La marihuana del vecino huele a ____.',
+  'La cocaína del diputado venía de ____.',
+  'El mechero del barrio robó ____.',
+  'El lanza se disfrazó de ____.',
+  'La punga se llevó ____.',
+  'El estafador convenció a mi abuela con ____.',
+  'El coimero pidió ____.',
+  'La mordida del paco costó ____.',
+  'El soborno incluyó ____.',
+  'El juez comprado falló a favor de ____.',
+  'Mi abogado me cobró ____.',
+  'En la cárcel me recibieron con ____.',
+  'La visita al penal terminó con ____.',
+  'El tatuaje de la cárcel dice ____.',
+  'El cuchillo carcelario era ____.',
+  'La bala perdida impactó en ____.',
+  'El ajuste de cuentas se hizo por ____.',
+  'El secuestro exprés terminó con ____.',
+  'La extorsión se pagó con ____.',
+  'El lavado de dinero se hizo en ____.',
+  'La corrupción del municipio se gastó en ____.',
 ];
 
 function buildChileBlack() {
@@ -947,25 +1042,35 @@ function buildChileBlack() {
     cards.push({ t, p: blanks });
   };
   CHILE_BLACK_BASE.forEach(add);
+  const places = CHILE_PLACES;
+  const events = CHILE_EVENTS_LOWER;
   const streams = [
-    chileCross(CHILE_PLACES, [1], p => `En ${p}, lo más representativo es ____.`),
-    chileCross(CHILE_PLACES, [1], p => `El verdadero lema de ${p} podría ser: ____.`),
-    chileCross(CHILE_PLACES, [1], p => `Lo que más sorprende a un turista en ${p}: ____.`),
-    chileCross(CHILE_PLACES, [1], p => `El próximo conflicto vecinal en ${p} será por ____.`),
-    chileCross(CHILE_PLACES, [1], p => `La gente de ${p} arregla todo con ____.`),
-    chileCross(CHILE_PLACES, [1], p => `En ${p}, la once de domingo siempre incluye ____.`),
-    chileCross(CHILE_PLACES, [1], p => `El alcalde de ${p} prometió ____ para el próximo año.`),
-    chileCross(CHILE_PLACES, [1], p => `La feria de ${p} es famosa por vender ____.`),
-    chileCross(CHILE_PLACES, [1], p => `El invierno en ${p} se sobrevive con ____.`),
-    chileCross(CHILE_PLACES, [1], p => `El verano en ${p} empieza con ____.`),
-    chileCross(CHILE_ROLES, CHILE_PLACES, (r, p) => `${r} de ${p} se hizo viral por ____.`),
-    chileCross(CHILE_PLACES, [1], p => `En ${p}, la fiesta empieza con ____ y termina con ____.`),
-    chileCross(CHILE_PLACES, [1], p => `El nuevo producto estrella de ${p}: ____ con un toque de ____.`),
-    chileCross(CHILE_PLACES, [1], p => `El gobierno reemplazó ____ por ____ en ${p}.`),
+    chileCross(places, [1], p => `En ${p}, el verdadero problema es ____.`),
+    chileCross(places, [1], p => `Lo que el gobierno escondió en ${p}: ____.`),
+    chileCross(places, [1], p => `El nuevo escándalo de ${p}: ____.`),
+    chileCross(places, [1], p => `En ${p} la Teletón sirvió para ____.`),
+    chileCross(places, [1], p => `El alcalde de ${p} fue elegido por ____.`),
+    chileCross(places, [1], p => `La gente de ${p} sobrevive al invierno con ____.`),
+    chileCross(places, [1], p => `En ${p}, la once familiar termina en ____.`),
+    chileCross(places, [1], p => `El próximo terremoto en ${p} será culpa de ____.`),
+    chileCross(places, [1], p => `La feria de ${p} es famosa por vender ____.`),
+    chileCross(places, [1], p => `El cementerio de ${p} es conocido por ____.`),
+    chileCross(places, [1], p => `En ${p} la droga se paga con ____.`),
+    chileCross(places, [1], p => `El cura de ${p} confesó ____.`),
+    chileCross(CHILE_ROLES, places, (r, p) => `${r} de ${p} terminó en el psiquiátrico por ____.`),
+    chileCross(CHILE_ROLES, places, (r, p) => `${r} de ${p} se hizo viral por ____.`),
+    chileCross(CHILE_ROLES, places, (r, p) => `${r} de ${p} fue detenido por ____.`),
     chileCross(CHILE_EVENTS, [1], e => `${e} terminó con ____.`),
-    chileCross(CHILE_EVENTS_LOWER, [1], e => `Lo que nunca falta en ${e}: ____.`),
-    chileCross(['abuela', 'tío', 'vecino', 'profe', 'compadre', 'suegra', 'yerno', 'primo', 'jefe', 'peluquero'], [1], r => `Mi ${r} dice que el secreto de la vida es ____.`),
-    chileCross(CHILE_EVENTS_LOWER, [1], e => `La razón oficial por la que se arruinó ${e}: ____.`),
+    chileCross(events, [1], e => `Lo que nunca falta en ${e}: ____.`),
+    chileCross(events, [1], e => `El verdadero motivo de ${e} fue ____.`),
+    chileCross(events, [1], e => `En ${e} la policía encontró ____.`),
+    chileCross(CHILE_RELATIVES, [1], r => `Mi ${r} murió por ____.`),
+    chileCross(CHILE_RELATIVES, [1], r => `El funeral de mi ${r} terminó con ____.`),
+    chileCross(CHILE_RELATIVES, [1], r => `Mi ${r} esconde en el ropero ____.`),
+    chileCross(places, [1], p => `En ${p}, la fiesta empieza con ____ y termina con ____.`),
+    chileCross(places, [1], p => `El gobierno reemplazó ____ por ____ en ${p}.`),
+    chileCross(CHILE_RELATIVES, [1], r => `A mi ${r} le diagnosticaron ____.`),
+    chileCross(CHILE_RELATIVES, [1], r => `La causa oficial de la muerte de mi ${r}: ____.`),
   ];
   while (cards.length < 410) {
     let progressed = false;
@@ -986,7 +1091,7 @@ const SET_ORDER = ['chile'];
 const CARD_SETS = {
   chile: {
     id: 'chile', name: 'Chile',
-    desc: 'Mazo base total: 1000 respuestas y 410 frases con modismos, once, terremotos y cultura chilena.',
+    desc: 'Mazo base total: 1000 respuestas y 410 frases con humor negro, política, religión, sexo y cultura chilena.',
     WHITE: CHILE_WHITE, BLACK: CHILE_BLACK,
   },
 };
