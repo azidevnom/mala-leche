@@ -155,6 +155,11 @@
   .paper-card .card-text q { quotes: "“" "”"; }
   .paper-card .plus { display: block; font-size: 11px; letter-spacing: 2px; opacity: .55; margin: 4px 0; }
   .paper-card .sub-letter { position: absolute; top: -10px; left: 12px; min-width: 28px; height: 28px; padding: 0 6px; display: grid; place-items: center; border-radius: 8px; background: var(--accent); color: var(--background); font-size: 15px; font-weight: 800; box-shadow: 0 4px 10px color-mix(in srgb, var(--background) 60%, black); }
+  .vote-count { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 999px; font-size: 0.72em; font-weight: 800; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); vertical-align: middle; white-space: nowrap; }
+  .paper-card .vote-count { position: absolute; right: 10px; bottom: 8px; margin: 0; }
+  .paper-card.static { cursor: default; }
+  .paper-card.static:hover { transform: none; border-color: transparent; }
+  .vote-own { position: absolute; left: 12px; bottom: 8px; font-size: 9px; letter-spacing: 1px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
   .sub-card:hover { transform: translateY(-4px) rotate(-0.6deg); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
   .sub-card.selected { border-color: var(--accent); transform: translateY(-8px) scale(1.04) rotate(0.8deg); box-shadow: 0 20px 44px color-mix(in srgb, var(--accent) 30%, transparent); }
   .win-grid { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 3vw, 44px); width: 100%; flex-wrap: wrap; }
@@ -405,7 +410,7 @@
   <h1>CONTROLES</h1>
   <table>
     <tr><td class="key">Space</td><td>Crear sala local · añadir bot · empezar · saltar</td></tr>
-    <tr><td class="key">← → / A D</td><td>El juez mueve la selección en la TV</td></tr>
+    <tr><td class="key">Votación</td><td>Todos los jugadores votan la respuesta ganadora desde su móvil o navegador</td></tr>
     <tr><td class="key">↑ ↓ ← → / D-pad</td><td>Mover el foco por botones y cartas (mando TV)</td></tr>
     <tr><td class="key">Enter / OK</td><td>Confirmar respuesta ganadora o pulsar el botón seleccionado</td></tr>
     <tr><td class="key">Esc / P</td><td>Pausa, reanudar, volver a la lista</td></tr>
@@ -1124,7 +1129,7 @@ const PLAYER_COLORS = [
   mixHex(PALETTE.accent, PALETTE.yellow, 0.5), mixHex(PALETTE.magenta, PALETTE.orange, 0.5),
 ];
 const MAX_PLAYERS = 16;
-const HAND_SIZE = 8, TARGET = 5, SUBMIT_LIMIT = 75, REVEAL_TIME = 4.2;
+const HAND_SIZE = 8, TARGET = 5, SUBMIT_LIMIT = 75, VOTE_LIMIT = 40, REVEAL_TIME = 4.2;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const channelKey = (room, kind) => `mala-leche:${room}:${kind}`;
 
@@ -1537,7 +1542,8 @@ function handleHostMsg(msg) {
     case 'hello': broadcast(); break;
     case 'join': joinPlayer(msg); break;
     case 'submit': handleSubmit(msg.id, msg.cards); break;
-    case 'pick': handlePick(msg.id, msg.subId); break;
+    case 'vote':
+    case 'pick': handleVote(msg.id, msg.subId); break;
   }
 }
 
@@ -1594,6 +1600,7 @@ function beginSubmit() {
   G.phase = 'submit';
   G.phaseT = 0;
   G.submissions = [];
+  G.votes = {};
   G.selectedIdx = 0;
   G.winnerSubmissionId = null;
   G.lastResult = null;
@@ -1671,18 +1678,59 @@ function beginJudge() {
   shuffle(G.submissions);
   G.phase = 'judge';
   G.phaseT = 0;
+  G.votes = {};
   G.selectedIdx = 0;
-  const judge = G.players[G.judgeIdx];
-  if (judge?.isBot) judge.botAt = 2.2 + random() * 1.6;
+  for (const p of G.players) {
+    if (p.isBot) p.botAt = 1.1 + random() * 2.8;
+  }
   sound(523, 0.1, 'square', 784, 0.08);
   broadcast(); saveHost(); renderHost();
 }
 
-function handlePick(playerId, subId) {
+function voteCount(state, subId) {
+  if (!state || !state.votes) return 0;
+  let n = 0;
+  for (const v of Object.values(state.votes)) if (v === subId) n++;
+  return n;
+}
+
+function handleVote(playerId, subId) {
   if (!G || G.phase !== 'judge') return;
+  const p = G.players.find(x => x.id === playerId);
+  if (!p) return;
+  const sub = G.submissions.find(s => s.id === subId);
+  if (!sub) return;
+  if (sub.playerId === p.id) return;                 // no se vota la propia respuesta
+  G.votes ??= {};
+  if (G.votes[p.id]) return;                         // un solo voto por jugador
+  G.votes[p.id] = subId;
+  sound(640, 0.05, 'triangle', 820, 0.05);
+  if (G.players.every(x => G.votes[x.id])) resolveVote();
+  else { broadcast(); saveHost(); renderHost(); }
+}
+
+function autoVoteRemaining() {
+  if (!G) return;
+  G.votes ??= {};
+  for (const p of G.players) {
+    if (G.votes[p.id]) continue;
+    const options = G.submissions.filter(s => s.playerId !== p.id);
+    const sub = options[Math.floor(random() * options.length)] || G.submissions[0];
+    if (sub) G.votes[p.id] = sub.id;
+  }
+}
+
+function resolveVote() {
+  if (!G || G.phase !== 'judge' || !G.submissions.length) return;
+  G.votes ??= {};
+  let best = -1;
+  for (const s of G.submissions) best = Math.max(best, voteCount(G, s.id));
+  let tied = G.submissions.filter(s => voteCount(G, s.id) === best);
+  if (!tied.length) tied = G.submissions;
   const judge = G.players[G.judgeIdx];
-  if (!judge || playerId !== judge.id) return;
-  pickSubmission(subId);
+  const judgeVote = judge ? G.votes[judge.id] : null;
+  const chosen = tied.find(s => s.id === judgeVote) || tied[Math.floor(random() * tied.length)];
+  if (chosen) pickSubmission(chosen.id);          // desempata el juez si su voto está entre los empatados
 }
 
 function pickSubmission(subId) {
@@ -1698,6 +1746,7 @@ function pickSubmission(subId) {
     winnerName: winner.name,
     cards: [...sub.cards],
     texts: sub.cards.map(id => whiteText(id)),
+    votes: voteCount(G, sub.id),
   };
   G.phase = 'reveal';
   G.phaseT = 0;
@@ -1736,7 +1785,7 @@ function finishGame() {
 function rematch() {
   if (!G || G.phase !== 'over') return;
   for (const p of G.players) { p.score = 0; p.hand = []; p.submitted = null; p.botAt = 0; }
-  G.phase = 'lobby'; G.round = 0; G.judgeIdx = 0; G.submissions = []; G.black = null;
+  G.phase = 'lobby'; G.round = 0; G.judgeIdx = 0; G.submissions = []; G.votes = {}; G.black = null;
   G.lastResult = null; G.winnerSubmissionId = null; G.finalRanking = null;
   show('playing');
   saveHost(); broadcast(); renderHost();
@@ -1845,18 +1894,20 @@ function update(dt) {
       }
     }
   } else if (G.phase === 'judge') {
-    const judge = G.players[G.judgeIdx];
-    const n = G.submissions.length;
-    if (n) {
-      if (wasPressed('left')) { G.selectedIdx = (G.selectedIdx - 1 + n) % n; sound(480, 0.03, 'triangle', 480, 0.04); updateHostJudgeSelection(); }
-      if (wasPressed('right') || wasPressed('down')) { G.selectedIdx = (G.selectedIdx + 1) % n; sound(520, 0.03, 'triangle', 520, 0.04); updateHostJudgeSelection(); }
-      if (wasPressed('up')) { G.selectedIdx = (G.selectedIdx - 1 + n) % n; sound(480, 0.03, 'triangle', 480, 0.04); updateHostJudgeSelection(); }
-      if (wasPressed('action') && !judge?.isBot) { pickSubmission(G.submissions[G.selectedIdx].id); return; }
-      if (judge?.isBot) {
-        judge.botAt -= dt;
-        if (judge.botAt <= 0) { pickSubmission(G.submissions[Math.floor(random() * n)].id); return; }
+    if (!G.submissions.length) return;
+    G.votes ??= {};
+    if (G.phaseT > VOTE_LIMIT) { autoVoteRemaining(); resolveVote(); return; }
+    for (const p of G.players) {
+      if (!p.isBot || G.votes[p.id]) continue;
+      p.botAt -= dt;
+      if (p.botAt <= 0) {
+        const options = G.submissions.filter(s => s.playerId !== p.id);
+        const sub = options[Math.floor(random() * options.length)] || G.submissions[0];
+        if (sub) handleVote(p.id, sub.id);
+        if (G.phase !== 'judge') return;
       }
     }
+    if (G.players.every(p => G.votes[p.id])) resolveVote();
   } else if (G.phase === 'reveal') {
     if (G.phaseT > REVEAL_TIME || wasPressed('action')) { nextRoundOrEnd(); return; }
   }
@@ -1868,6 +1919,7 @@ function updatePhaseBar() {
   if (!bar || !G) return;
   let v = 1;
   if (G.phase === 'submit') v = Math.max(0, 1 - G.phaseT / SUBMIT_LIMIT);
+  else if (G.phase === 'judge') v = Math.max(0, 1 - G.phaseT / VOTE_LIMIT);
   else if (G.phase === 'reveal') v = Math.max(0, 1 - G.phaseT / REVEAL_TIME);
   bar.style.transform = `scaleX(${v.toFixed(3)})`;
 }
@@ -2030,20 +2082,24 @@ function renderStage() {
         </div>
       </div>`;
   } else if (G.phase === 'judge') {
+    const voted = Object.keys(G.votes || {}).length;
     table.innerHTML = `
       <div class="table-head">
-        <span class="kicker">RONDA ${G.round} · EL JUEZ ELIGE</span>
-        <h2>${escapeHtml(judge?.name || '')} ${judge?.isBot ? 'está eligiendo…' : 'elige la respuesta ganadora'}</h2>
+        <span class="kicker">RONDA ${G.round} · VOTACIÓN ABIERTA</span>
+        <h2>Todos votan por la respuesta ganadora</h2>
       </div>
       ${renderBlackCard(G.black, { small: true })}
       <div class="submissions ${G.submissions.length > 8 ? 'many' : ''}" id="submissions">
-        ${G.submissions.map((s, i) => `
-          <button class="paper-card sub-card ${i === G.selectedIdx ? 'selected' : ''}" data-sub="${s.id}" data-idx="${i}">
+        ${G.submissions.map((s, i) => {
+          const votes = voteCount(G, s.id);
+          return `<div class="paper-card sub-card static">
             <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
             <span class="card-text">${renderSubmissionText(s.cards)}</span>
-          </button>`).join('')}
+            ${votes ? `<span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}
+          </div>`;
+        }).join('')}
       </div>
-      <p class="hint center">${judge?.isBot ? 'El bot elegirá en unos segundos' : '← → para mover · Enter para confirmar · o elige desde el móvil del juez'}</p>`;
+      <p class="hint center">Vota cada jugador en su móvil o navegador · ${voted}/${G.players.length} votos · no vale votar la propia</p>`;
   } else if (G.phase === 'reveal' && G.lastResult) {
     const res = G.lastResult;
     const subs = G.submissions.filter(s => s.id !== G.winnerSubmissionId);
@@ -2057,7 +2113,7 @@ function renderStage() {
           <div class="winner-badge">+1 PUNTO PARA ${escapeHtml(res.winnerName)}</div>
         </div>
         <div class="win-side">
-          <div class="kicker">EL JUEZ ELIGIÓ</div>
+          <div class="kicker">LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
           <div class="paper-card winner-paper">
             <span class="card-text">${renderSubmissionText(res.cards)}</span>
             <span class="winner-name">— ${escapeHtml(res.winnerName)}</span>
@@ -2247,16 +2303,20 @@ function renderRemoteStage(st, me, judge, isJudge) {
       </div>
       <p class="hint center">Las respuestas se revelan todas juntas cuando termina la fase de envío.</p>`);
   } else if (st.phase === 'judge') {
-    const canPick = isJudge && !P.picked;
-    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · CARTAS REVELADAS</span><h2>${escapeHtml(judge?.name || '')} ${isJudge ? 'elige tu favorita' : 'está eligiendo…'}</h2></div>
+    const myVote = (st.votes && st.votes[me.id]) || P.picked;
+    const voted = Object.keys(st.votes || {}).length;
+    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · VOTACIÓN ABIERTA</span><h2>Todos votan por la respuesta ganadora</h2></div>
       ${remoteBlackCard(st.black, round, { small: true })}
       <div class="submissions">${st.submissions.map((s, i) => {
-        const inner = `<span class="sub-letter">${String.fromCharCode(65 + i)}</span><span class="card-text">${renderSubmissionText(s.cards)}</span>`;
-        return canPick
-          ? `<button class="paper-card sub-card" data-act="pick" data-sub="${s.id}">${inner}</button>`
-          : `<div class="paper-card static">${inner}</div>`;
+        const own = s.playerId === me.id;
+        const chosen = myVote === s.id;
+        const votes = voteCount(st, s.id);
+        const inner = `<span class="sub-letter">${String.fromCharCode(65 + i)}</span><span class="card-text">${renderSubmissionText(s.cards)}</span>${votes ? `<span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}${own ? '<span class="vote-own">TU RESPUESTA</span>' : ''}`;
+        return (!own && !myVote)
+          ? `<button class="paper-card sub-card" data-act="vote" data-sub="${s.id}">${inner}</button>`
+          : `<div class="paper-card static ${chosen ? 'selected' : ''}">${inner}</div>`;
       }).join('')}</div>
-      <p class="hint center">${isJudge ? (P.picked ? 'Enviando elección…' : 'Elige la ganadora aquí o en tu mano.') : 'Todas las cartas están reveladas; espera la decisión del juez.'}</p>`);
+      <p class="hint center">${myVote ? `Voto registrado · ${voted}/${st.players.length} votos · esperando al resto` : 'Toca la respuesta ganadora · no vale votar la propia'}</p>`);
   } else if (st.phase === 'reveal' && st.lastResult) {
     const res = st.lastResult;
     const subs = st.submissions.filter(s => s.id !== st.winnerSubmissionId);
@@ -2267,7 +2327,7 @@ function renderRemoteStage(st, me, judge, isJudge) {
           <div class="winner-badge">+1 PUNTO PARA ${escapeHtml(res.winnerName)}</div>
         </div>
         <div class="win-side">
-          <div class="kicker">EL JUEZ ELIGIÓ</div>
+          <div class="kicker">LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
           <div class="paper-card winner-paper"><span class="card-text">${renderSubmissionText(res.cards)}</span><span class="winner-name">— ${escapeHtml(res.winnerName)}</span></div>
           ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => whiteText(id)).join(' + '))}</span>`).join('')}</div>` : ''}
         </div>
@@ -2369,7 +2429,7 @@ function renderPhone() {
         <div class="phone-panel">
           <div class="kicker">ERES EL JUEZ</div>
           <h2>Los demás están respondiendo</h2>
-          <p>Cuando terminen todas las respuestas se revelarán las cartas juntas y elegirás tu favorita desde aquí o con el mando de la TV.</p>
+          <p>Cuando terminen todas las respuestas se revelarán las cartas juntas y todos votarán la ganadora desde su móvil o navegador.</p>
           <p class="hint">${st.players.filter(p => p.submitted).length}/${st.players.length - 1} respuestas recibidas</p>
         </div>
       </div>`;
@@ -2408,32 +2468,25 @@ function renderPhone() {
       </div>`;
     }
   } else if (st.phase === 'judge') {
-    if (isJudge) {
-      body = `<div class="phone-scroll">
-        ${phoneBlackPrompt(st.black, 'ELIGE LA GANADORA')}
-        <div class="phone-sub-list">
-          ${st.submissions.map((s, i) => {
-            const chosen = P.picked === s.id;
-            return `<button class="phone-sub-card ${chosen ? 'chosen' : ''}" data-act="pick" data-sub="${s.id}" ${P.picked ? 'disabled' : ''}>
-              <span class="letter">${String.fromCharCode(65 + i)}</span>
-              <span>${s.cards.map(id => `<q>${escapeHtml(whiteText(id))}</q>`).join(' + ')}</span>
-            </button>`;
-          }).join('')}
-        </div>
-        ${P.picked ? '<p class="hint" style="text-align:center">Enviando elección…</p>' : '<p class="hint" style="text-align:center">Toca la respuesta que más te haga reír.</p>'}
-      </div>`;
-    } else {
-      body = `<div class="phone-scroll">
-        ${phoneBlackPrompt(st.black, `JUEZ: ${judge ? judge.name : '—'}`)}
-        <div class="phone-panel">
-          <div class="kicker">FASE DE JUICIO</div>
-          <h2>${judge ? escapeHtml(judge.name) : 'El juez'} está eligiendo…</h2>
-          ${me.submitted ? `<div class="sent-card">${me.submitted.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>` : ''}
-          <p>Mira la pantalla principal: todas las respuestas ya están reveladas.</p>
-          <div class="spinner" style="margin:14px auto 0"></div>
-        </div>
-      </div>`;
-    }
+    const myVote = (st.votes && st.votes[me.id]) || P.picked;
+    const voted = Object.keys(st.votes || {}).length;
+    body = `<div class="phone-scroll">
+      ${phoneBlackPrompt(st.black, myVote ? 'VOTO ENVIADO' : 'ELIGE LA GANADORA')}
+      <div class="phone-sub-list">
+        ${st.submissions.map((s, i) => {
+          const own = s.playerId === me.id;
+          const chosen = myVote === s.id;
+          const votes = voteCount(st, s.id);
+          return `<button class="phone-sub-card ${chosen ? 'chosen' : ''}" data-act="vote" data-sub="${s.id}" ${(myVote || own) ? 'disabled' : ''}>
+            <span class="letter">${String.fromCharCode(65 + i)}</span>
+            <span>${s.cards.map(id => `<q>${escapeHtml(whiteText(id))}</q>`).join(' + ')}${own ? ' <em class="tag">TU RESPUESTA</em>' : ''}${votes ? ` <span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      ${myVote
+        ? `<p class="hint" style="text-align:center">${st.votes?.[me.id] ? 'Voto registrado' : 'Enviando voto…'} · ${voted}/${st.players.length} votos</p>`
+        : `<p class="hint" style="text-align:center">Todos votan, también el juez · no vale votar tu propia respuesta</p>`}
+    </div>`;
   } else if (st.phase === 'reveal' && st.lastResult) {
     const res = st.lastResult;
     const won = res.winnerId === me.id;
@@ -2443,7 +2496,7 @@ function renderPhone() {
         <div class="kicker">${won ? '¡PUNTO PARA TI!' : 'RESPUESTA GANADORA'}</div>
         <h2>${won ? '¡HAS GANADO!' : 'Gana ' + escapeHtml(res.winnerName)}</h2>
         <div class="sent-card">${res.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
-        <p>${won ? 'La TV y el juez han hablado.' : `+1 punto para ${escapeHtml(res.winnerName)}.`} Siguiente ronda en unos segundos…</p>
+        <p>${won ? 'La mesa ha votado por ti.' : `+1 punto para ${escapeHtml(res.winnerName)}.`} Siguiente ronda en unos segundos…</p>
       </div>
     </div>`;
   } else if (st.phase === 'over') {
@@ -2540,9 +2593,13 @@ function submitPhone() {
 }
 
 function pickFromPhone(subId) {
-  if (!P || !P.state || P.state.phase !== 'judge' || P.picked) return;
+  if (!P || !P.state || P.state.phase !== 'judge') return;
+  if (P.picked || P.state.votes?.[P.id]) return;
+  const me = P.state.players.find(p => p.id === P.id);
+  const sub = P.state.submissions.find(s => s.id === subId);
+  if (!me || !sub || sub.playerId === P.id) return;   // no se vota la propia respuesta
   P.picked = subId;
-  sendClientMsg({ type: 'pick', id: P.id, subId });
+  sendClientMsg({ type: 'vote', id: P.id, subId });
   renderPhone();
 }
 
@@ -2566,7 +2623,9 @@ function boot() {
       if (setId) G.setId = setId;
       G.setId = normalizeSetId(G.setId);
       if (G.phase === 'judge' && Array.isArray(G.submissions)) {
+        G.votes ??= {};
         G.selectedIdx = Math.min(G.selectedIdx || 0, Math.max(0, G.submissions.length - 1));
+        for (const p of G.players) if (p.isBot && typeof p.botAt !== 'number') p.botAt = 1 + random() * 2;
       }
       updateHash({ join: null, game: G.room, mode: G.roomMode, set: G.setId });
       bindHostBus();
@@ -2604,7 +2663,7 @@ function createLobby(forceRoom, roomMode = 'local', forceSet = '') {
   updateHash({ join: null, room: null, code: null, game: room, mode: playMode, set: playSet });
   G = {
     room, roomMode: playMode, setId: playSet, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
-    players: [], submissions: [], black: null, whiteDeck: [], blackDeck: [], discard: [],
+    players: [], submissions: [], votes: {}, black: null, whiteDeck: [], blackDeck: [], discard: [],
     selectedIdx: 0, winnerSubmissionId: null, lastResult: null, finalRanking: null, phaseT: 0,
   };
   bindHostBus();
@@ -2953,19 +3012,13 @@ $('open-phone-link').addEventListener('click', () => { /* normal link opens new 
 $('rematch-btn').addEventListener('click', () => rematch());
 $('new-room-btn').addEventListener('click', () => closeLobby());
 
-$('stage-view').addEventListener('click', event => {
-  const card = event.target.closest('[data-sub]');
-  if (!card || !G || G.phase !== 'judge') return;
-  pickSubmission(card.dataset.sub);
-});
-
 $('phone').addEventListener('click', event => {
   const el = event.target.closest('[data-act]');
   if (!el || !P) return;
   const act = el.dataset.act;
   if (act === 'card') togglePhoneCard(Number(el.dataset.card));
   else if (act === 'submit') submitPhone();
-  else if (act === 'pick') pickFromPhone(el.dataset.sub);
+  else if (act === 'vote' || act === 'pick') pickFromPhone(el.dataset.sub);
   else if (act === 'join') {
     const name = cleanName(($('phone-name')?.value ?? P.draftName) || '');
     if (!name) { P.reject = 'Escribe un nombre'; renderPhone(); return; }
