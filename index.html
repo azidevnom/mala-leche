@@ -846,7 +846,7 @@ function buildChileWhite() {
   const cards = [];
   const seen = new Set();
   const add = text => {
-    let t = String(text).trim();
+    let t = String(text).trim().replace(/\s+/g, " ");
     if (!t) return;
     t = t.charAt(0).toUpperCase() + t.slice(1);
     if (seen.has(t)) return;
@@ -854,21 +854,37 @@ function buildChileWhite() {
     cards.push(t);
   };
   CHILE_WHITE_BASE.forEach(add);
-  const streams = [
-    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `${x} ${y}`),
-    chileCross(CHILE_DARK_THINGS, CHILE_DARK_THINGS, (x, y) => x === y ? `${x} por partida doble` : `${x} y ${y}`),
-    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `Lo que encontré ${y}: ${x}`),
-    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `${x} durante ${y.substring(3)}`),
-    chileCross(CHILE_DARK_THINGS, CHILE_CONTEXTS, (x, y) => `Nadie esperaba ${x} ${y}`),
-  ];
-  while (cards.length < 1000) {
-    let progressed = false;
-    for (const stream of streams) {
-      if (cards.length >= 1000) break;
-      const next = stream.next();
-      if (!next.done) { add(next.value); progressed = true; }
+  const things = CHILE_DARK_THINGS;
+  const contexts = CHILE_CONTEXTS;
+  const rels = CHILE_RELATIVES;
+  const events = CHILE_EVENTS_LOWER;
+  const dePhrase = x => {
+    const t = String(x).trim();
+    if (t.startsWith("el ")) return "del " + t.slice(3);
+    if (t.startsWith("la ")) return "de la " + t.slice(3);
+    if (t.startsWith("los ")) return "de los " + t.slice(4);
+    if (t.startsWith("las ")) return "de las " + t.slice(4);
+    return "de " + t;
+  };
+  let n = 0;
+  while (cards.length < 1000 && n < 20000) {
+    const thing = things[n % things.length];
+    const thing2 = things[(n * 17 + 11) % things.length];
+    const ctx = contexts[(n * 7 + Math.floor(n / things.length) * 3) % contexts.length];
+    const rel = rels[(n * 3 + Math.floor(n / things.length)) % rels.length];
+    const ev = events[(n * 5 + Math.floor(n / things.length)) % events.length];
+    switch (n % 9) {
+      case 0: add(`${thing} ${ctx}`); break;
+      case 1: add(`${thing} y ${thing2}`); break;
+      case 2: add(`Lo que encontré ${ctx}: ${thing}`); break;
+      case 3: add(`${thing} durante ${ctx.substring(3)}`); break;
+      case 4: add(`Mi ${rel} y ${thing}`); break;
+      case 5: add(`${thing} en medio ${dePhrase(ev)}`); break;
+      case 6: add(`El día que ${ev} trajo ${thing}`); break;
+      case 7: add(`${thing} con mi ${rel}`); break;
+      default: add(`Lo peor ${dePhrase(ctx.slice(3))} es ${thing}`); break;
     }
-    if (!progressed) break;
+    n++;
   }
   return cards;
 }
