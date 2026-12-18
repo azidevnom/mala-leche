@@ -447,7 +447,7 @@
     <tr><td class="key">?</td><td>Esta ayuda</td></tr>
   </table>
   <p class="dim">En sala local cada jugador ve su mano en el móvil; en sala remota ve la pantalla principal + su mano en su navegador.</p>
-  <p class="dim">El anfitrión elige el mazo de cartas (España, Chile…) en la sala antes de empezar.</p>
+  <p class="dim">Mazo base: Chile, con 1000 respuestas y 410 frases de cultura y modismos chilenos.</p>
   <p class="dim">Pulsa cualquier tecla para cerrar</p>
 </div></div>
 
@@ -477,7 +477,7 @@
       </div>
       <div id="lobby-players" class="player-grid"></div>
       <div class="set-picker">
-        <div class="lobby-set-head"><span class="kicker">MAZO DE CARTAS</span><span class="tag" id="lobby-set-name">ESPAÑA</span></div>
+        <div class="lobby-set-head"><span class="kicker">MAZO DE CARTAS</span><span class="tag" id="lobby-set-name">CHILE</span></div>
         <div class="set-buttons" id="set-buttons" role="group" aria-label="Mazo de cartas"></div>
         <p class="hint small" id="lobby-set-desc"></p>
       </div>
@@ -493,7 +493,7 @@
     <header class="tv-top">
       <div class="pill">SALA <b id="stage-room">----</b> <span id="stage-mode" class="tag">LOCAL</span></div>
       <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> A <b id="stage-target">5</b> PUNTOS</div>
-      <div class="pill">MAZO <b id="stage-set">ESPAÑA</b></div>
+      <div class="pill">MAZO <b id="stage-set">CHILE</b></div>
       <div class="pill">JUEZ <b id="stage-judge">—</b></div>
       <button class="btn small danger cancel-game-btn" id="cancel-game-btn">CANCELAR PARTIDA</button>
     </header>
@@ -716,119 +716,10 @@ let _helpFrom = 'title';
 // =============================================================================
 // THE GAME — Mala Leche TV
 // =============================================================================
-const ESPANA_WHITE = [
-  'Un ataque de risa en el peor momento', 'Dormir abrazado a una empanada', 'La prima que habla con fantasmas',
-  'Un pato adicto al café', 'Mi ex tocando la zambomba', 'El vecino que hace reforma a las 8 de la mañana',
-  'Una resaca espiritual', 'El perro del vecino con complejo de jefe', 'Un curso de mindfulness para ladrones',
-  'La crisis de los cuarenta a los veintitrés', 'Un gimnasio solo para gente insegura', 'La tortilla sin cebolla',
-  'Un influencer explicando la teoría de cuerdas', 'El pelo de la ducha de un hotel', 'Un funeral con barra libre',
-  'La abuela en TikTok', 'Un masajista con malas intenciones', 'Comprar un coche por Wallapop',
-  'La mafia de los pintores de uñas', 'Un altar con la foto de mi jefe', 'La dieta de las patatas fritas',
-  'Un profesor con resaca', 'El secreto de la Coca-Cola', 'Una boda en un McDonald\'s',
-  'El primo que vende cremas milagrosas', 'Hablar mal de la gente con buenas intenciones', 'Una entrada agotada para un concierto al que no quería ir',
-  'El grupo de vecinos en guerra por el aparcamiento', 'Un grupo de rock formado en una residencia de ancianos', 'La magia negra de Hacienda',
-  'Un inodoro japonés con inteligencia artificial', 'La carta de amor que nunca envié', 'Comprarse una moto por una crisis de pareja',
-  'Un test de embarazo caducado', 'El olor de un ascensor en verano', 'Una piscina pública después de las cuatro',
-  'El gato que mira como si supiera algo', 'Un complot de palomas', 'La pensión de mi tío imaginario',
-  'Un médico que te diagnostica por WhatsApp', 'Una tarta de cumpleaños con fecha de caducidad', 'El secreto de un buen bocadillo de tortilla',
-  'Un vecino que toca el saxo a medianoche', 'La resaca de un amor prohibido', 'Un loro que dice la verdad',
-  'Una reunión familiar sin final', 'El Wi-Fi del bar de abajo', 'Un calendario erótico de fontaneros',
-  'La culpa cristiana del domingo', 'Un supermercado con música de terror', 'Un abrazo sudado y demasiado largo',
-  'La cuenta en el grupo de WhatsApp de la familia', 'Un coche con olor a perro mojado', 'El horóscopo escrito por un becario',
-  'Un curso de primeros auxilios con malos actores', 'La voz de mi madre diciendo "te lo dije"', 'Un invento que consistía en una piedra con cara',
-  'La venganza de un camarero sin propina', 'Un parque de atracciones abandonado', 'La crisis de fe en el menú del día',
-  'Un pijama muy revelador', 'El fantasma de una croqueta', 'Un concurso de gritos en la biblioteca',
-  'La suegra con un megáfono', 'Un vuelo de bajo coste con asientos verticales', 'El amor de mi vida que no sabe que existo',
-  'Un perro disfrazado de fiscal', 'La luz de la nevera por la noche', 'Un bautizo en una discoteca',
-  'El primo que suspira fuerte', 'Una tía con opiniones sobre todo', 'Comprar saldo en el móvil a las 4 de la mañana',
-  'Un robot que cocina sopa con malas ideas', 'El arte de fingir que trabajas', 'Una manifestación de vecinos anti-lunes',
-  'El libro que nunca terminé', 'Un gimnasio con espejos que mienten', 'La siesta más larga de la historia',
-  'Un semáforo que tarda lo que le da la gana', 'La primavera con alergia', 'Un padrino que insiste en hacer discursos',
-  'El verdadero dueño de la casa: mi gato', 'Un concurso de mentiras en el grupo de amigos', 'La moral de un hombre que va a trabajar sin lavarse',
-  'Un transatlántico lleno de influencers', 'El tapón del lavabo de la cocina', 'Una carta de despido escrita a mano',
-  'El amor eterno de dos horas y media', 'Un perro que solo obedece en sueños', 'La pizza con piña de la discordia',
-  'Una cita a ciegas con el reflejo del móvil', 'El miedo a quedarse a solas con un payaso', 'Un entierro con globos de colores',
-  'La academia de baile para osos', 'Un presidente con peluca', 'El manual de instrucciones en chino',
-  'Una abuela con un dron', 'La envidia de los domingos por la tarde', 'Un gato que maúlla con acento de barrio',
-  'La máquina de café que eligió un bando', 'Un secuestro resuelto por un uniforme de zombis', 'El reggaetón de la panadería',
-  'Una comunidad de propietarios en llamas', 'El olor de un gimnasio de pueblo', 'Un hombre que dice "cariño" a todos',
-  'La silla que siempre cojea', 'Un aeropuerto sin baños', 'El carisma de un caracol',
-  'Una boda por poderes con la mesa de la cena', 'El buzón lleno de cartas de odio', 'Un mariachi sin nivel',
-  'La pereza de un domingo con lluvia', 'Un reloj que solo marca las malas horas', 'La clave del Wi-Fi escrita en un post-it',
-  'Un bebé con cara de juez', 'El único vegetal que sabe a miedo', 'Una beca para estudiar a los famosos',
-  'El grupo de amigos que nunca decide dónde cenar', 'Un hámster con ambiciones políticas', 'La nostalgia de un verano que no existió',
-  'Un jefe que habla en primera persona del plural', 'El silencio incómodo del ascensor', 'Una tarta de queso con secretos',
-  'El ruido de las obras en mi cabeza', 'Una pareja que discute por el termostato', 'El exnovio que aparece en el supermercado',
-  'Un abogado que llora en los juicios', 'La lista de la compra sin verdura', 'Un perro que se cree un muñeco de ventrílocuo',
-  'El arte de pedir perdón por WhatsApp', 'Una muiñeira mal bailada', 'La crisis del papel higiénico',
-  'Un ordenador con alma de abuela', 'El manual de autoayuda para villanos', 'Una piscina de bolas para adultos',
-  'El primo que solo aparece cuando hay comida', 'Un programa de tarde con risas enlatadas', 'La decepción de un regalo con envoltorio bonito',
-  'Un grupo de WhatsApp fuera de control', 'El miedo a la cámara del móvil', 'Una invasión de moscas dialécticas',
-  'El secreto mejor guardado del amor', 'Un domingo con la familia política', 'La pereza de levantarse a las diez',
-  'Un tutor de inglés con acento inventado', 'El ruido de mi propio cerebro', 'Una fiesta de pijamas con extraños',
-  'El viaje en bus sin auriculares', 'Un plato típico que nadie sabe cocinar', 'La risa contagiosa de un funeral',
-  'Un robot que aprende a hacer chistes malos', 'El reggaetón que suena en mi funeral', 'Una quedada de excompañeros de clase',
-  'El niño que muerde las graderías', 'Un caballo con aires de influencer', 'La última galleta del paquete',
-  'Un concierto de flauta en un ascensor', 'La fe ciega en el horóscopo', 'Un ayuntamiento con demasiado presupuesto',
-  'El gato que roba el asiento',
-];
-
-const ESPANA_BLACK = [
-  { t: 'Nada arruina una boda como ____.', p: 1 },
-  { t: 'El nuevo cargo del gobierno: Ministro de ____.', p: 1 },
-  { t: 'Mi terapeuta dice que mi problema es ____.', p: 1 },
-  { t: 'La verdadera razón por la que se cayó el WiFi: ____.', p: 1 },
-  { t: 'En el examen de la autoescuela me preguntaron por ____.', p: 1 },
-  { t: 'El menú del día del bar de la esquina: ____ con patatas.', p: 1 },
-  { t: 'Lo que encontré debajo del sofá después de tres años: ____.', p: 1 },
-  { t: 'El próximo éxito de Netflix: "____: La Serie".', p: 1 },
-  { t: 'No hay nada más español que ____.', p: 1 },
-  { t: 'Mi funeral ideal incluye ____.', p: 1 },
-  { t: 'El secreto mejor guardado de la NASA: ____.', p: 1 },
-  { t: 'La IA se volvió loca cuando le pedí que dibujara ____.', p: 1 },
-  { t: 'Se busca compañero de piso. Imprescindible: ____.', p: 1 },
-  { t: 'La causa oficial del apagón fue ____.', p: 1 },
-  { t: 'Lo que realmente hay en la carta de los Reyes Magos: ____.', p: 1 },
-  { t: 'El grupo de WhatsApp de la familia murió cuando alguien mandó ____.', p: 1 },
-  { t: 'Dios se quedó sin ideas el día que creó ____.', p: 1 },
-  { t: 'La nueva tendencia de TikTok que debería estar prohibida: ____.', p: 1 },
-  { t: 'En la primera cita, lo que me hizo levantarme y huir fue ____.', p: 1 },
-  { t: 'El motivo por el que me echaron del gimnasio: ____.', p: 1 },
-  { t: 'La peor herencia que te puede dejar un tío rico: ____.', p: 1 },
-  { t: 'La campaña de Navidad de este año: ____.', p: 1 },
-  { t: 'Mi epitafio favorito: "Aquí yace ____".', p: 1 },
-  { t: 'El verdadero significado de la Navidad: ____.', p: 1 },
-  { t: 'Un plan perfecto para el viernes: ____.', p: 1 },
-  { t: 'La razón por la que no me fío de los médicos: ____.', p: 1 },
-  { t: 'El nuevo sabor de patatas fritas: ____.', p: 1 },
-  { t: 'Lo que le falta a mi vida para ser completa: ____.', p: 1 },
-  { t: 'En el juicio, el juez dictó sentencia: ____.', p: 1 },
-  { t: 'El secreto de una buena paella: ____.', p: 1 },
-  { t: 'La última moda en cirugía estética: ____.', p: 1 },
-  { t: 'El título del libro que me va a hacer rico: "____ para Dummies".', p: 1 },
-  { t: 'Dicen que en Marte ya hay vida: ____.', p: 1 },
-  { t: 'El verdadero motivo de la extinción de los dinosaurios: ____.', p: 1 },
-  { t: 'La cosa más incómoda que te pueden decir en la oficina: ____.', p: 1 },
-  { t: 'Mi superpoder favorito, aunque no está muy bien visto: ____.', p: 1 },
-  { t: 'El peor regalo para una boda: ____.', p: 1 },
-  { t: 'El próximo anuncio de la lotería empieza con ____.', p: 1 },
-  { t: 'La asignatura que deberían impartir en el colegio: Educación para ____.', p: 1 },
-  { t: 'El único superviviente del apocalipsis zombi fue ____.', p: 1 },
-  { t: 'El nuevo uniforme escolar incluye ____.', p: 1 },
-  { t: 'La razón por la que el guionista de mi serie se fue: ____.', p: 1 },
-  { t: 'Cuando abrí el correo del banco estaban cobrándome ____.', p: 1 },
-  { t: 'Lo que no puede faltar en mi mochila de emergencia: ____.', p: 1 },
-  { t: '____ y ____: la pareja que todos queremos evitar en la fiesta.', p: 2 },
-  { t: 'El nuevo producto estrella: ____ con un toque de ____.', p: 2 },
-  { t: 'Le pedí a la IA una receta y me devolvió ____ con ____.', p: 2 },
-  { t: 'Mi review de este restaurante: 5 estrellas para ____, 0 para ____.', p: 2 },
-  { t: 'Cambié mi nombre por ____ para impresionar a ____.', p: 2 },
-  { t: 'El gobierno ha sustituido los impuestos por ____ y ____.', p: 2 },
-  { t: 'La serie que estoy viendo trata sobre ____ y ____.', p: 2 },
-  { t: 'En el altar, en vez de los votos, dije ____ y ____.', p: 2 },
-];
-
-const CHILE_WHITE = [
+// ---------- Mazo Chile (base total) ----------
+// 1000 respuestas y 410 frases, generadas de forma determinista a partir de
+// referencias, modismos y cultura chilena. Los mazos son Chile; no hay mazo España.
+const CHILE_WHITE_BASE = [
   'El terremoto de las 3 de la mañana', 'La once con pan amasado y palta', 'Un completo italiano con mayo hasta los codos',
   'El tío que baila cueca en las fondas', 'El Mamo a medio construir en el cerro', 'La micro que no para en el paradero',
   'El Metro en hora punta con la puerta trabada', 'Un asado de domingo con carbón de boliche', 'El pisco sour del 18 de septiembre',
@@ -862,58 +753,242 @@ const CHILE_WHITE = [
   'El perro que ladra en la reja', 'El "carrete" de la oficina', 'La oficina con calefacción y chaqueta',
   'Un trámite que dura tres meses', 'El "no hay sistema" en la caja', 'La tarjeta de crédito al límite',
   'El "amigo" que vende su entrada', 'La prenda de marca falsa', 'El "bailarín" de la disco',
-  'La fila por un pan',
+  'La fila por un pan', 'Un terremoto que interrumpe la once', 'La "hora chilena" para llegar a todas partes',
+  'El gallo que canta a las 4 de la mañana', 'Un vendedor de velas en la feria', 'La once con huevo duro y té',
+  'El pan con palta y sal', 'La once de los niños después del colegio', 'El almuerzo de los domingos en casa de la abuela',
+  'El "tomar once" a las 6 de la tarde', 'Un "café pasado" en la oficina', 'La máquina de café del pasillo',
+  'El "vamos a ver" que nunca se concreta', 'El "ya voy" que significa en una hora', 'El "al tiro" que tarda tres días',
+  'La "micro" que pasa cuando ya te fuiste', 'El "coleto" del bus', 'La "bip" que no carga',
+  'El "transantiago" en hora punta', 'El "metro" con las puertas cerrando', 'El "pago en cuotas" sin interés',
+  'La "cuota" que nunca termina', 'El "cae el sistema" del banco', 'El "trámite" con tres fotocopias',
+  'La "firma" del notario', 'El "sello" del papel', 'La "carpeta" con todos los papeles',
+  'El "archivador" de la oficina', 'La "reunión" que pudo ser un correo', 'El "correo" que nadie leyó',
+  'El "grupo de WhatsApp" del trabajo', 'La "cadena" de buenos días', 'El "video" de la abuela en Facebook',
+  'La "llamada perdida" de la mamá', 'El "te llamo luego" que nunca llega', 'La "tía" que pregunta por la polola',
+  'El "yerno" favorito de la suegra', 'La "suegra" que opina de todo', 'El "cuñado" que sabe de todo',
+  'La "cuñada" que vende cosméticos', 'El "primo" que vive en el extranjero', 'La "familia" en la cena de Navidad',
+  'El "regalo" de amigo secreto', 'La "once" de Año Nuevo', 'El "abrazo" de cumpleaños',
+  'La "torta" de cumpleaños de la abuela', 'El "feliz cumpleaños" cantado con desgano', 'La "vela" del pastel',
+  'El "deseo" pedido en silencio', 'La "mochila" de emergencia', 'La "linterna" que no funciona',
+  'El "radio" a pila', 'La "vela" en caso de corte de luz', 'El "apagón" en pleno partido',
+  'La "parrilla" con carbón mojado', 'El "asado" bajo la lluvia', 'La "once" en el patio',
 ];
 
-const CHILE_BLACK = [
-  { t: 'En Chile, la receta secreta de la felicidad es ____.', p: 1 },
-  { t: 'El verdadero motivo por el que la Teletón dura 30 horas: ____.', p: 1 },
-  { t: 'Mi abuela no confía en la fibra óptica porque ____.', p: 1 },
-  { t: 'En la once de domingo siempre falta ____.', p: 1 },
-  { t: 'El nuevo sabor de completo chileno: ____.', p: 1 },
-  { t: 'La razón por la que llegué tarde a la pega: ____.', p: 1 },
-  { t: 'El próximo proyecto del Mamo: ____.', p: 1 },
-  { t: 'Lo que más extraño de Valparaíso es ____.', p: 1 },
-  { t: 'Dicen que en Chiloé los barcos llegan con ____.', p: 1 },
-  { t: 'El verdadero significado del 18 de septiembre: ____.', p: 1 },
-  { t: 'El peor regalo para un cumpleaños en Chile: ____.', p: 1 },
-  { t: 'En la micro, el chofer anunció: ____.', p: 1 },
-  { t: 'Mi abuela me dijo que no me juntara con ____.', p: 1 },
-  { t: 'El secreto para no pagar el TAG: ____.', p: 1 },
-  { t: 'En la feria me vendieron ____ como si fuera caviar.', p: 1 },
-  { t: 'Lo que le falta al Metro de Santiago: ____.', p: 1 },
-  { t: 'El nuevo capítulo de "31 Minutos" trata sobre ____.', p: 1 },
-  { t: 'La canción que suena en todos los carretes: ____.', p: 1 },
-  { t: 'Mi pololo/a me dejó por ____.', p: 1 },
-  { t: 'El verdadero trabajo del maestro chasquilla: ____.', p: 1 },
-  { t: 'La once de mi casa es básicamente ____.', p: 1 },
-  { t: 'Lo que nunca falta en un asado chileno: ____.', p: 1 },
-  { t: 'El "¿cachái?" se usa sobre todo para hablar de ____.', p: 1 },
-  { t: 'En la playa, la Pincoya apareció con ____.', p: 1 },
-  { t: 'El nuevo ministerio chileno de ____.', p: 1 },
-  { t: 'La razón oficial del corte de agua fue ____.', p: 1 },
-  { t: 'El superhéroe chileno se llama "____ Man".', p: 1 },
-  { t: 'La consigna de la fonda este año: ____.', p: 1 },
-  { t: 'En el colegio nos enseñaron que ____.', p: 1 },
-  { t: 'El "al tiro" significa ____.', p: 1 },
-  { t: '____ y ____: el combo más chileno que existe.', p: 2 },
-  { t: 'En el estadio, la barra cantó ____ y ____.', p: 2 },
-  { t: 'El nuevo programa de la televisión chilena: ____ con un toque de ____.', p: 2 },
-  { t: 'La nueva ley del Congreso: todos los chilenos deben tener ____.', p: 1 },
-  { t: 'Lo que uno pide en el once de las tres de la mañana: ____.', p: 1 },
-  { t: 'La receta de la abuela para el invierno incluye ____ y ____.', p: 2 },
-  { t: 'El próximo clásico entre Colo-Colo y la U se decidirá por ____.', p: 1 },
-  { t: 'El "ese es un cahuín" se refiere a ____.', p: 1 },
-  { t: 'La vacación soñada del chileno promedio: ____ y ____.', p: 2 },
-  { t: 'El consejo del tío antes de manejar: ____.', p: 1 },
-  { t: 'Cuando el terremoto empieza, lo primero que agarro es ____.', p: 1 },
+const CHILE_WHITE_THINGS = [
+  'una once con pan amasado y palta', 'un completo italiano con mayo hasta los codos', 'una empanada de pino recién horneada',
+  'un terremoto de magnitud 8,8', 'una micro que no para en el paradero', 'un asado de domingo con carbón de boliche',
+  'un pisco sour del 18', 'una cueca sin pañuelo', 'el Mamo a medio construir',
+  'un huaso con celular de última generación', 'la Pincoya en la playa', 'el Caleuche en la bahía',
+  'un jote a las cuatro de la mañana', 'una sopaipilla pasada', 'un mote con huesillos',
+  'una piscola', 'un vino pipeño', 'un chancho en piedra',
+  'un helado de lúcuma', 'una manzana acaramelada', 'un pastel de choclo',
+  'una humita', 'un curanto en hoyo', 'una costilla de cerdo al palo',
+  'un cordero al palo', 'un vino tinto con Coca-Cola', 'el maestro chasquilla',
+  'el flete que arma el mueble', 'la señora de la feria', 'el chofer de la micro',
+  'la abuela que dice "al tiro"', 'el cabro chico que responde en todo', 'el compadre que tiene un dato',
+  'la pyme que vende por Instagram', 'el "profe" que no enseña nada', 'la vecina que sabe todo del barrio',
+  'el perro que ladra en la reja', 'un grupo de WhatsApp familiar en cadena', 'el "te lo dije" de la mamá',
+  'la fila del banco a fin de mes', 'el sueldo mínimo en tres cuotas', 'el "ya fue" dicho con orgullo',
+  'la campaña electoral con cumbia', 'el diputado que reparte panfletos', 'el "carrete" de la oficina',
+  'un trámite que dura tres meses', 'el "no hay sistema" en la caja', 'la tarjeta de crédito al límite',
+  'la fila por un pan', 'el "al tiro" que tarda tres días', 'el "ya voy" que significa en una hora',
+  'la "hora chilena" para llegar', 'la once de las tres de la mañana', 'el pan con palta y sal',
 ];
 
-const DEFAULT_SET_ID = 'espana';
-const SET_ORDER = ['espana', 'chile'];
+const CHILE_PLACES = [
+  'Valparaíso', 'Chiloé', 'Santiago', 'Concepción', 'La Serena', 'Iquique', 'Antofagasta', 'Temuco',
+  'Valdivia', 'Puerto Montt', 'Arica', 'Talca', 'Viña del Mar', 'Pucón', 'San Pedro de Atacama', 'Punta Arenas',
+  'Calama', 'Curicó', 'Osorno', 'Pomaire', 'Isla Negra', 'Coyhaique', 'La Ligua', 'Constitución',
+];
+
+const CHILE_ROLES = [
+  'El tío', 'La abuela', 'El vecino', 'El profe', 'El maestro chasquilla', 'El chofer de la micro',
+  'La señora de la feria', 'El cabro chico', 'El compadre', 'La pyme del barrio', 'El carnicero',
+  'El vendedor de sopaipillas', 'El juez de la fonda', 'El hincha', 'El diputado', 'La vecina',
+  'El nerd del grupo', 'El yerno', 'La suegra', 'El amigo que tiene un dato',
+];
+
+const CHILE_DEEDS = [
+  'baila cueca en las fondas', 'vende empanadas por Marketplace', 'tiene un dato para todo',
+  'responde en todo', 'dice "al tiro"', 'mira completa la teleserie',
+  'sabe todo del barrio', 'arma el mueble con un flete', 'hace fila por el "gratis"',
+  'llega tarde a la pega', 'cuenta chistes fomes', 'no paga el TAG',
+  'habla con la Pincoya', 'tiene un primo en el congreso', 'vende su entrada',
+  'cobra en tres cuotas', 'se pitea la once', 'baila hasta en el metro',
+  'prepara el asado con carbón de boliche', 'saca la vuelta en la oficina',
+];
+
+const CHILE_EVENTS = [
+  'La once', 'El asado', 'El carrete', 'La fonda', 'El 18 de septiembre', 'La Teletón', 'La pichanga', 'La feria libre',
+  'El terremoto', 'La teleserie de las nueve', 'El clásico', 'La fila del banco', 'El trámite municipal',
+  'La reunión de apoderados', 'El invierno con lluvia', 'El verano en la playa', 'La cena de Navidad',
+  'El cumpleaños', 'El matrimonio en el campo', 'La micro en hora punta',
+];
+
+const CHILE_EVENTS_LOWER = CHILE_EVENTS.map(e => e.charAt(0).toLowerCase() + e.slice(1));
+const CHILE_TIMES = [
+  'las 3 de la mañana', 'las 4 de la tarde', 'la hora de once', 'un domingo de terremoto', 'un lunes lluvioso',
+  'la madrugada del 19', 'la hora del almuerzo', 'el último viernes del mes', 'la previa del clásico', 'la sobremesa',
+];
+
+function chileCross(a, b, fn) {
+  const out = [];
+  for (const x of a) for (const y of b) out.push(fn(x, y));
+  return out[Symbol.iterator]();
+}
+
+function buildChileWhite() {
+  const cards = [];
+  const seen = new Set();
+  const add = text => {
+    let t = String(text).trim();
+    if (!t || seen.has(t)) return;
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (seen.has(t)) return;
+    seen.add(t);
+    cards.push(t);
+  };
+  CHILE_WHITE_BASE.forEach(add);
+  const streams = [
+    chileCross(CHILE_WHITE_THINGS, CHILE_PLACES, (x, y) => `${x} en ${y}`),
+    chileCross(CHILE_ROLES, CHILE_DEEDS, (x, y) => `${x} que ${y}`),
+    chileCross(CHILE_EVENTS, CHILE_WHITE_THINGS, (x, y) => `${x} con ${y}`),
+    chileCross(CHILE_WHITE_THINGS, CHILE_TIMES, (x, y) => `${x} a las ${y}`),
+    chileCross(CHILE_ROLES, CHILE_PLACES, (x, y) => `${x} de ${y}`),
+    chileCross(CHILE_EVENTS, CHILE_PLACES, (x, y) => `${x} en ${y}`),
+    chileCross(CHILE_EVENTS_LOWER, CHILE_WHITE_THINGS, (x, y) => `${y} durante ${x}`),
+    chileCross(CHILE_DEEDS, CHILE_PLACES, (x, y) => `Alguien que ${x} en ${y}`),
+  ];
+  while (cards.length < 1000) {
+    let progressed = false;
+    for (const stream of streams) {
+      if (cards.length >= 1000) break;
+      const next = stream.next();
+      if (!next.done) { add(next.value); progressed = true; }
+    }
+    if (!progressed) break;
+  }
+  return cards;
+}
+
+const CHILE_BLACK_BASE = [
+  'En Chile, la receta secreta de la felicidad es ____.',
+  'El verdadero motivo por el que la Teletón dura 30 horas: ____.',
+  'Mi abuela no confía en la fibra óptica porque ____.',
+  'En la once de domingo siempre falta ____.',
+  'El nuevo sabor de completo chileno: ____.',
+  'La razón por la que llegué tarde a la pega: ____.',
+  'El próximo proyecto del Mamo: ____.',
+  'Lo que más extraño de Valparaíso es ____.',
+  'Dicen que en Chiloé los barcos llegan con ____.',
+  'El verdadero significado del 18 de septiembre: ____.',
+  'El peor regalo para un cumpleaños en Chile: ____.',
+  'En la micro, el chofer anunció: ____.',
+  'Mi abuela me dijo que no me juntara con ____.',
+  'El secreto para no pagar el TAG: ____.',
+  'En la feria me vendieron ____ como si fuera caviar.',
+  'Lo que le falta al Metro de Santiago: ____.',
+  'El nuevo capítulo de "31 Minutos" trata sobre ____.',
+  'La canción que suena en todos los carretes: ____.',
+  'Mi pololo/a me dejó por ____.',
+  'El verdadero trabajo del maestro chasquilla: ____.',
+  'La once de mi casa es básicamente ____.',
+  'Lo que nunca falta en un asado chileno: ____.',
+  'El "¿cachái?" se usa sobre todo para hablar de ____.',
+  'En la playa, la Pincoya apareció con ____.',
+  'El nuevo ministerio chileno de ____.',
+  'La razón oficial del corte de agua fue ____.',
+  'El superhéroe chileno se llama "____ Man".',
+  'La consigna de la fonda este año: ____.',
+  'En el colegio nos enseñaron que ____.',
+  'El "al tiro" significa ____.',
+  '____ y ____: el combo más chileno que existe.',
+  'En el estadio, la barra cantó ____ y ____.',
+  'El nuevo programa de la televisión chilena: ____ con un toque de ____.',
+  'La nueva ley del Congreso: todos los chilenos deben tener ____.',
+  'Lo que uno pide en el once de las tres de la mañana: ____.',
+  'La receta de la abuela para el invierno incluye ____ y ____.',
+  'El próximo clásico entre Colo-Colo y la U se decidirá por ____.',
+  'El "ese es un cahuín" se refiere a ____.',
+  'La vacación soñada del chileno promedio: ____ y ____.',
+  'El consejo del tío antes de manejar: ____.',
+  'Cuando el terremoto empieza, lo primero que agarro es ____.',
+  'El plato típico que nunca falta en el cumpleaños chileno: ____.',
+  'La excusa perfecta para no ir al trabajo un lunes: ____.',
+  'Lo que mi suegra dice cuando prueba mi comida: ____.',
+  'El secreto mejor guardado de la feria libre: ____.',
+  'Mi hermano cambió la carrera por ____.',
+  'En el condominio, la discusión del mes fue por ____.',
+  'La nueva aplicación chilena que arrasa en el celular: ____.',
+  'El próximo "reality" de la tele chilena: ____ en una isla.',
+  'Lo que apareció en el patio después de la lluvia: ____.',
+  'El nuevo disco de Los Bunkers se llama "____".',
+  'En la once de la oficina, alguien trajo ____.',
+  'El verdadero motivo de la fila en el banco: ____.',
+  'Lo que me dijo el maestro chasquilla que era "un detalle": ____.',
+  'La nueva regla del colegio: prohibido ____.',
+  'El premio nacional de ____ se lo llevó mi vecino.',
+  'Mi perro se comió ____ y ahora es tendencia.',
+  'El próximo feriado se celebrará con ____.',
+  'El gran secreto de la empanada de pino: ____.',
+  'En la playa de Cartagena, mi familia se olvidó de ____.',
+  'La cuenta de la luz vino con un cargo extra por ____.',
+];
+
+function buildChileBlack() {
+  const cards = [];
+  const seen = new Set();
+  const add = text => {
+    const t = String(text).trim();
+    if (!t || seen.has(t)) return;
+    const blanks = (t.match(/____/g) || []).length;
+    if (blanks !== 1 && blanks !== 2) return;
+    seen.add(t);
+    cards.push({ t, p: blanks });
+  };
+  CHILE_BLACK_BASE.forEach(add);
+  const streams = [
+    chileCross(CHILE_PLACES, [1], p => `En ${p}, lo más representativo es ____.`),
+    chileCross(CHILE_PLACES, [1], p => `El verdadero lema de ${p} podría ser: ____.`),
+    chileCross(CHILE_PLACES, [1], p => `Lo que más sorprende a un turista en ${p}: ____.`),
+    chileCross(CHILE_PLACES, [1], p => `El próximo conflicto vecinal en ${p} será por ____.`),
+    chileCross(CHILE_PLACES, [1], p => `La gente de ${p} arregla todo con ____.`),
+    chileCross(CHILE_PLACES, [1], p => `En ${p}, la once de domingo siempre incluye ____.`),
+    chileCross(CHILE_PLACES, [1], p => `El alcalde de ${p} prometió ____ para el próximo año.`),
+    chileCross(CHILE_PLACES, [1], p => `La feria de ${p} es famosa por vender ____.`),
+    chileCross(CHILE_PLACES, [1], p => `El invierno en ${p} se sobrevive con ____.`),
+    chileCross(CHILE_PLACES, [1], p => `El verano en ${p} empieza con ____.`),
+    chileCross(CHILE_ROLES, CHILE_PLACES, (r, p) => `${r} de ${p} se hizo viral por ____.`),
+    chileCross(CHILE_PLACES, [1], p => `En ${p}, la fiesta empieza con ____ y termina con ____.`),
+    chileCross(CHILE_PLACES, [1], p => `El nuevo producto estrella de ${p}: ____ con un toque de ____.`),
+    chileCross(CHILE_PLACES, [1], p => `El gobierno reemplazó ____ por ____ en ${p}.`),
+    chileCross(CHILE_EVENTS, [1], e => `${e} terminó con ____.`),
+    chileCross(CHILE_EVENTS_LOWER, [1], e => `Lo que nunca falta en ${e}: ____.`),
+    chileCross(['abuela', 'tío', 'vecino', 'profe', 'compadre', 'suegra', 'yerno', 'primo', 'jefe', 'peluquero'], [1], r => `Mi ${r} dice que el secreto de la vida es ____.`),
+    chileCross(CHILE_EVENTS_LOWER, [1], e => `La razón oficial por la que se arruinó ${e}: ____.`),
+  ];
+  while (cards.length < 410) {
+    let progressed = false;
+    for (const stream of streams) {
+      if (cards.length >= 410) break;
+      const next = stream.next();
+      if (!next.done) { add(next.value); progressed = true; }
+    }
+    if (!progressed) break;
+  }
+  return cards;
+}
+
+const CHILE_WHITE = buildChileWhite();
+const CHILE_BLACK = buildChileBlack();
+const DEFAULT_SET_ID = 'chile';
+const SET_ORDER = ['chile'];
 const CARD_SETS = {
-  espana: { id: 'espana', name: 'España', desc: 'Humor y cultura de España: clásico de la casa.', WHITE: ESPANA_WHITE, BLACK: ESPANA_BLACK },
-  chile: { id: 'chile', name: 'Chile', desc: 'Modismos, once, terremotos y cultura chilena.', WHITE: CHILE_WHITE, BLACK: CHILE_BLACK },
+  chile: {
+    id: 'chile', name: 'Chile',
+    desc: 'Mazo base total: 1000 respuestas y 410 frases con modismos, once, terremotos y cultura chilena.',
+    WHITE: CHILE_WHITE, BLACK: CHILE_BLACK,
+  },
 };
 let _nextSetId = DEFAULT_SET_ID;
 function normalizeSetId(id) { return CARD_SETS[id] ? id : DEFAULT_SET_ID; }
