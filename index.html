@@ -176,7 +176,8 @@
   /* ---------- Phone ---------- */
   #phone { z-index: 30; flex-direction: column; overflow: hidden; background: transparent; }
   #phone-inner { flex: 1; display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 720px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); }
-  .phone-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 4px 12px; flex: 0 0 auto; }
+  .phone-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 12px; flex: 0 0 auto; flex-wrap: wrap; }
+  .mulligan-btn { border-color: color-mix(in srgb, var(--yellow) 55%, var(--line)); color: var(--yellow); }
   .phone-head .p-room { font-size: 12px; letter-spacing: 2px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-bg); }
   .phone-head .p-room b { color: var(--accent); letter-spacing: 2px; }
   .phone-head .p-score { font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--foreground) 75%, var(--background)); }
@@ -191,7 +192,7 @@
   .hand-card.selected { border-color: var(--accent); transform: translateX(4px) scale(1.015); box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
   .hand-card .pick-num { position: absolute; top: -8px; right: 10px; background: var(--accent); color: var(--background); font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; display: none; }
   .hand-card.selected .pick-num { display: block; }
-  .phone-submit-wrap { flex: 0 0 auto; padding-top: 10px; background: linear-gradient(to top, var(--background) 65%, transparent); }
+  .phone-submit-wrap { flex: 0 0 auto; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; background: linear-gradient(to top, var(--background) 65%, transparent); }
   .phone-submit-wrap .btn { width: 100%; padding: 16px; font-size: 16px; border-radius: 14px; }
   .phone-panel { background: var(--panel-bg); border: 1px solid var(--line); border-radius: 18px; padding: 22px 18px; margin-top: 10px; text-align: center; backdrop-filter: blur(8px); }
   .phone-panel h2 { margin: 8px 0; font-size: 26px; letter-spacing: -0.5px; }
@@ -203,6 +204,11 @@
   .phone-sub-card .letter { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--background); display: grid; place-items: center; font-size: 13px; }
   .phone-sub-card:disabled { opacity: .6; }
   .phone-sub-card.chosen { border-color: var(--green); }
+  .phone-sub-card.chosen.worst { border-color: var(--red); }
+  .vote-section-title { font-size: 11px; letter-spacing: 2px; font-weight: 800; color: var(--accent); text-transform: uppercase; padding: 10px 2px 6px; }
+  .vote-section-title.worst { color: var(--red); }
+  .worst-paper { border-color: var(--red); }
+  .payout-line { font-weight: 800; font-size: clamp(14px, 1.05vw, 18px); }
   .phone-rank { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
   .phone-rank-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--foreground) 6%, transparent); text-align: left; }
   .phone-rank-row .name { flex: 1; font-weight: 700; font-size: 14px; }
@@ -410,9 +416,9 @@
   <h1>CONTROLES</h1>
   <table>
     <tr><td class="key">Space</td><td>Crear sala local · añadir bot · empezar · saltar</td></tr>
-    <tr><td class="key">Votación</td><td>Todos los jugadores votan la respuesta ganadora desde su móvil o navegador</td></tr>
+    <tr><td class="key">Votación</td><td>Cada jugador vota la mejor y la peor respuesta desde su móvil o navegador</td></tr>
     <tr><td class="key">↑ ↓ ← → / D-pad</td><td>Mover el foco por botones y cartas (mando TV)</td></tr>
-    <tr><td class="key">Enter / OK</td><td>Confirmar respuesta ganadora o pulsar el botón seleccionado</td></tr>
+    <tr><td class="key">Enter / OK</td><td>Pulsar el botón seleccionado</td></tr>
     <tr><td class="key">Esc / P</td><td>Pausa, reanudar, volver a la lista</td></tr>
     <tr><td class="key">Q</td><td>Volver a Game Vibes</td></tr>
     <tr><td class="key">M</td><td>Música y sonido on / off</td></tr>
@@ -420,7 +426,8 @@
     <tr><td class="key">?</td><td>Esta ayuda</td></tr>
   </table>
   <p class="dim">En sala local cada jugador ve su mano en el móvil; en sala remota ve la pantalla principal + su mano en su navegador.</p>
-  <p class="dim">Mazo base: Chile, con 1000 respuestas y 410 frases de cultura y modismos chilenos.</p>
+  <p class="dim">Dinero: cada jugador parte con $10.000. Mulligan cuesta $1.000 (en cualquier momento). Respuesta extra cuesta $1.000. La mejor respuesta se lleva el pozo; la peor paga $1.000. La partida acaba cuando a alguien se le acaba el dinero y gana quien más conserve.</p>
+  <p class="dim">Mazo base: Chile, con 1000 respuestas y 410 frases de humor negro.</p>
   <p class="dim">Pulsa cualquier tecla para cerrar</p>
 </div></div>
 
@@ -455,7 +462,7 @@
         <p class="hint small" id="lobby-set-desc"></p>
       </div>
       <div class="lobby-foot">
-        <p class="hint">Mínimo 3 jugadores · hasta 16 · se juega a <b id="lobby-target">5</b> puntos · elige mazo antes de empezar.</p>
+        <p class="hint">Mínimo 3 jugadores · hasta 16 · cada jugador empieza con <b>$10.000</b> · gana quien conserve más dinero cuando a alguien se le acabe.</p>
         <button class="btn primary big" id="start-game-btn" disabled>EMPEZAR PARTIDA</button>
         <p class="hint small"><span class="key">Space</span> añade bots si faltan y empieza con 3+ jugadores</p>
       </div>
@@ -465,7 +472,7 @@
   <section id="stage-view" class="tv-stage hidden">
     <header class="tv-top">
       <div class="pill">SALA <b id="stage-room">----</b> <span id="stage-mode" class="tag">LOCAL</span></div>
-      <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> A <b id="stage-target">5</b> PUNTOS</div>
+      <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> POZO <b id="stage-pot">$0</b></div>
       <div class="pill">MAZO <b id="stage-set">CHILE</b></div>
       <div class="pill">JUEZ <b id="stage-judge">—</b></div>
       <button class="btn small danger cancel-game-btn" id="cancel-game-btn">CANCELAR PARTIDA</button>
@@ -504,6 +511,7 @@ const PALETTE = themed({
 });
 const BEST_IS = 'higher';
 const formatScore = value => Math.floor(value).toLocaleString();
+const formatMoney = value => '$' + Math.round(Number(value) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const KEY_REPEAT = true;                  // held arrows repeat for choosing the winning card
 
 // =============================================================================
@@ -793,18 +801,18 @@ const CHILE_DARK_THINGS = [
 ];
 
 const CHILE_CONTEXTS = [
-  'en la once de la abuela', 'en el funeral', 'en la micro', 'en el metro', 'en la fonda',
-  'en el asado del 18', 'en el carrete', 'en la plaza', 'en la cárcel', 'en la posta',
-  'en el psiquiátrico', 'en la iglesia', 'en la confesión', 'en el congreso', 'en La Moneda',
-  'en la municipalidad', 'en el Persa', 'en la Vega', 'en la feria', 'en el mall',
-  'en la playa', 'en el terremoto', 'en la toma', 'en el campamento', 'en la olla común',
-  'en el velorio', 'en el cementerio', 'en el hospital', 'en la sala de espera', 'en la fila del banco',
-  'en el banco', 'en la oficina', 'en la pega', 'en la entrevista', 'en el motel',
-  'en la casa de reposo', 'en el furgón policial', 'en el estadio', 'en la cancha', 'en la disco',
-  'en el after', 'en el año nuevo', 'en la Navidad', 'en el cumpleaños', 'en la Teletón',
-  'en Chiloé', 'en Valparaíso', 'en Santiago', 'en La Pintana', 'en Las Condes',
-  'en el consultorio', 'en la farmacia', 'en el supermercado', 'en el paradero', 'en la cola del pan',
-  'en el toque de queda', 'en la dictadura', 'en el estallido', 'en la playa de Cartagena', 'en el sur con lluvia',
+  "en la once de la abuela", "en el funeral", "en la micro", "en el metro", "en la fonda",
+  "en el asado del 18", "en el carrete", "en la plaza", "en la cárcel", "en la posta",
+  "en el psiquiátrico", "en la iglesia", "en la confesión", "en el congreso", "en La Moneda",
+  "en la municipalidad", "en el Persa", "en la Vega", "en la feria", "en el mall",
+  "en la playa", "en el terremoto", "en la toma", "en el campamento", "en la olla común",
+  "en el velorio", "en el cementerio", "en el hospital", "en la sala de espera", "en la fila del banco",
+  "en el banco", "en la oficina", "en la pega", "en la entrevista", "en el motel",
+  "en la casa de reposo", "en el furgón policial", "en el estadio", "en la cancha", "en la disco",
+  "en el after", "en el año nuevo", "en la Navidad", "en el cumpleaños", "en la Teletón",
+  "en el toque de queda", "en la dictadura", "en el estallido", "en el consultorio", "en la farmacia",
+  "en el supermercado", "en el paradero", "en la cola del pan", "en la autopsia", "en el testamento",
+  "en la cárcel de alta seguridad", "en la comisaría", "en el quirófano", "en la morgue", "en la iglesia evangélica",
 ];
 
 const CHILE_RELATIVES = ['abuela', 'tío', 'vecino', 'profe', 'compadre', 'suegra', 'yerno', 'primo', 'jefe', 'peluquero'];
@@ -866,216 +874,373 @@ function buildChileWhite() {
 }
 
 const CHILE_BLACK_BASE = [
-  'En Chile, la receta secreta de la felicidad es ____.',
-  'El verdadero motivo por el que la Teletón dura 30 horas: ____.',
-  'Mi abuela no confía en la fibra óptica porque ____.',
-  'En la once de domingo siempre falta ____.',
-  'El nuevo sabor de completo chileno: ____.',
-  'La razón por la que llegué tarde a la pega: ____.',
-  'El próximo proyecto del Mamo: ____.',
-  'Lo que más extraño de Valparaíso es ____.',
-  'Dicen que en Chiloé los barcos llegan con ____.',
-  'El verdadero significado del 18 de septiembre: ____.',
-  'El peor regalo para un cumpleaños en Chile: ____.',
-  'En la micro, el chofer anunció: ____.',
-  'Mi abuela me dijo que no me juntara con ____.',
-  'El secreto para no pagar el TAG: ____.',
-  'En la feria me vendieron ____ como si fuera caviar.',
-  'Lo que le falta al Metro de Santiago: ____.',
-  'El nuevo capítulo de "31 Minutos" trata sobre ____.',
-  'La canción que suena en todos los carretes: ____.',
-  'Mi pololo/a me dejó por ____.',
-  'El verdadero trabajo del maestro chasquilla: ____.',
-  'La once de mi casa es básicamente ____.',
-  'Lo que nunca falta en un asado chileno: ____.',
-  'El "¿cachái?" se usa sobre todo para hablar de ____.',
-  'En la playa, la Pincoya apareció con ____.',
-  'El nuevo ministerio chileno de ____.',
-  'La razón oficial del corte de agua fue ____.',
-  'El superhéroe chileno se llama "____ Man".',
-  'La consigna de la fonda este año: ____.',
-  'En el colegio nos enseñaron que ____.',
-  'El "al tiro" significa ____.',
-  '____ y ____: el combo más chileno que existe.',
-  'En el estadio, la barra cantó ____ y ____.',
-  'El nuevo programa de la televisión chilena: ____ con un toque de ____.',
-  'La nueva ley del Congreso: todos los chilenos deben tener ____.',
-  'Lo que uno pide en el once de las tres de la mañana: ____.',
-  'La receta de la abuela para el invierno incluye ____ y ____.',
-  'El próximo clásico entre Colo-Colo y la U se decidirá por ____.',
-  'El "ese es un cahuín" se refiere a ____.',
-  'La vacación soñada del chileno promedio: ____ y ____.',
-  'El consejo del tío antes de manejar: ____.',
-  'Cuando el terremoto empieza, lo primero que agarro es ____.',
-  'El plato típico que nunca falta en el cumpleaños chileno: ____.',
-  'La excusa perfecta para no ir al trabajo un lunes: ____.',
-  'Lo que mi suegra dice cuando prueba mi comida: ____.',
-  'El secreto mejor guardado de la feria libre: ____.',
-  'Mi hermano cambió la carrera por ____.',
-  'En el condominio, la discusión del mes fue por ____.',
-  'La nueva aplicación chilena que arrasa en el celular: ____.',
-  'El próximo "reality" de la tele chilena: ____ en una isla.',
-  'Lo que apareció en el patio después de la lluvia: ____.',
-  'El nuevo disco de Los Bunkers se llama "____".',
-  'En la once de la oficina, alguien trajo ____.',
-  'El verdadero motivo de la fila en el banco: ____.',
-  'Lo que me dijo el maestro chasquilla que era "un detalle": ____.',
-  'La nueva regla del colegio: prohibido ____.',
-  'El premio nacional de ____ se lo llevó mi vecino.',
-  'Mi perro se comió ____ y ahora es tendencia.',
-  'El próximo feriado se celebrará con ____.',
-  'El gran secreto de la empanada de pino: ____.',
-  'En la playa de Cartagena, mi familia se olvidó de ____.',
-  'La cuenta de la luz vino con un cargo extra por ____.',
-  'El verdadero motivo del golpe militar fue ____.',
-  'Lo que Pinochet escondía en el baúl: ____.',
-  'La DINA reclutó a mi abuela por ____.',
-  'En el Estadio Nacional se jugó ____.',
-  'El helicóptero de Piñera venía cargado de ____.',
-  'La verdadera causa de la muerte de Piñera: ____.',
-  'El exilio le enseñó a mi tío ____.',
-  'Lo que quedó de los desaparecidos fue ____.',
-  'La constitución de 1980 garantiza ____.',
-  'El estallido social empezó por ____.',
-  'Para evadir el metro solo necesitas ____.',
-  'El paco que disparó dijo que era ____.',
-  'En la comisaría encontraron ____.',
-  'La olla común se cocinó con ____.',
-  'En la toma de terrenos sobra ____.',
-  'El campamento tiene vista a ____.',
-  'La Teletón recaudó ____ y se gastó en ____.',
-  'La Iglesia Católica encubrió ____ durante décadas.',
-  'Un cura en la sacristía con ____.',
-  'La confesión del pederasta incluía ____.',
-  'El pastor evangélico pidió diezmo para ____.',
-  'La Virgen del Carmen apareció con ____.',
-  'El Diablo se apareció en ____.',
-  'En el infierno chileno lo peor es ____.',
-  'Lo que mi abuela reza para evitar: ____.',
+  'Mi abuela murió por ____.',
+  'La autopsia de mi abuela reveló ____.',
   'El funeral de mi abuelo terminó con ____.',
-  'El testamento de la abuela solo dejaba ____.',
-  'El seguro de vida pagó ____.',
-  'La morgue estaba llena de ____.',
-  'En el Cementerio General se escucha ____.',
-  'El ataúd de oferta venía con ____.',
-  'La cremación se hizo con ____.',
-  'El finiquito incluía ____.',
-  'La pensión de alimentos se pagó con ____.',
-  'El divorcio se celebró con ____.',
-  'El psiquiatra me recetó ____.',
-  'La depresión se cura con ____.',
-  'El ataque de pánico empezó por ____.',
-  'La pastilla del día después se tomó con ____.',
-  'El aborto clandestino se hizo con ____.',
-  'El Viagra caducado produjo ____.',
-  'La disfunción eréctil se resolvió con ____.',
-  'La eyaculación precoz arruinó ____.',
-  'Un dildo con forma de huaso sirve para ____.',
-  'El vibrador de la abuela se encontró en ____.',
-  'La orgía de la casa de reposo terminó con ____.',
-  'La infidelidad con el cuñado empezó por ____.',
-  'El amante de mi mamá es ____.',
-  'El trío con los testigos de Jehová incluyó ____.',
-  'El sexo en la micro terminó con ____.',
-  'El pene del cura fue noticia por ____.',
-  'La monja caliente confesó ____.',
-  'El seminarista con Tinder conoció a ____.',
-  'La paja con la Biblia terminó en ____.',
-  'El suicidio por WhatsApp lo causó ____.',
-  'La carta de despedida decía: ____.',
-  'El entierro de mascotas fue interrumpido por ____.',
-  'Un perro con uniforme de carabinero detuvo a ____.',
-  'Un gato que habla mapudungun me dijo ____.',
-  'Un loro que dice groserías aprendió ____.',
-  'La gallina de la feria puso ____.',
-  'El terremoto del baño lo causó ____.',
-  'El tsunami de la piscina se llevó ____.',
-  'El volcán del patio erupcionó ____.',
-  'Las langostas del Líder se comieron ____.',
-  'El turista perdido en La Pintana encontró ____.',
-  'El gringo de la Vega preguntó por ____.',
-  'El haitiano de las sopaipillas vende ____.',
-  'El venezolano del persa cambió ____ por ____.',
-  'El peruano de la feria trajo ____.',
-  'El argentino reclamó por ____.',
-  'El boliviano de la frontera escondía ____.',
-  'El colombiano del carrete trajo ____.',
-  'El cubano de la playa perdió ____.',
-  'El español que dice coño pidió ____.',
-  'El gringo que dice weón no entendió ____.',
-  'El huaso del Lamborghini llevaba ____.',
-  'El caballo del metro se bajó en ____.',
-  'El terremoto de 9,5 interrumpió ____.',
-  'El narco del barrio paga con ____.',
-  'El sicario se arrepintió por ____.',
+  'Mi tío se fugó con ____.',
+  'Mi prima se metió a monja por ____.',
+  'Mi cuñado llegó a la once con ____.',
+  'Mi suegra se quedó a vivir por ____.',
+  'Mi yerno me robó ____.',
+  'Mi hijo salió narco por ____.',
+  'Mi hija se fue de casa por ____.',
+  'Mi señora me engañó con ____.',
+  'Mi pololo me dejó por ____.',
+  'Mi ex volvió con ____.',
+  'Mi jefe me despidió por ____.',
+  'Mi compañero de trabajo se pitió ____.',
+  'El doctor me recetó ____ para el cáncer.',
+  'La quimio me dejó ____.',
+  'El psiquiatra me internó por ____.',
+  'La depresión me quitó ____.',
+  'Mi intento de suicidio falló por ____.',
+  'La carta de despedida decía ____.',
+  'El cementerio cobró extra por ____.',
+  'La cremación dejó olor a ____.',
+  'El ataúd salió con ____.',
+  'La herencia de mi abuelo era ____.',
+  'El testamento estaba escrito con ____.',
+  'El notario leyó ____ en voz alta.',
+  'El cura se quedó con ____.',
+  'La Iglesia cobró por ____.',
+  'El cura confesó ____.',
+  'El obispo encubrió ____.',
+  'El pastor evangélico compró ____ con el diezmo.',
+  'La Virgen apareció en ____.',
+  'El Diablo se llevó ____.',
+  'El infierno chileno es ____.',
+  'El pecado favorito de mi abuela es ____.',
+  'La penitencia fue ____.',
+  'El exorcista pidió ____.',
+  'La monja coleccionaba ____.',
+  'El seminarista me confesó ____.',
+  'El Papa visitó Chile y se llevó ____.',
+  'Pinochet se llevó ____.',
+  'La DINA torturó a mi abuelo con ____.',
+  'El Estadio Nacional se llenó de ____.',
+  'El helicóptero de Piñera iba cargado de ____.',
+  'El lago de Piñera esconde ____.',
+  'El exilio de mi tío fue peor por ____.',
+  'La dictadura borró ____.',
+  'El toque de queda sirvió para ____.',
+  'Los derechos humanos en Chile incluyen ____.',
+  'El Museo de la Memoria exhibe ____.',
+  'El estallido empezó por ____.',
+  'Evadir el metro se castiga con ____.',
+  'El paco disparó porque ____.',
+  'La comisaría desapareció ____.',
+  'El paco se llevó ____.',
+  'El carabinero lloró por ____.',
+  'La olla común se cocinó con ____.',
+  'La toma de terrenos tiene ____.',
+  'El campamento soñaba con ____.',
+  'La Teletón recaudó ____ y se gastó en ____.',
+  'La Teletón mostró a un niño con ____.',
+  'El animador de la Teletón dijo ____.',
+  'El Mamo se quedó con ____.',
+  'El alcalde se compró ____.',
+  'El diputado aprobó ____.',
+  'El senador cobró ____.',
+  'El ministro renunció por ____.',
+  'El presidente prometió ____ y cumplió con ____.',
+  'La constitución de 1980 garantiza ____.',
+  'El plebiscito se ganó con ____.',
+  'La campaña electoral gastó ____ en ____.',
+  'El juez absolvió al narco por ____.',
+  'El abogado cobró ____.',
+  'El fiscal escondió ____.',
+  'La cárcel me enseñó ____.',
+  'El tatuaje del penal dice ____.',
+  'El narco pagó ____ con ____.',
+  'El sicario se equivocó de ____.',
   'El dealer vendía ____ como si fuera ____.',
   'La pasta base se cocina con ____.',
-  'El cogollo de la esquina vale ____.',
+  'El cogollo vale ____.',
   'El pito se compartió en ____.',
   'La marihuana del vecino huele a ____.',
   'La cocaína del diputado venía de ____.',
-  'El mechero del barrio robó ____.',
+  'El mechero me robó ____.',
   'El lanza se disfrazó de ____.',
   'La punga se llevó ____.',
   'El estafador convenció a mi abuela con ____.',
   'El coimero pidió ____.',
   'La mordida del paco costó ____.',
   'El soborno incluyó ____.',
-  'El juez comprado falló a favor de ____.',
-  'Mi abogado me cobró ____.',
-  'En la cárcel me recibieron con ____.',
-  'La visita al penal terminó con ____.',
-  'El tatuaje de la cárcel dice ____.',
-  'El cuchillo carcelario era ____.',
-  'La bala perdida impactó en ____.',
-  'El ajuste de cuentas se hizo por ____.',
-  'El secuestro exprés terminó con ____.',
-  'La extorsión se pagó con ____.',
-  'El lavado de dinero se hizo en ____.',
-  'La corrupción del municipio se gastó en ____.',
+  'La corrupción se gastó en ____.',
+  'La AFP se quedó con ____.',
+  'La isapre negó ____.',
+  'El CAE se condonó a cambio de ____.',
+  'El sueldo mínimo alcanza para ____.',
+  'La PSU se transformó en ____.',
+  'El hospital canceló ____.',
+  'La farmacia vende ____ sin receta.',
+  'El doctor recetó ____.',
+  'El loquero cerró por ____.',
+  'La pensión de alimentos se pagó con ____.',
+  'El divorcio empezó por ____.',
+  'La boda terminó con ____.',
+  'La luna de miel terminó en ____.',
+  'El yerno llegó a la once con ____.',
+  'El huaso rudo lloró por ____.',
+  'La fonda se incendió por ____.',
+  'El carrete terminó en la posta por ____.',
+  'La pichanga se suspendió por ____.',
+  'El clásico se definió por ____.',
+  'La barra brava cantó ____.',
+  'El estadio se llenó de ____.',
+  'El ídolo del club se retiró por ____.',
+  'El terremoto interrumpió ____.',
+  'La réplica se sintió en ____.',
+  'La alerta de tsunami era por ____.',
+  'La casa de la playa se llenó de ____.',
+  'La piscina se llenó de ____.',
+  'El verano terminó con ____.',
+  'El invierno se sobrevive con ____.',
+  'El frío de la casa se combate con ____.',
+  'La lluvia dejó ____.',
+  'El consultorio atendió ____.',
+  'La sala de espera olía a ____.',
+  'El doctor con resaca recetó ____.',
+  'La enfermera cacheteó a ____.',
+  'El paciente se murió por ____.',
+  'La morgue estaba llena de ____.',
+  'El velorio terminó con ____.',
+  'La familia se peleó por ____.',
+  'La once de Navidad fue ____.',
+  'El amigo secreto regaló ____.',
+  'El año nuevo se celebró con ____.',
+  'El cumpleaños terminó con ____.',
+  'La torta estaba rellena de ____.',
+  'La vela se apagó por ____.',
+  'La guagua nació con ____.',
+  'La guagua se cayó por ____.',
+  'El niño se tragó ____.',
+  'La abuela se puso a cantar ____.',
+  'La abuela manejó el auto con ____.',
+  'El abuelo se escapó de la casa de reposo por ____.',
+  'La casa de reposo huele a ____.',
+  'La vecina denunció ____.',
+  'El perro se comió ____.',
+  'La gallina puso ____.',
+  'El gato maulló por ____.',
+  'El loro grita ____.',
+  'El caballo se durmió en ____.',
+  'El huaso vendió ____.',
+  'El huaso compró ____.',
+  'El campo se llenó de ____.',
+  'La ciudad se llenó de ____.',
+  'El smog tapó ____.',
+  'La playa tenía ____.',
+  'El mar se llevó ____.',
+  'La ola dejó ____.',
+  'La iglesia se quemó por ____.',
+  'La escuela cerró por ____.',
+  'El profesor castigó a ____.',
+  'El alumno le enseñó ____ al profe.',
+  'El recreo terminó con ____.',
+  'La universidad tomó ____.',
+  'El estudiante financió ____.',
+  'La tesis trataba de ____.',
+  'El título se compró con ____.',
+  'La entrevista de trabajo terminó con ____.',
+  'El currículum decía ____.',
+  'El LinkedIn decía ____.',
+  'El trabajo soñado es ____.',
+  'El jefe vendió ____.',
+  'La oficina huele a ____.',
+  'El ascensor se llenó de ____.',
+  'El edificio se inundó de ____.',
+  'El conserje se robó ____.',
+  'El condominio discriminó a ____.',
+  'La reunión de vecinos terminó con ____.',
+  'El vecino ruidoso escucha ____.',
+  'La vecina chismosa cuenta ____.',
+  'El grupo de WhatsApp se llenó de ____.',
+  'La cadena de la abuela dice ____.',
+  'El sticker era ____.',
+  'La funa empezó por ____.',
+  'La fake news decía ____.',
+  'El meme del presidente es ____.',
+  'La TikToker bailó ____.',
+  'El influencer recomendó ____.',
+  'El gamer se enojó por ____.',
+  'El chat me pidió ____.',
+  'La cita por Tinder terminó con ____.',
+  'El motel cobró extra por ____.',
+  'La cama estaba llena de ____.',
+  'El sexo fue mejor por ____.',
+  'El condón se rompió por ____.',
+  'La pastilla del día después falló por ____.',
+  'El embarazo no deseado empezó con ____.',
+  'El parto terminó con ____.',
+  'La cesárea dejó ____.',
+  'La lactancia se paga con ____.',
+  'El pañal olía a ____.',
+  'La circuncisión se hizo con ____.',
+  'El pene del cura fue noticia por ____.',
+  'La monja caliente confesó ____.',
+  'El seminarista con Tinder conoció a ____.',
+  'La paja con la Biblia terminó en ____.',
+  'El cura con los pantalones abajo dijo ____.',
+  'El obispo con la monja hizo ____.',
+  'La Virgen del Carmen con lentes de sol dijo ____.',
+  'El pacto con el Diablo incluía ____.',
+  'El vudú chileno se hace con ____.',
+  'La Pincoya se llevó ____.',
+  'El Caleuche va cargado de ____.',
+  'El Trauco se escondió con ____.',
+  'La Viuda se casó con ____.',
+  'El Chupacabra se murió por ____.',
+  'El Cuchivilu mordió ____.',
+  'El Mamo se armó con ____.',
+  'El volcán escupió ____.',
+  'El tsunami llegó con ____.',
+  'La langosta se comió ____.',
+  'El turista se perdió en ____.',
+  'El gringo preguntó por ____.',
+  'El haitiano vendió ____.',
+  'El venezolano cambió ____ por ____.',
+  'El peruano trajo ____.',
+  'El argentino reclamó por ____.',
+  'El boliviano escondía ____.',
+  'El colombiano trajo ____.',
+  'El cubano perdió ____.',
+  'El español pidió ____.',
+  'El gringo entendió ____.',
+  'El huaso llevaba ____.',
+  'El caballo se bajó en ____.',
+  'El terremoto de 9,5 interrumpió ____.',
+  'El terremoto partió el país en ____ y ____.',
+  'El país tiene más ____ que ____.',
+  'La clase política cambió ____ por ____.',
+  'La Iglesia cambió ____ por ____.',
+  'El pueblo gritaba ____ y ____.',
+  'La rabia se transformó en ____.',
+  'El funeral tuvo que posponerse por ____.',
+  'El último deseo de mi abuelo fue ____.',
+  'Su última palabra fue ____.',
+  'El epitafio de mi abuela dice ____.',
+  'La autopsia reveló que murió por ____.',
+  'Mi abuelo se curó el cáncer con ____.',
+  'La quimio se combinó con ____.',
+  'El ataúd salió con ____.',
+  'La cremación dejó olor a ____.',
+  'El cementerio cobró extra por ____.',
+  'El testamento estaba escrito con ____.',
+  'El notario leyó ____ en voz alta.',
+  'La Iglesia se quedó con ____.',
+  'El obispo vendió ____.',
+  'El pastor compró ____ con el diezmo.',
+  'La fe mueve ____.',
+  'El Diablo vive en ____.',
+  'El pecado favorito en Chile es ____.',
+  'La confesión menos común: ____.',
+  'La penitencia fue ____.',
+  'El exorcista pidió ____.',
+  'La monja colecciona ____.',
+  'El seminarista describió ____.',
+  'El Papa visitó Chile y se llevó ____.',
+  'La boda terminó con ____.',
+  'La luna de miel fue ____.',
+  'El divorcio comenzó por ____.',
+  'La pensión de alimentos se gastó en ____.',
+  'Mi suegra se quedó a vivir por ____.',
+  'El yerno llegó a la once con ____.',
+  'El perro se comió ____.',
+  'La gallina puso ____.',
+  'El gato maúlla por ____.',
+  'El loro grita ____.',
+  'El animador de la Teletón dijo: ____.',
+  'Sábado Gigante terminó con ____.',
+  'Mekano se canceló por ____.',
+  'La teleserie de las 9 trató de ____.',
+  'El final de la teleserie fue ____.',
+  'El disco nuevo de Los Prisioneros se llama ____.',
+  'Víctor Jara cantó por última vez sobre ____.',
+  'El estadio donde mataron a Víctor Jara se llenó de ____.',
+  'La dictadura borró ____.',
+  'Los derechos humanos en Chile incluyen ____.',
+  'El museo de la memoria muestra ____.',
+  'Los pacos marcharon con ____.',
+  'La Moneda se quemó por ____.',
+  'El congreso aprobó ____.',
+  'El ministerio de educación prohibió ____.',
+  'La PSU se transformó en ____.',
+  'El CAE se condonó a cambio de ____.',
+  'El sueldo mínimo alcanza para ____.',
+  'La AFP se quedó con ____.',
+  'La isapre negó ____.',
+  'El hospital canceló ____.',
+  'La farmacia vende ____ sin receta.',
+  'El doctor recetó ____.',
+  'El loquero cerró por ____.',
+  'La depresión se paga con ____.',
+  'El suicida dejó ____.',
+  'La abuela se murió por ____.',
+  'El testamento estaba escrito con ____.',
+  'El cura leyó el testamento a cambio de ____.',
+  'La Iglesia heredó ____.',
+  'El obispo vendió ____.',
+  'El pastor compró ____ con el diezmo.',
+  'La fe mueve ____.',
+  'La Virgen apareció en ____.',
+  'El Diablo vive en ____.',
+  'El infierno chileno es ____.',
+  'El pecado favorito en Chile es ____.',
+  'La confesión menos común: ____.',
+  'La penitencia fue ____.',
+  'El exorcista pidió ____.',
+  'La monja colecciona ____.',
+  'El seminarista describió ____.',
+  'El Papa visitó Chile y se llevó ____.',
 ];
 
 function buildChileBlack() {
   const cards = [];
   const seen = new Set();
   const add = text => {
-    const t = String(text).trim();
-    if (!t || seen.has(t)) return;
+    let t = String(text).trim();
+    if (!t) return;
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (seen.has(t)) return;
     const blanks = (t.match(/____/g) || []).length;
     if (blanks !== 1 && blanks !== 2) return;
     seen.add(t);
     cards.push({ t, p: blanks });
   };
   CHILE_BLACK_BASE.forEach(add);
-  const places = CHILE_PLACES;
+  const relatives = CHILE_RELATIVES;
   const events = CHILE_EVENTS_LOWER;
   const streams = [
-    chileCross(places, [1], p => `En ${p}, el verdadero problema es ____.`),
-    chileCross(places, [1], p => `Lo que el gobierno escondió en ${p}: ____.`),
-    chileCross(places, [1], p => `El nuevo escándalo de ${p}: ____.`),
-    chileCross(places, [1], p => `En ${p} la Teletón sirvió para ____.`),
-    chileCross(places, [1], p => `El alcalde de ${p} fue elegido por ____.`),
-    chileCross(places, [1], p => `La gente de ${p} sobrevive al invierno con ____.`),
-    chileCross(places, [1], p => `En ${p}, la once familiar termina en ____.`),
-    chileCross(places, [1], p => `El próximo terremoto en ${p} será culpa de ____.`),
-    chileCross(places, [1], p => `La feria de ${p} es famosa por vender ____.`),
-    chileCross(places, [1], p => `El cementerio de ${p} es conocido por ____.`),
-    chileCross(places, [1], p => `En ${p} la droga se paga con ____.`),
-    chileCross(places, [1], p => `El cura de ${p} confesó ____.`),
-    chileCross(CHILE_ROLES, places, (r, p) => `${r} de ${p} terminó en el psiquiátrico por ____.`),
-    chileCross(CHILE_ROLES, places, (r, p) => `${r} de ${p} se hizo viral por ____.`),
-    chileCross(CHILE_ROLES, places, (r, p) => `${r} de ${p} fue detenido por ____.`),
-    chileCross(CHILE_EVENTS, [1], e => `${e} terminó con ____.`),
-    chileCross(events, [1], e => `Lo que nunca falta en ${e}: ____.`),
-    chileCross(events, [1], e => `El verdadero motivo de ${e} fue ____.`),
-    chileCross(events, [1], e => `En ${e} la policía encontró ____.`),
-    chileCross(CHILE_RELATIVES, [1], r => `Mi ${r} murió por ____.`),
-    chileCross(CHILE_RELATIVES, [1], r => `El funeral de mi ${r} terminó con ____.`),
-    chileCross(CHILE_RELATIVES, [1], r => `Mi ${r} esconde en el ropero ____.`),
-    chileCross(places, [1], p => `En ${p}, la fiesta empieza con ____ y termina con ____.`),
-    chileCross(places, [1], p => `El gobierno reemplazó ____ por ____ en ${p}.`),
-    chileCross(CHILE_RELATIVES, [1], r => `A mi ${r} le diagnosticaron ____.`),
-    chileCross(CHILE_RELATIVES, [1], r => `La causa oficial de la muerte de mi ${r}: ____.`),
+    chileCross(relatives, [1], r => `El fantasma de mi ${r} me pidió ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} volvió de la tumba por ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se metió a una secta por ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} me hipotecó la casa por ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} le vendió el alma al Diablo por ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se curó la calvicie con ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se operó el pene por ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} ganó el Kino con ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} perdió el Kino por ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se ahogó en ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se colgó de ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se quemó con ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se disparó por ____.`),
+    chileCross(relatives, [1], r => `Mi ${r} se cortó las venas con ____.`),
+    chileCross(relatives, [1], r => `En el funeral de mi ${r} sobró ____.`),
+    chileCross(relatives, [1], r => `En el funeral de mi ${r} faltó ____.`),
+    chileCross(relatives, [1], r => `El testamento de mi ${r} estaba manchado de ____.`),
+    chileCross(relatives, [1], r => `La última cena de mi ${r} fue ____.`),
+    chileCross(events, [1], e => `${e} se arruinó por ____.`),
+    chileCross(events, [1], e => `${e} terminó en tragedia por ____.`),
+    chileCross(events, [1], e => `${e} se celebró con ____ y ____.`),
+    chileCross(events, [1], e => `${e} se suspendió por ____.`),
+    chileCross(events, [1], e => `Lo peor de ${e} fue ____.`),
+    chileCross(events, [1], e => `Lo mejor de ${e} fue ____.`),
+    chileCross(['cáncer', 'cirrosis', 'sida', 'depresión', 'demencia', 'párkinson', 'una infección urinaria', 'un derrame cerebral', 'un infarto', 'una sobredosis'], [1], d => `El médico dijo que era ${d} por ____.`),
+    chileCross(['cáncer', 'cirrosis', 'sida', 'depresión', 'demencia', 'párkinson', 'una infección urinaria', 'un derrame cerebral', 'un infarto', 'una sobredosis'], [1], d => `El remedio casero para ${d} incluye ____.`),
+    chileCross(['el cura', 'el obispo', 'el pastor', 'el Papa', 'la monja', 'el seminarista'], [1], x => `${x} cobra ____ por absolver ____.`),
+    chileCross(['el narco', 'el sicario', 'el paco', 'el juez', 'el diputado', 'el alcalde', 'el empresario'], [1], x => `${x} se compró ____ con ____.`),
+    chileCross(['el narco', 'el sicario', 'el paco', 'el juez', 'el diputado', 'el alcalde', 'el empresario'], [1], x => `${x} esconde ____ en el maletero.`),
   ];
   while (cards.length < 410) {
     let progressed = false;
@@ -1129,7 +1294,8 @@ const PLAYER_COLORS = [
   mixHex(PALETTE.accent, PALETTE.yellow, 0.5), mixHex(PALETTE.magenta, PALETTE.orange, 0.5),
 ];
 const MAX_PLAYERS = 16;
-const HAND_SIZE = 8, TARGET = 5, SUBMIT_LIMIT = 75, VOTE_LIMIT = 40, REVEAL_TIME = 4.2;
+const HAND_SIZE = 8, SUBMIT_LIMIT = 75, VOTE_LIMIT = 40, REVEAL_TIME = 4.2;
+const START_MONEY = 10000, MULLIGAN_COST = 1000, EXTRA_ANSWER_COST = 1000, WORST_PENALTY = 1000;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const channelKey = (room, kind) => `mala-leche:${room}:${kind}`;
 
@@ -1541,9 +1707,10 @@ function handleHostMsg(msg) {
   switch (msg.type) {
     case 'hello': broadcast(); break;
     case 'join': joinPlayer(msg); break;
-    case 'submit': handleSubmit(msg.id, msg.cards); break;
+    case 'submit': handleSubmit(msg.id, msg.cards, msg.extra); break;
+    case 'mulligan': handleMulligan(msg.id); break;
     case 'vote':
-    case 'pick': handleVote(msg.id, msg.subId); break;
+    case 'pick': handleVote(msg.id, msg.subId, msg.kind); break;
   }
 }
 
@@ -1575,7 +1742,7 @@ function joinPlayer(msg) {
     p.connected = true;
   } else {
     if (G.players.length >= MAX_PLAYERS) { sendReject(msg.id, `La sala está llena (${MAX_PLAYERS} jugadores)`); return; }
-    p = { id: msg.id, name, colorIdx: G.players.length, isBot: false, score: 0, hand: [], submitted: null, botAt: 0, connected: true };
+    p = { id: msg.id, name, colorIdx: G.players.length, isBot: false, money: START_MONEY, hand: [], submitted: null, botAt: 0, connected: true };
     G.players.push(p);
     sound(660, 0.07, 'triangle', 880, 0.06);
   }
@@ -1591,7 +1758,7 @@ function addBot() {
     if (!G.players.some(p => p.isBot && p.name === `Bot ${BOT_NAMES[n]}`)) { label = `Bot ${BOT_NAMES[n]}`; break; }
   }
   if (used.has(label)) label = 'Bot ' + (G.players.filter(p => p.isBot).length + 1);
-  G.players.push({ id: 'bot-' + makeId(), name: label, colorIdx: G.players.length, isBot: true, score: 0, hand: [], submitted: null, botAt: 0, connected: true });
+  G.players.push({ id: 'bot-' + makeId(), name: label, colorIdx: G.players.length, isBot: true, money: START_MONEY, hand: [], submitted: null, botAt: 0, connected: true });
   sound(520, 0.06, 'triangle', 700, 0.05);
   saveHost(); broadcast(); renderHost();
 }
@@ -1622,8 +1789,10 @@ function startGame() {
   G.whiteDeck = shuffle(set.WHITE.map((_, i) => i));
   G.blackDeck = shuffle(set.BLACK.map((_, i) => i));
   G.discard = [];
+  G.pot = 0;
+  G.votes = {};
   for (const p of G.players) {
-    p.score = 0; p.hand = []; p.submitted = null; p.botAt = 0;
+    p.money = START_MONEY; p.hand = []; p.submitted = null; p.botAt = 0;
     dealHand(p);
   }
   sound(440, 0.12, 'square', 880, 0.09);
@@ -1650,28 +1819,52 @@ function randomCardsFor(p, n) {
   return pool.slice(0, Math.min(n, pool.length));
 }
 
-function handleSubmit(playerId, cards) {
+function handleSubmit(playerId, cards, extra) {
   if (!G || G.phase !== 'submit') return;
   const p = G.players.find(x => x.id === playerId);
   if (!p || p.submitted) return;
-  if (!Array.isArray(cards) || cards.length !== G.black.pick) return;
+  const wantsExtra = !!extra;
+  const expected = G.black.pick + (wantsExtra ? 1 : 0);
+  if (!Array.isArray(cards) || cards.length !== expected) return;
   if (!cards.every(c => Number.isInteger(c) && p.hand.includes(c))) return;
-  submitForPlayer(p, cards.map(Number));
+  if (wantsExtra && p.money < EXTRA_ANSWER_COST) return;
+  submitForPlayer(p, cards.map(Number), wantsExtra);
 }
 
-function submitForPlayer(p, cards) {
+function submitForPlayer(p, cards, extra = false) {
   if (!G || G.phase !== 'submit' || p.submitted) return;
   if (G.players[G.judgeIdx] === p) return;
   if (!cards.every(c => p.hand.includes(c))) return;
-  p.submitted = { cards: [...cards], texts: cards.map(id => whiteText(id)) };
+  const wantsExtra = !!extra;
+  if (cards.length !== G.black.pick + (wantsExtra ? 1 : 0)) return;
+  if (wantsExtra && p.money < EXTRA_ANSWER_COST) return;
+  if (wantsExtra) {
+    p.money -= EXTRA_ANSWER_COST;
+    G.pot = (G.pot || 0) + EXTRA_ANSWER_COST;
+  }
+  p.submitted = { cards: [...cards], texts: cards.map(id => whiteText(id)), extra: wantsExtra };
   p.hand = p.hand.filter(c => !cards.includes(c));
   G.discard.push(...cards);
   dealHand(p);
-  G.submissions.push({ id: makeId(), playerId: p.id, cards: [...cards] });
+  G.submissions.push({ id: makeId(), playerId: p.id, cards: [...cards], extra: wantsExtra });
   sound(620, 0.05, 'triangle', 820, 0.05);
   const others = G.players.filter((_, i) => i !== G.judgeIdx);
   if (others.every(x => x.submitted)) beginJudge();
   else { broadcast(); saveHost(); renderHost(); }
+}
+
+function handleMulligan(playerId) {
+  if (!G || !['submit', 'judge', 'reveal'].includes(G.phase)) return;
+  const p = G.players.find(x => x.id === playerId);
+  if (!p) return;
+  if (p.money < MULLIGAN_COST) return;
+  p.money -= MULLIGAN_COST;
+  G.pot = (G.pot || 0) + MULLIGAN_COST;
+  G.discard.push(...p.hand);
+  p.hand = [];
+  dealHand(p);
+  sound(360, 0.08, 'triangle', 520, 0.06);
+  saveHost(); broadcast(); renderHost();
 }
 
 function beginJudge() {
@@ -1687,25 +1880,32 @@ function beginJudge() {
   broadcast(); saveHost(); renderHost();
 }
 
-function voteCount(state, subId) {
+function voteCount(state, subId, kind = 'best') {
   if (!state || !state.votes) return 0;
   let n = 0;
-  for (const v of Object.values(state.votes)) if (v === subId) n++;
+  for (const v of Object.values(state.votes)) if (v && v[kind] === subId) n++;
   return n;
 }
 
-function handleVote(playerId, subId) {
+function hasAllVotes(state, playerId) {
+  const v = state?.votes?.[playerId];
+  return !!(v && v.best && v.worst);
+}
+
+function handleVote(playerId, subId, kind = 'best') {
   if (!G || G.phase !== 'judge') return;
+  const voteKind = kind === 'worst' ? 'worst' : 'best';
   const p = G.players.find(x => x.id === playerId);
-  if (!p) return;
   const sub = G.submissions.find(s => s.id === subId);
-  if (!sub) return;
-  if (sub.playerId === p.id) return;                 // no se vota la propia respuesta
+  if (!p || !sub) return;
   G.votes ??= {};
-  if (G.votes[p.id]) return;                         // un solo voto por jugador
-  G.votes[p.id] = subId;
+  const mine = G.votes[p.id] ||= {};
+  if (mine[voteKind]) return;                              // un voto por tipo
+  const other = voteKind === 'best' ? mine.worst : mine.best;
+  if (other === subId) return;                             // mejor y peor deben ser distintas
+  mine[voteKind] = subId;
   sound(640, 0.05, 'triangle', 820, 0.05);
-  if (G.players.every(x => G.votes[x.id])) resolveVote();
+  if (G.players.every(x => hasAllVotes(G, x.id))) resolveVote();
   else { broadcast(); saveHost(); renderHost(); }
 }
 
@@ -1713,40 +1913,68 @@ function autoVoteRemaining() {
   if (!G) return;
   G.votes ??= {};
   for (const p of G.players) {
-    if (G.votes[p.id]) continue;
-    const options = G.submissions.filter(s => s.playerId !== p.id);
-    const sub = options[Math.floor(random() * options.length)] || G.submissions[0];
-    if (sub) G.votes[p.id] = sub.id;
+    const mine = G.votes[p.id] ||= {};
+    for (const kind of ['best', 'worst']) {
+      if (mine[kind]) continue;
+      const other = kind === 'best' ? mine.worst : mine.best;
+      let options = G.submissions.filter(s => s.id !== other);
+      if (!options.length) options = G.submissions;
+      const sub = options[Math.floor(random() * options.length)];
+      if (sub) mine[kind] = sub.id;
+    }
   }
+}
+
+function pickTopSubmission(kind) {
+  if (!G || !G.submissions.length) return null;
+  let top = -1;
+  for (const s of G.submissions) top = Math.max(top, voteCount(G, s.id, kind));
+  let tied = G.submissions.filter(s => voteCount(G, s.id, kind) === top);
+  if (!tied.length) tied = G.submissions;
+  const judge = G.players[G.judgeIdx];
+  const judgeVote = judge ? G.votes?.[judge.id]?.[kind] : null;
+  return tied.find(s => s.id === judgeVote) || tied[Math.floor(random() * tied.length)];
 }
 
 function resolveVote() {
   if (!G || G.phase !== 'judge' || !G.submissions.length) return;
   G.votes ??= {};
-  let best = -1;
-  for (const s of G.submissions) best = Math.max(best, voteCount(G, s.id));
-  let tied = G.submissions.filter(s => voteCount(G, s.id) === best);
-  if (!tied.length) tied = G.submissions;
-  const judge = G.players[G.judgeIdx];
-  const judgeVote = judge ? G.votes[judge.id] : null;
-  const chosen = tied.find(s => s.id === judgeVote) || tied[Math.floor(random() * tied.length)];
-  if (chosen) pickSubmission(chosen.id);          // desempata el juez si su voto está entre los empatados
+  const winSub = pickTopSubmission('best');
+  const worstSub = pickTopSubmission('worst') || winSub;
+  if (winSub) pickSubmission(winSub.id, worstSub?.id || winSub.id);
 }
 
-function pickSubmission(subId) {
+function pickSubmission(bestSubId, worstSubId = bestSubId) {
   if (!G || G.phase !== 'judge') return;
-  const sub = G.submissions.find(s => s.id === subId);
-  if (!sub) return;
-  const winner = G.players.find(p => p.id === sub.playerId);
+  const winSub = G.submissions.find(s => s.id === bestSubId);
+  if (!winSub) return;
+  const worstSub = G.submissions.find(s => s.id === worstSubId) || winSub;
+  const winner = G.players.find(p => p.id === winSub.playerId);
+  const worstPlayer = G.players.find(p => p.id === worstSub.playerId);
   if (!winner) return;
-  winner.score += 1;
-  G.winnerSubmissionId = sub.id;
+  G.pot = G.pot || 0;
+  if (worstPlayer) {
+    worstPlayer.money -= WORST_PENALTY;
+    G.pot += WORST_PENALTY;
+  }
+  const potWon = G.pot;
+  winner.money += potWon;
+  G.pot = 0;
+  G.winnerSubmissionId = winSub.id;
+  G.worstSubmissionId = worstSub.id;
   G.lastResult = {
     winnerId: winner.id,
     winnerName: winner.name,
-    cards: [...sub.cards],
-    texts: sub.cards.map(id => whiteText(id)),
-    votes: voteCount(G, sub.id),
+    cards: [...winSub.cards],
+    texts: winSub.cards.map(id => whiteText(id)),
+    votes: voteCount(G, winSub.id, 'best'),
+    potWon,
+    worstId: worstPlayer?.id || null,
+    worstName: worstPlayer?.name || '',
+    worstCards: [...worstSub.cards],
+    worstTexts: worstSub.cards.map(id => whiteText(id)),
+    worstVotes: voteCount(G, worstSub.id, 'worst'),
+    worstPenalty: WORST_PENALTY,
   };
   G.phase = 'reveal';
   G.phaseT = 0;
@@ -1759,7 +1987,7 @@ function pickSubmission(subId) {
 
 function nextRoundOrEnd() {
   if (!G || G.phase !== 'reveal') return;
-  if (G.players.some(p => p.score >= G.target)) return finishGame();
+  if (G.players.some(p => p.money <= 0)) return finishGame();
   G.round += 1;
   G.judgeIdx = (G.judgeIdx + 1) % G.players.length;
   sound(392, 0.09, 'triangle', 523, 0.07);
@@ -1768,14 +1996,14 @@ function nextRoundOrEnd() {
 
 function finishGame() {
   if (!G) return;
-  const sorted = [...G.players].sort((a, b) => b.score - a.score);
-  G.finalRanking = sorted.map(p => ({ name: p.name, score: p.score, colorIdx: p.colorIdx, isBot: p.isBot }));
+  const sorted = [...G.players].sort((a, b) => b.money - a.money);
+  G.finalRanking = sorted.map(p => ({ name: p.name, money: p.money, colorIdx: p.colorIdx, isBot: p.isBot }));
   G.phase = 'over';
   saved.remove('room');
   broadcast();
   setView(null);
   const winner = sorted[0];
-  endRound(true, { title: winner ? '¡GANA ' + winner.name.toUpperCase() + '!' : 'FIN DE LA PARTIDA', detail: 'Puntuación final: ' + sorted.map(p => `${p.name} ${p.score}`).join(' · ') });
+  endRound(true, { title: winner ? '¡GANA ' + winner.name.toUpperCase() + '!' : 'FIN DE LA PARTIDA', detail: 'Dinero final: ' + sorted.map(p => `${p.name} ${formatMoney(p.money)}`).join(' · ') });
   $('over-best').textContent = '';
   renderRanking();
   sound(523, 0.2, 'triangle', 523, 0.1);
@@ -1784,9 +2012,9 @@ function finishGame() {
 
 function rematch() {
   if (!G || G.phase !== 'over') return;
-  for (const p of G.players) { p.score = 0; p.hand = []; p.submitted = null; p.botAt = 0; }
-  G.phase = 'lobby'; G.round = 0; G.judgeIdx = 0; G.submissions = []; G.votes = {}; G.black = null;
-  G.lastResult = null; G.winnerSubmissionId = null; G.finalRanking = null;
+  for (const p of G.players) { p.money = START_MONEY; p.hand = []; p.submitted = null; p.botAt = 0; }
+  G.phase = 'lobby'; G.round = 0; G.judgeIdx = 0; G.submissions = []; G.votes = {}; G.pot = 0; G.black = null;
+  G.lastResult = null; G.winnerSubmissionId = null; G.worstSubmissionId = null; G.finalRanking = null;
   show('playing');
   saveHost(); broadcast(); renderHost();
   sound(440, 0.1, 'triangle', 660, 0.07);
@@ -1898,16 +2126,23 @@ function update(dt) {
     G.votes ??= {};
     if (G.phaseT > VOTE_LIMIT) { autoVoteRemaining(); resolveVote(); return; }
     for (const p of G.players) {
-      if (!p.isBot || G.votes[p.id]) continue;
+      if (!p.isBot || hasAllVotes(G, p.id)) continue;
       p.botAt -= dt;
       if (p.botAt <= 0) {
-        const options = G.submissions.filter(s => s.playerId !== p.id);
-        const sub = options[Math.floor(random() * options.length)] || G.submissions[0];
-        if (sub) handleVote(p.id, sub.id);
-        if (G.phase !== 'judge') return;
+        const mine = G.votes[p.id] ||= {};
+        for (const kind of ['best', 'worst']) {
+          if (mine[kind]) continue;
+          const other = kind === 'best' ? mine.worst : mine.best;
+          let options = G.submissions.filter(s => s.id !== other);
+          if (!options.length) options = G.submissions;
+          const sub = options[Math.floor(random() * options.length)];
+          if (sub) handleVote(p.id, sub.id, kind);
+          if (G.phase !== 'judge') return;
+        }
+        p.botAt = 1.2 + random() * 2.4;
       }
     }
-    if (G.players.every(p => G.votes[p.id])) resolveVote();
+    if (G.players.every(p => hasAllVotes(G, p.id))) resolveVote();
   } else if (G.phase === 'reveal') {
     if (G.phaseT > REVEAL_TIME || wasPressed('action')) { nextRoundOrEnd(); return; }
   }
@@ -1960,7 +2195,6 @@ function renderLobby() {
   const url = makeJoinUrl(G.room, G.roomMode);
   $('join-url').textContent = url;
   $('open-phone-link').href = url;
-  $('lobby-target').textContent = G.target;
   if ($('qr-canvas').dataset.room !== G.room) renderQR(url, G.room);
   $('player-count').textContent = G.players.length;
   if ($('player-max')) $('player-max').textContent = MAX_PLAYERS;
@@ -2048,7 +2282,7 @@ function renderScores() {
     <div class="score-row ${p === judge ? 'judge' : ''} ${p.id === winnerId ? 'won' : ''}">
       ${avatarHtml(p)}
       <span class="score-name">${escapeHtml(p.name)}</span>
-      <span class="score-pts">${p.score}</span>
+      <span class="score-pts">${formatMoney(p.money)}</span>
     </div>`).join('');
 }
 
@@ -2058,7 +2292,7 @@ function renderStage() {
   if ($('stage-mode')) $('stage-mode').textContent = G.roomMode === 'remote' ? 'REMOTO' : 'LOCAL';
   if ($('stage-set')) $('stage-set').textContent = CARD_SETS[normalizeSetId(G.setId)].name.toUpperCase();
   $('stage-round').textContent = G.round;
-  $('stage-target').textContent = G.target;
+  if ($('stage-pot')) $('stage-pot').textContent = formatMoney(G.pot || 0);
   $('stage-judge').textContent = judge ? judge.name : '—';
   renderScores();
   const table = $('table-area');
@@ -2082,27 +2316,28 @@ function renderStage() {
         </div>
       </div>`;
   } else if (G.phase === 'judge') {
-    const voted = Object.keys(G.votes || {}).length;
+    const bestDone = G.players.filter(p => G.votes?.[p.id]?.best).length;
+    const worstDone = G.players.filter(p => G.votes?.[p.id]?.worst).length;
     table.innerHTML = `
       <div class="table-head">
         <span class="kicker">RONDA ${G.round} · VOTACIÓN ABIERTA</span>
-        <h2>Todos votan por la respuesta ganadora</h2>
+        <h2>Voten la mejor y la peor respuesta</h2>
       </div>
       ${renderBlackCard(G.black, { small: true })}
       <div class="submissions ${G.submissions.length > 8 ? 'many' : ''}" id="submissions">
         ${G.submissions.map((s, i) => {
-          const votes = voteCount(G, s.id);
+          const best = voteCount(G, s.id, 'best');
+          const worst = voteCount(G, s.id, 'worst');
           return `<div class="paper-card sub-card static">
             <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
             <span class="card-text">${renderSubmissionText(s.cards)}</span>
-            ${votes ? `<span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}
+            ${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}
           </div>`;
         }).join('')}
       </div>
-      <p class="hint center">Vota cada jugador en su móvil o navegador · ${voted}/${G.players.length} votos · no vale votar la propia</p>`;
+      <p class="hint center">Mejor ${bestDone}/${G.players.length} · Peor ${worstDone}/${G.players.length} · vota en tu móvil o navegador · la peor paga ${formatMoney(WORST_PENALTY)}</p>`;
   } else if (G.phase === 'reveal' && G.lastResult) {
     const res = G.lastResult;
-    const subs = G.submissions.filter(s => s.id !== G.winnerSubmissionId);
     table.innerHTML = `
       <div class="table-head">
         <span class="kicker">RONDA ${G.round} · RESULTADO</span>
@@ -2110,18 +2345,22 @@ function renderStage() {
       <div class="win-grid">
         <div class="win-main">
           ${renderBlackCard(G.black, { fills: res.texts })}
-          <div class="winner-badge">+1 PUNTO PARA ${escapeHtml(res.winnerName)}</div>
+          <div class="winner-badge">+${formatMoney(res.potWon || 0)} PARA ${escapeHtml(res.winnerName)}</div>
         </div>
         <div class="win-side">
-          <div class="kicker">LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
+          <div class="kicker">MEJOR RESPUESTA · LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
           <div class="paper-card winner-paper">
             <span class="card-text">${renderSubmissionText(res.cards)}</span>
             <span class="winner-name">— ${escapeHtml(res.winnerName)}</span>
           </div>
-          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => whiteText(id)).join(' + '))}</span>`).join('')}</div>` : ''}
+          ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA · PAGA ${formatMoney(res.worstPenalty || WORST_PENALTY)}</div>
+          <div class="paper-card worst-paper">
+            <span class="card-text">${renderSubmissionText(res.worstCards || [])}</span>
+            <span class="winner-name">— ${escapeHtml(res.worstName)}</span>
+          </div>` : ''}
         </div>
       </div>
-      <p class="hint center">Siguiente ronda en unos segundos · Space para continuar</p>`;
+      <p class="hint center">Pozo repartido · siguiente ronda en unos segundos · Space para continuar</p>`;
   }
 }
 
@@ -2141,7 +2380,7 @@ function renderRanking() {
       <span class="rank-pos">${i + 1}º</span>
       ${avatarHtml(p)}
       <span class="rank-name">${escapeHtml(p.name)}${p.isBot ? ' <em class="tag">BOT</em>' : ''}</span>
-      <span class="rank-pts">${p.score}</span>
+      <span class="rank-pts">${formatMoney(p.money ?? 0)}</span>
     </div>`).join('');
 }
 
@@ -2166,7 +2405,8 @@ function startClient(room) {
     state: null,
     joined: false,
     selected: [],
-    picked: null,
+    picked: { best: null, worst: null },
+    extra: false,
     nonce: 0,
     sig: '',
     roundKey: '',
@@ -2223,7 +2463,8 @@ function applyClientState(st) {
   if (P.roundKey !== roundKey) {
     P.roundKey = roundKey;
     P.selected = [];
-    P.picked = null;
+    P.picked = { best: null, worst: null };
+    P.extra = false;
     if (wasJoined && P.joined && st.phase === 'submit') sound(520, 0.04, 'triangle', 700, 0.03);
   }
   renderPhone();
@@ -2268,7 +2509,7 @@ function remoteBlackCard(black, round, opts = {}) {
 function remoteScores(st, me, judge) {
   return `<div class="remote-scores">${st.players.map(p => `
     <span class="remote-score ${judge && judge.id === p.id ? 'judge' : ''} ${p.id === me.id ? 'me' : ''}">
-      ${avatarHtml(p)}${escapeHtml(p.name)} <b>${p.score}</b>${judge && judge.id === p.id ? ' · JUEZ' : ''}
+      ${avatarHtml(p)}${escapeHtml(p.name)} <b>${formatMoney(p.money)}</b>${judge && judge.id === p.id ? ' · JUEZ' : ''}
     </span>`).join('')}</div>`;
 }
 
@@ -2279,7 +2520,7 @@ function renderRemoteStage(st, me, judge, isJudge) {
   parts.push(`<div class="remote-stage-head">
     <div class="kicker">PANTALLA PRINCIPAL · SALA <b style="color:var(--accent)">${escapeHtml(st.room)}</b></div>
     <div class="pill">MAZO <b>${escapeHtml(set.name.toUpperCase())}</b></div>
-    <div class="pill">RONDA <b>${round}</b> · A <b>${st.target}</b></div>
+    <div class="pill">RONDA <b>${round}</b> · POZO <b>${formatMoney(st.pot || 0)}</b></div>
   </div>`);
   parts.push(remoteScores(st, me, judge));
   if (st.phase === 'lobby') {
@@ -2303,43 +2544,42 @@ function renderRemoteStage(st, me, judge, isJudge) {
       </div>
       <p class="hint center">Las respuestas se revelan todas juntas cuando termina la fase de envío.</p>`);
   } else if (st.phase === 'judge') {
-    const myVote = (st.votes && st.votes[me.id]) || P.picked;
-    const voted = Object.keys(st.votes || {}).length;
-    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · VOTACIÓN ABIERTA</span><h2>Todos votan por la respuesta ganadora</h2></div>
+    const myVotes = { best: st.votes?.[me.id]?.best || P.picked.best, worst: st.votes?.[me.id]?.worst || P.picked.worst };
+    const bestDone = st.players.filter(p => st.votes?.[p.id]?.best).length;
+    const worstDone = st.players.filter(p => st.votes?.[p.id]?.worst).length;
+    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · VOTACIÓN ABIERTA</span><h2>Voten la mejor y la peor respuesta</h2></div>
       ${remoteBlackCard(st.black, round, { small: true })}
       <div class="submissions">${st.submissions.map((s, i) => {
         const own = s.playerId === me.id;
-        const chosen = myVote === s.id;
-        const votes = voteCount(st, s.id);
-        const inner = `<span class="sub-letter">${String.fromCharCode(65 + i)}</span><span class="card-text">${renderSubmissionText(s.cards)}</span>${votes ? `<span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}${own ? '<span class="vote-own">TU RESPUESTA</span>' : ''}`;
-        return (!own && !myVote)
-          ? `<button class="paper-card sub-card" data-act="vote" data-sub="${s.id}">${inner}</button>`
-          : `<div class="paper-card static ${chosen ? 'selected' : ''}">${inner}</div>`;
+        const best = voteCount(st, s.id, 'best');
+        const worst = voteCount(st, s.id, 'worst');
+        const inner = `<span class="sub-letter">${String.fromCharCode(65 + i)}</span><span class="card-text">${renderSubmissionText(s.cards)}</span>${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}${own ? '<span class="vote-own">TU RESPUESTA</span>' : ''}`;
+        return `<div class="paper-card static ${myVotes.best === s.id ? 'selected' : ''}">${inner}</div>`;
       }).join('')}</div>
-      <p class="hint center">${myVote ? `Voto registrado · ${voted}/${st.players.length} votos · esperando al resto` : 'Toca la respuesta ganadora · no vale votar la propia'}</p>`);
+      <p class="hint center">Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length} · vota en tu mano · la peor paga ${formatMoney(WORST_PENALTY)}</p>`);
   } else if (st.phase === 'reveal' && st.lastResult) {
     const res = st.lastResult;
-    const subs = st.submissions.filter(s => s.id !== st.winnerSubmissionId);
     parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · RESULTADO</span></div>
       <div class="win-grid">
         <div class="win-main">
           ${remoteBlackCard(st.black, round, { fills: res.texts })}
-          <div class="winner-badge">+1 PUNTO PARA ${escapeHtml(res.winnerName)}</div>
+          <div class="winner-badge">+${formatMoney(res.potWon || 0)} PARA ${escapeHtml(res.winnerName)}</div>
         </div>
         <div class="win-side">
-          <div class="kicker">LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
+          <div class="kicker">MEJOR RESPUESTA · LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
           <div class="paper-card winner-paper"><span class="card-text">${renderSubmissionText(res.cards)}</span><span class="winner-name">— ${escapeHtml(res.winnerName)}</span></div>
-          ${subs.length ? `<div class="others">${subs.map(s => `<span class="mini-paper">${escapeHtml(s.cards.map(id => whiteText(id)).join(' + '))}</span>`).join('')}</div>` : ''}
+          ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA · PAGA ${formatMoney(res.worstPenalty || WORST_PENALTY)}</div>
+          <div class="paper-card worst-paper"><span class="card-text">${renderSubmissionText(res.worstCards || [])}</span><span class="winner-name">— ${escapeHtml(res.worstName)}</span></div>` : ''}
         </div>
       </div>
-      <p class="hint center">Siguiente ronda en unos segundos…</p>`);
+      <p class="hint center">Pozo repartido · siguiente ronda en unos segundos…</p>`);
   } else if (st.phase === 'over') {
-    const ranking = st.finalRanking || [...st.players].sort((a, b) => b.score - a.score);
+    const ranking = st.finalRanking || [...st.players].sort((a, b) => b.money - a.money);
     const winner = ranking[0];
     parts.push(`<div class="table-head"><span class="kicker">FIN DE LA PARTIDA</span><h2>${winner ? '¡GANA ' + escapeHtml(winner.name) + '!' : 'Fin'}</h2></div>
       <div class="remote-ranking">${ranking.map((p, i) => `
         <div class="rank-row ${i === 0 ? 'first' : ''} ${p.name === me.name ? 'me' : ''}">
-          <span class="rank-pos">${i + 1}º</span>${avatarHtml(p)}<span class="rank-name">${escapeHtml(p.name)}</span><span class="rank-pts">${p.score}</span>
+          <span class="rank-pos">${i + 1}º</span>${avatarHtml(p)}<span class="rank-name">${escapeHtml(p.name)}</span><span class="rank-pts">${formatMoney(p.money ?? 0)}</span>
         </div>`).join('')}</div>`);
   } else {
     parts.push('<div class="table-head"><h2>Esperando a la TV…</h2></div>');
@@ -2409,9 +2649,11 @@ function renderPhone() {
   const isJudge = judge && judge.id === me.id;
   const isRemoteView = st.roomMode === 'remote';
   root.classList.toggle('remote-view', isRemoteView);
+  const canMulligan = me.money >= MULLIGAN_COST && ['submit', 'judge', 'reveal'].includes(st.phase);
   const header = `<div class="phone-head">
     <div class="p-room">SALA <b>${escapeHtml(st.room)}</b></div>
-    <div class="p-score">${isRemoteView ? 'REMOTO' : 'LOCAL'} · RONDA ${st.round || 0}/${st.target} · <b>${me.score}</b> pts</div>
+    <div class="p-score">${isRemoteView ? 'REMOTO' : 'LOCAL'} · RONDA ${st.round || 0} · <b>${formatMoney(me.money)}</b> · POZO <b>${formatMoney(st.pot || 0)}</b></div>
+    <button class="btn small mulligan-btn" data-act="mulligan" ${canMulligan ? '' : 'disabled'}>MULLIGAN · ${formatMoney(MULLIGAN_COST)}</button>
   </div>`;
   let body = '';
 
@@ -2420,7 +2662,7 @@ function renderPhone() {
       ${avatarHtml(me, 'lg')}
       <h2>${escapeHtml(me.name)}</h2>
       <p>Estás dentro. La partida empieza cuando el anfitrión pulse empezar.</p>
-      <p class="hint">${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} en la sala · se juega a ${st.target} puntos · mazo <b>${escapeHtml(CARD_SETS[normalizeSetId(st.setId)].name)}</b></p>
+      <p class="hint">${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} en la sala · empiezas con ${formatMoney(START_MONEY)} · gana quien conserve más cuando a alguien se le acabe · mazo <b>${escapeHtml(CARD_SETS[normalizeSetId(st.setId)].name)}</b></p>
     </div></div>`;
   } else if (st.phase === 'submit') {
     if (isJudge) {
@@ -2447,9 +2689,13 @@ function renderPhone() {
         </div>
       </div>`;
     } else {
+      if (P.extra && me.money < EXTRA_ANSWER_COST) P.extra = false;
       const pick = st.black.pick;
+      const extra = !!P.extra && me.money >= EXTRA_ANSWER_COST;
+      const want = pick + (extra ? 1 : 0);
       const selected = P.selected.filter(id => me.hand.includes(id));
       if (selected.length !== P.selected.length) P.selected = selected;
+      if (P.selected.length > want) P.selected = P.selected.slice(0, want);
       const hand = me.hand.map(id => {
         const pos = P.selected.indexOf(id);
         return `<button class="hand-card ${pos >= 0 ? 'selected' : ''}" data-act="card" data-card="${id}">
@@ -2457,50 +2703,58 @@ function renderPhone() {
           <q>${escapeHtml(whiteText(id))}</q>
         </button>`;
       }).join('');
-      const label = pick === 1 ? 'ENVIAR ESTA CARTA' : `ENVIAR ${pick} CARTAS`;
+      const label = want === 1 ? 'ENVIAR ESTA CARTA' : `ENVIAR ${want} CARTAS`;
       body = `<div class="phone-scroll">
         ${phoneBlackPrompt(st.black, `JUEZ: ${judge ? judge.name : '—'}`)}
-        <div class="kicker" style="padding:2px 2px 8px">TU MANO · ELIGE ${pick} ${pick === 1 ? 'CARTA' : 'CARTAS'}</div>
+        <div class="kicker" style="padding:2px 2px 8px">TU MANO · ELIGE ${want} ${want === 1 ? 'CARTA' : 'CARTAS'}</div>
         <div class="hand">${hand}</div>
       </div>
       <div class="phone-submit-wrap">
-        <button class="btn primary" id="phone-submit" data-act="submit" ${P.selected.length === pick ? '' : 'disabled'}>${P.selected.length === pick ? label : `ELIGE ${P.selected.length}/${pick}`}</button>
+        <button class="btn small ${extra ? 'primary' : ''}" data-act="extra" ${me.money >= EXTRA_ANSWER_COST ? '' : 'disabled'}>${extra ? 'QUITAR RESPUESTA EXTRA' : '+ RESPUESTA EXTRA'} · ${formatMoney(EXTRA_ANSWER_COST)}</button>
+        <button class="btn primary" id="phone-submit" data-act="submit" ${P.selected.length === want ? '' : 'disabled'}>${P.selected.length === want ? label : `ELIGE ${P.selected.length}/${want}`}</button>
       </div>`;
     }
   } else if (st.phase === 'judge') {
-    const myVote = (st.votes && st.votes[me.id]) || P.picked;
-    const voted = Object.keys(st.votes || {}).length;
+    const myBest = st.votes?.[me.id]?.best || P.picked.best;
+    const myWorst = st.votes?.[me.id]?.worst || P.picked.worst;
+    const bestDone = st.players.filter(p => st.votes?.[p.id]?.best).length;
+    const worstDone = st.players.filter(p => st.votes?.[p.id]?.worst).length;
+    const voteList = (kind, chosen, other) => `<div class="phone-sub-list">${st.submissions.map((s, i) => {
+      const own = s.playerId === me.id;
+      const votes = voteCount(st, s.id, kind);
+      const disabled = !!chosen || other === s.id;
+      const cls = chosen === s.id ? 'chosen' + (kind === 'worst' ? ' worst' : '') : '';
+      return `<button class="phone-sub-card ${cls}" data-act="vote" data-kind="${kind}" data-sub="${s.id}" ${disabled ? 'disabled' : ''}>
+        <span class="letter">${String.fromCharCode(65 + i)}</span>
+        <span>${s.cards.map(id => `<q>${escapeHtml(whiteText(id))}</q>`).join(' + ')}${own ? ' <em class="tag">TU RESPUESTA</em>' : ''}${votes ? ` <span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}</span>
+      </button>`;
+    }).join('')}</div>`;
     body = `<div class="phone-scroll">
-      ${phoneBlackPrompt(st.black, myVote ? 'VOTO ENVIADO' : 'ELIGE LA GANADORA')}
-      <div class="phone-sub-list">
-        ${st.submissions.map((s, i) => {
-          const own = s.playerId === me.id;
-          const chosen = myVote === s.id;
-          const votes = voteCount(st, s.id);
-          return `<button class="phone-sub-card ${chosen ? 'chosen' : ''}" data-act="vote" data-sub="${s.id}" ${(myVote || own) ? 'disabled' : ''}>
-            <span class="letter">${String.fromCharCode(65 + i)}</span>
-            <span>${s.cards.map(id => `<q>${escapeHtml(whiteText(id))}</q>`).join(' + ')}${own ? ' <em class="tag">TU RESPUESTA</em>' : ''}${votes ? ` <span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}</span>
-          </button>`;
-        }).join('')}
-      </div>
-      ${myVote
-        ? `<p class="hint" style="text-align:center">${st.votes?.[me.id] ? 'Voto registrado' : 'Enviando voto…'} · ${voted}/${st.players.length} votos</p>`
-        : `<p class="hint" style="text-align:center">Todos votan, también el juez · no vale votar tu propia respuesta</p>`}
+      ${phoneBlackPrompt(st.black, (myBest && myWorst) ? 'VOTOS ENVIADOS' : 'MEJOR Y PEOR RESPUESTA')}
+      <div class="vote-section-title">Mejor respuesta · se lleva el pozo (${formatMoney(st.pot || 0)})</div>
+      ${voteList('best', myBest, myWorst)}
+      <div class="vote-section-title worst">Peor respuesta · paga ${formatMoney(WORST_PENALTY)}</div>
+      ${voteList('worst', myWorst, myBest)}
+      ${myBest && myWorst
+        ? `<p class="hint" style="text-align:center">${st.votes?.[me.id]?.best && st.votes?.[me.id]?.worst ? 'Votos registrados' : 'Enviando votos…'} · Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length}</p>`
+        : `<p class="hint" style="text-align:center">Vota una mejor y una peor (no pueden ser la misma) · Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length}</p>`}
     </div>`;
   } else if (st.phase === 'reveal' && st.lastResult) {
     const res = st.lastResult;
     const won = res.winnerId === me.id;
+    const worstMe = res.worstId === me.id;
     body = `<div class="phone-scroll">
       ${phoneBlackPrompt(st.black, 'RESULTADO')}
       <div class="phone-panel">
-        <div class="kicker">${won ? '¡PUNTO PARA TI!' : 'RESPUESTA GANADORA'}</div>
-        <h2>${won ? '¡HAS GANADO!' : 'Gana ' + escapeHtml(res.winnerName)}</h2>
+        <div class="kicker">${won ? '¡TE LLEVAS EL POZO!' : 'MEJOR RESPUESTA'}</div>
+        <h2>${won ? '¡HAS GANADO ' + formatMoney(res.potWon || 0) + '!' : 'Gana ' + escapeHtml(res.winnerName)}</h2>
         <div class="sent-card">${res.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
-        <p>${won ? 'La mesa ha votado por ti.' : `+1 punto para ${escapeHtml(res.winnerName)}.`} Siguiente ronda en unos segundos…</p>
+        <p class="payout-line">+${formatMoney(res.potWon || 0)} para ${escapeHtml(res.winnerName)}${res.worstName ? ` · ${escapeHtml(res.worstName)} paga ${formatMoney(res.worstPenalty || WORST_PENALTY)}` : ''}</p>
+        ${res.worstName ? `<div class="kicker" style="margin-top:8px">PEOR RESPUESTA</div><div class="sent-card">${(res.worstTexts || []).map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div><p>${worstMe ? 'Te tocó pagar la peor.' : `${escapeHtml(res.worstName)} pagó la peor.`} Siguiente ronda en unos segundos…</p>` : '<p>Siguiente ronda en unos segundos…</p>'}
       </div>
     </div>`;
   } else if (st.phase === 'over') {
-    const ranking = st.finalRanking || [...st.players].sort((a, b) => b.score - a.score);
+    const ranking = st.finalRanking || [...st.players].sort((a, b) => b.money - a.money);
     const winner = ranking[0];
     body = `<div class="phone-scroll"><div class="phone-panel">
       <div class="kicker">FIN DE LA PARTIDA</div>
@@ -2509,7 +2763,7 @@ function renderPhone() {
         ${ranking.map((p, i) => `<div class="phone-rank-row ${p.name === me.name ? 'me' : ''}">
           <span>${i + 1}º</span>
           <span class="name">${escapeHtml(p.name)}</span>
-          <span class="pts">${p.score}</span>
+          <span class="pts">${formatMoney(p.money ?? 0)}</span>
         </div>`).join('')}
       </div>
       <p>Mira la pantalla principal para la revancha o para abrir una sala nueva.</p>
@@ -2525,7 +2779,7 @@ function renderPhone() {
     root.innerHTML = header + `<div class="remote-shell">
       <section class="remote-stage" aria-label="Pantalla principal">${mainHtml}</section>
       <section class="remote-hand" aria-label="Tu mano">
-        <div class="remote-hand-head"><span class="kicker">TU MANO</span><span class="p-score">${escapeHtml(me.name)} · <b>${me.score}</b> pts</span></div>
+        <div class="remote-hand-head"><span class="kicker">TU MANO</span><span class="p-score">${escapeHtml(me.name)} · <b>${formatMoney(me.money)}</b></span></div>
         ${body}
       </section>
     </div>`;
@@ -2553,16 +2807,20 @@ function updatePhoneSelection() {
   updatePhoneSubmitButton(me);
 }
 
+function clientWantedCards(st, me) {
+  return (st.black?.pick || 1) + ((P.extra && me && me.money >= EXTRA_ANSWER_COST) ? 1 : 0);
+}
+
 function updatePhoneSubmitButton(me) {
   if (!P || !P.state || P.state.phase !== 'submit' || !me || me.submitted) return;
   const judge = P.state.players[P.state.judgeIdx];
   if (judge && judge.id === me.id) return;
-  const pick = P.state.black.pick;
+  const want = clientWantedCards(P.state, me);
   const btn = $('phone-submit');
   if (!btn) return;
   const n = P.selected.length;
-  btn.disabled = n !== pick;
-  btn.textContent = n === pick ? (pick === 1 ? 'ENVIAR ESTA CARTA' : `ENVIAR ${pick} CARTAS`) : `ELIGE ${n}/${pick}`;
+  btn.disabled = n !== want;
+  btn.textContent = n === want ? (want === 1 ? 'ENVIAR ESTA CARTA' : `ENVIAR ${want} CARTAS`) : `ELIGE ${n}/${want}`;
 }
 
 function togglePhoneCard(id) {
@@ -2571,11 +2829,11 @@ function togglePhoneCard(id) {
   if (!me || me.submitted) return;
   const judge = P.state.players[P.state.judgeIdx];
   if (judge && judge.id === me.id) return;
-  const pick = P.state.black.pick;
+  const want = clientWantedCards(P.state, me);
   const at = P.selected.indexOf(id);
   if (at >= 0) P.selected.splice(at, 1);
   else {
-    if (P.selected.length >= pick) P.selected.shift();
+    if (P.selected.length >= want) P.selected.shift();
     P.selected.push(id);
   }
   updatePhoneSelection();
@@ -2585,21 +2843,25 @@ function submitPhone() {
   if (!P || !P.state || P.state.phase !== 'submit') return;
   const me = P.state.players.find(p => p.id === P.id);
   if (!me || me.submitted) return;
-  const pick = P.state.black.pick;
-  if (P.selected.length !== pick) return;
-  sendClientMsg({ type: 'submit', id: P.id, cards: [...P.selected] });
+  const want = clientWantedCards(P.state, me);
+  if (P.selected.length !== want) return;
+  const extra = !!(P.extra && me.money >= EXTRA_ANSWER_COST);
+  sendClientMsg({ type: 'submit', id: P.id, cards: [...P.selected], extra });
   P.selected = [];
   P.pendingSubmit = true;
 }
 
-function pickFromPhone(subId) {
+function pickFromPhone(subId, kind = 'best') {
   if (!P || !P.state || P.state.phase !== 'judge') return;
-  if (P.picked || P.state.votes?.[P.id]) return;
-  const me = P.state.players.find(p => p.id === P.id);
+  const voteKind = kind === 'worst' ? 'worst' : 'best';
+  P.picked ||= { best: null, worst: null };
+  if (P.picked[voteKind] || P.state.votes?.[P.id]?.[voteKind]) return;
+  const other = voteKind === 'best' ? P.picked.worst : P.picked.best;
+  if (other === subId) return;
   const sub = P.state.submissions.find(s => s.id === subId);
-  if (!me || !sub || sub.playerId === P.id) return;   // no se vota la propia respuesta
-  P.picked = subId;
-  sendClientMsg({ type: 'vote', id: P.id, subId });
+  if (!sub) return;
+  P.picked[voteKind] = subId;
+  sendClientMsg({ type: 'vote', id: P.id, subId, kind: voteKind });
   renderPhone();
 }
 
@@ -2617,12 +2879,14 @@ function boot() {
     const savedRoom = saved.get('room', null);
     if (savedRoom && typeof savedRoom === 'object' && savedRoom.room && Array.isArray(savedRoom.players) && savedRoom.phase && savedRoom.phase !== 'over' && (!game || savedRoom.room === game)) {
       G = savedRoom;
-      if (G.target == null) G.target = TARGET;
+      G.pot = typeof G.pot === 'number' ? G.pot : 0;
+      for (const p of G.players) if (typeof p.money !== 'number') p.money = START_MONEY;
       if (G.roomMode !== 'remote' && G.roomMode !== 'local') G.roomMode = playMode || 'local';
       if (playMode) G.roomMode = playMode;
       if (setId) G.setId = setId;
       G.setId = normalizeSetId(G.setId);
       if (G.phase === 'judge' && Array.isArray(G.submissions)) {
+        if (Object.values(G.votes || {}).some(v => typeof v === 'string')) G.votes = {};
         G.votes ??= {};
         G.selectedIdx = Math.min(G.selectedIdx || 0, Math.max(0, G.submissions.length - 1));
         for (const p of G.players) if (p.isBot && typeof p.botAt !== 'number') p.botAt = 1 + random() * 2;
@@ -2662,9 +2926,9 @@ function createLobby(forceRoom, roomMode = 'local', forceSet = '') {
   }
   updateHash({ join: null, room: null, code: null, game: room, mode: playMode, set: playSet });
   G = {
-    room, roomMode: playMode, setId: playSet, phase: 'lobby', round: 0, target: TARGET, judgeIdx: 0,
-    players: [], submissions: [], votes: {}, black: null, whiteDeck: [], blackDeck: [], discard: [],
-    selectedIdx: 0, winnerSubmissionId: null, lastResult: null, finalRanking: null, phaseT: 0,
+    room, roomMode: playMode, setId: playSet, phase: 'lobby', round: 0, judgeIdx: 0,
+    players: [], submissions: [], votes: {}, pot: 0, black: null, whiteDeck: [], blackDeck: [], discard: [],
+    selectedIdx: 0, winnerSubmissionId: null, worstSubmissionId: null, lastResult: null, finalRanking: null, phaseT: 0,
   };
   bindHostBus();
   show('playing');
@@ -3018,7 +3282,25 @@ $('phone').addEventListener('click', event => {
   const act = el.dataset.act;
   if (act === 'card') togglePhoneCard(Number(el.dataset.card));
   else if (act === 'submit') submitPhone();
-  else if (act === 'vote' || act === 'pick') pickFromPhone(el.dataset.sub);
+  else if (act === 'extra') {
+    if (!P.state || P.state.phase !== 'submit') return;
+    const me = P.state.players.find(p => p.id === P.id);
+    if (!me || me.submitted) return;
+    const judge = P.state.players[P.state.judgeIdx];
+    if (judge && judge.id === me.id) return;
+    if (!P.extra && me.money < EXTRA_ANSWER_COST) return;
+    P.extra = !P.extra;
+    const base = P.state.black.pick;
+    if (!P.extra && P.selected.length > base) P.selected = P.selected.slice(0, base);
+    renderPhone();
+  }
+  else if (act === 'mulligan') {
+    if (!P.state || !['submit', 'judge', 'reveal'].includes(P.state.phase)) return;
+    const me = P.state.players.find(p => p.id === P.id);
+    if (!me || me.money < MULLIGAN_COST) return;
+    sendClientMsg({ type: 'mulligan', id: P.id });
+  }
+  else if (act === 'vote' || act === 'pick') pickFromPhone(el.dataset.sub, el.dataset.kind || 'best');
   else if (act === 'join') {
     const name = cleanName(($('phone-name')?.value ?? P.draftName) || '');
     if (!name) { P.reject = 'Escribe un nombre'; renderPhone(); return; }
