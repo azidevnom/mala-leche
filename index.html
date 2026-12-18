@@ -373,6 +373,7 @@
      three.min.js beside the games, since a page opened from a file can load a
      script next to it but not a module. -->
 <script src="../three.min.js"></script>
+<script>if (typeof THREE === 'undefined') document.write('<script src="./three.min.js"><\/script>');</script>
 </head>
 <body>
 <div id="hud"><span id="score">0</span><span class="dim">BEST <span id="best">—</span></span></div>
