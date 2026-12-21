@@ -405,7 +405,7 @@
   body > canvas { filter: grayscale(1) contrast(1.05); opacity: .28; }
   .screen { background: rgba(8, 8, 8, .9) !important; backdrop-filter: none !important; }
   .screen > div { background: #101010 !important; border: 1px solid #2b2b2b !important; border-radius: 14px !important; box-shadow: none !important; }
-  #title { background: rgba(8, 8, 8, .78) !important; }
+  #title { background: rgba(8, 8, 8, .78) !important; pointer-events: auto !important; }
   #title > div { background: transparent !important; border: none !important; }
   #title h1 { color: #f2f2f2 !important; text-shadow: none !important; letter-spacing: -2px !important; }
   #title h1 span { color: #f2f2f2 !important; transform: none !important; text-shadow: none !important; }
@@ -629,7 +629,7 @@
   body.light-mode > canvas { opacity: .10; filter: grayscale(1); }
   body.light-mode .screen { background: rgba(244, 244, 242, .94) !important; }
   body.light-mode .screen > div { background: #ffffff !important; border-color: #d0d0d0 !important; }
-  body.light-mode #title { background: rgba(244, 244, 242, .85) !important; }
+  body.light-mode #title { background: rgba(244, 244, 242, .85) !important; pointer-events: auto !important; }
   body.light-mode #title > div { background: transparent !important; }
   body.light-mode #title h1, body.light-mode #title h1 span, body.light-mode .screen h1 { color: #0a0a0a !important; }
   body.light-mode .kicker { color: #666 !important; }
@@ -766,8 +766,8 @@
 <div id="title" class="screen show"><div>
   <h1>MALA<br><span>LECHE</span></h1>
   <div class="title-actions title-menu">
-    <button class="btn" id="create-btn">LOCAL</button>
-    <button class="btn" id="create-remote-btn">REMOTA</button>
+    <button class="btn" id="create-btn">PARTY</button>
+    <button class="btn" id="create-remote-btn">VIRTUAL</button>
     <div class="join-inline">
       <input id="join-code-input" maxlength="4" placeholder="CÓDIGO" autocomplete="off" spellcheck="false" aria-label="Código de sala">
       <button class="btn" id="join-code-btn">UNIRSE</button>
@@ -827,7 +827,7 @@
 <main id="tv" class="view">
   <section id="lobby-view" class="tv-lobby hidden">
     <div class="lobby-left">
-      <div class="room-line">CÓDIGO <span id="room-code" class="room-code">----</span> <span id="room-mode-tag" class="tag">LOCAL</span></div>
+      <div class="room-line">CÓDIGO <span id="room-code" class="room-code">----</span> <span id="room-mode-tag" class="tag">PARTY</span></div>
       <div class="qr-wrap"><canvas id="qr-canvas"></canvas></div>
       <div class="join-url" id="join-url"></div>
       <div class="lobby-links">
@@ -855,7 +855,7 @@
 
   <section id="stage-view" class="tv-stage hidden">
     <header class="tv-top">
-      <div class="pill">SALA <b id="stage-room">----</b> <span id="stage-mode" class="tag">LOCAL</span></div>
+      <div class="pill">SALA <b id="stage-room">----</b> <span id="stage-mode" class="tag">PARTY</span></div>
       <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> POZO <b id="stage-pot">$0</b></div>
       <div class="pill">JUEZ <b id="stage-judge">—</b></div>
       <button class="btn small danger cancel-game-btn" id="cancel-game-btn">CANCELAR PARTIDA</button>
@@ -2857,7 +2857,7 @@ function updateLobbyHint() {
   const phoneOk = !isLoopbackHost() || (PUBLIC_JOIN_BASE && publicAvailable);
   const how = phoneOk ? 'Escanea el QR o abre el enlace en el navegador de cada jugador' : 'Abre el enlace en otra pestaña del navegador';
   const net = relayStatus === 'online' ? 'sincronización online lista' : relayStatus === 'connecting' ? 'conectando sincronización online…' : 'sin conexión online: solo pestañas de este navegador';
-  const modeText = G?.roomMode === 'remote' ? 'Modo remoto: pantalla principal + mano en el navegador' : 'Modo local: solo la mano en el móvil';
+  const modeText = G?.roomMode === 'remote' ? 'Modo virtual: pantalla principal + mano en el navegador' : 'Modo party: solo la mano en el móvil';
   el.textContent = `${modeText}. ${how} · ${net}.`;
 }
 
@@ -3526,7 +3526,7 @@ function renderHost() {
 
 function renderLobby() {
   $('room-code').textContent = G.room;
-  const modeLabel = G.roomMode === 'remote' ? 'REMOTO' : 'LOCAL';
+  const modeLabel = G.roomMode === 'remote' ? 'VIRTUAL' : 'PARTY';
   if ($('room-mode-tag')) $('room-mode-tag').textContent = modeLabel;
   const set = CARD_SETS[normalizeSetId(G.setId)];
   if ($('lobby-set-name')) $('lobby-set-name').textContent = set.name.toUpperCase();
@@ -3647,7 +3647,7 @@ function faceDownCards(players) {
 function renderStage() {
   const judge = G.players[G.judgeIdx];
   $('stage-room').textContent = G.room;
-  if ($('stage-mode')) $('stage-mode').textContent = G.roomMode === 'remote' ? 'REMOTO' : 'LOCAL';
+  if ($('stage-mode')) $('stage-mode').textContent = G.roomMode === 'remote' ? 'VIRTUAL' : 'PARTY';
   if ($('stage-set')) $('stage-set').textContent = CARD_SETS[normalizeSetId(G.setId)].name.toUpperCase();
   $('stage-round').textContent = G.round;
   if ($('stage-pot')) $('stage-pot').textContent = formatMoney(G.pot || 0);
