@@ -753,6 +753,33 @@
   .worst-paper { width: clamp(110px, 9.5vw, 140px) !important; aspect-ratio: 5 / 7 !important; min-height: 0 !important; }
   .paper-card .winner-name { font-size: clamp(9px, .72vw, 11px); }
   .hand-card::after { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(0,0,0,.16); border-radius: 5px; pointer-events: none; }
+
+  .submission-group { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .submission-group .sub-letter { position: absolute; top: -10px; left: 10px; min-width: 24px; height: 24px; padding: 0 5px; display: grid; place-items: center; border-radius: 6px; background: #0a0a0a; color: #f2f2f2; font-size: 13px; font-weight: 800; z-index: 2; }
+  .answer-cards { display: flex; gap: 6px; align-items: stretch; justify-content: center; max-width: 100%; }
+  .answer-cards.multi { gap: 5px; }
+  .answer-cards .paper-card { flex: 0 0 auto; }
+  .answer-cards.multi .paper-card { width: clamp(76px, 6.4vw, 98px) !important; padding: 12px 7px 8px !important; }
+  .answer-cards.multi .card-text { font-size: clamp(9px, .72vw, 12px) !important; }
+  .answer-cards .win .paper-card, .answer-cards .reveal-card { width: clamp(96px, 8.4vw, 132px); }
+  .answer-owner { display: block; text-align: center; font-size: clamp(9px, .72vw, 11px); font-weight: 800; opacity: .7; margin-top: 2px; }
+  .mini-submission { display: inline-flex; gap: 4px; align-items: center; }
+  .mini-submission .mini-paper { margin: 0; }
+  .phone-answer-cards { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+  .mini-answer-card { flex: 1 1 140px; background: #f2f2f2 !important; color: #0a0a0a !important; border: 1px solid #bfbfbf !important; border-radius: 8px; padding: 10px 10px; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800; font-size: clamp(13px, 1vw, 16px); line-height: 1.22; text-align: left; }
+  .phone-sub-card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; padding: 6px !important; }
+  .phone-sub-card.chosen { outline: 2px solid #f2f2f2; outline-offset: 1px; border-color: transparent !important; }
+  .phone-sub-card.chosen .mini-answer-card { border-color: #f2f2f2 !important; }
+  body.light-mode .phone-sub-card { background: transparent !important; border-color: transparent !important; }
+  body.light-mode .phone-sub-card.chosen { outline-color: #0a0a0a !important; }
+  body.light-mode .mini-answer-card { background: #ffffff !important; color: #0a0a0a !important; border-color: #0a0a0a !important; }
+  body.light-mode .phone-sub-card.chosen .mini-answer-card { border-color: #0a0a0a !important; }
+
+  .answer-cards { flex-wrap: wrap; }
+  .answer-cards.multi .winner-paper, .answer-cards.multi .worst-paper { width: clamp(92px, 7.8vw, 118px) !important; }
+  .submission-group.selected { outline: 3px solid #f2f2f2; outline-offset: 2px; border-radius: 10px; }
+  body.light-mode .submission-group.selected { outline-color: #0a0a0a !important; }
+  .phone-answer-meta { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex: 0 0 auto; }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
      three.min.js beside the games, since a page opened from a file can load a
@@ -3618,10 +3645,11 @@ function renderBlackCard(black, opts = {}) {
   </div>`;
 }
 
-function renderSubmissionText(cards) {
-  const texts = cards.map(id => whiteText(id));
-  if (texts.length === 1) return `<q>${escapeHtml(texts[0])}</q>`;
-  return texts.map(t => `<q>${escapeHtml(t)}</q>`).join('<span class="plus">+</span>');
+function renderAnswerCards(cards, opts = {}) {
+  const list = Array.isArray(cards) ? cards : [];
+  const cardClass = opts.cardClass || '';
+  const owner = opts.owner ? `<span class="answer-owner">— ${escapeHtml(opts.owner)}</span>` : '';
+  return `<div class="answer-cards ${list.length > 1 ? 'multi' : ''}">${list.map(id => `<div class="paper-card answer-card ${cardClass}"><span class="card-text"><q>${escapeHtml(whiteText(id))}</q></span></div>`).join('')}${owner}</div>`;
 }
 
 function renderScores() {
@@ -3674,9 +3702,9 @@ function renderStage() {
         ${G.submissions.map((s, i) => {
           const best = voteCount(G, s.id, 'best');
           const worst = voteCount(G, s.id, 'worst');
-          return `<div class="paper-card sub-card static">
+          return `<div class="submission-group">
             <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
-            <span class="card-text">${renderSubmissionText(s.cards)}</span>
+            ${renderAnswerCards(s.cards, { cardClass: 'sub-card static' })}
             ${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}
           </div>`;
         }).join('')}
@@ -3695,15 +3723,9 @@ function renderStage() {
         </div>
         <div class="win-side">
           <div class="kicker">MEJOR RESPUESTA</div>
-          <div class="paper-card winner-paper">
-            <span class="card-text">${renderSubmissionText(res.cards)}</span>
-            <span class="winner-name">— ${escapeHtml(res.winnerName)}</span>
-          </div>
+          ${renderAnswerCards(res.cards, { cardClass: 'winner-paper', owner: res.winnerName })}
           ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA</div>
-          <div class="paper-card worst-paper">
-            <span class="card-text">${renderSubmissionText(res.worstCards || [])}</span>
-            <span class="winner-name">— ${escapeHtml(res.worstName)}</span>
-          </div>` : ''}
+          ${renderAnswerCards(res.worstCards || [], { cardClass: 'worst-paper', owner: res.worstName })}` : ''}
         </div>
       </div>
 `;
@@ -3893,8 +3915,12 @@ function renderRemoteStage(st, me, judge, isJudge) {
         const own = s.playerId === me.id;
         const best = voteCount(st, s.id, 'best');
         const worst = voteCount(st, s.id, 'worst');
-        const inner = `<span class="sub-letter">${String.fromCharCode(65 + i)}</span><span class="card-text">${renderSubmissionText(s.cards)}</span>${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}${own ? '<span class="vote-own">TU RESPUESTA</span>' : ''}`;
-        return `<div class="paper-card static ${myVotes.best === s.id ? 'selected' : ''}">${inner}</div>`;
+        return `<div class="submission-group ${myVotes.best === s.id ? 'selected' : ''}">
+          <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
+          ${renderAnswerCards(s.cards, { cardClass: 'sub-card static' })}
+          ${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}
+          ${own ? '<span class="vote-own">TU RESPUESTA</span>' : ''}
+        </div>`;
       }).join('')}</div>
       <p class="hint center">Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length} · vota en tu mano · la peor paga ${formatMoney(WORST_PENALTY)}</p>`);
   } else if (st.phase === 'reveal' && st.lastResult) {
@@ -3907,9 +3933,9 @@ function renderRemoteStage(st, me, judge, isJudge) {
         </div>
         <div class="win-side">
           <div class="kicker">MEJOR RESPUESTA</div>
-          <div class="paper-card winner-paper"><span class="card-text">${renderSubmissionText(res.cards)}</span><span class="winner-name">— ${escapeHtml(res.winnerName)}</span></div>
+          ${renderAnswerCards(res.cards, { cardClass: 'winner-paper', owner: res.winnerName })}
           ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA</div>
-          <div class="paper-card worst-paper"><span class="card-text">${renderSubmissionText(res.worstCards || [])}</span><span class="winner-name">— ${escapeHtml(res.worstName)}</span></div>` : ''}
+          ${renderAnswerCards(res.worstCards || [], { cardClass: 'worst-paper', owner: res.worstName })}` : ''}
         </div>
       </div>
       <p class="hint center">Pozo repartido · siguiente ronda en unos segundos…</p>`);
@@ -4052,7 +4078,8 @@ function renderPhone() {
       const cls = chosen === s.id ? 'chosen' + (kind === 'worst' ? ' worst' : '') : '';
       return `<button class="phone-sub-card ${cls}" data-act="vote" data-kind="${kind}" data-sub="${s.id}" ${disabled ? 'disabled' : ''}>
         <span class="letter">${String.fromCharCode(65 + i)}</span>
-        <span>${s.cards.map(id => `<q>${escapeHtml(whiteText(id))}</q>`).join(' + ')}${own ? ' <em class="tag">TU RESPUESTA</em>' : ''}${votes ? ` <span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}</span>
+        <span class="phone-answer-cards">${s.cards.map(id => `<span class="mini-answer-card"><q>${escapeHtml(whiteText(id))}</q></span>`).join('')}</span>
+        <span class="phone-answer-meta">${own ? '<em class="tag">TU RESPUESTA</em>' : ''}${votes ? `<span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}</span>
       </button>`;
     }).join('')}</div>`;
     body = `<div class="phone-scroll">
@@ -4073,9 +4100,9 @@ function renderPhone() {
       <div class="phone-panel">
         <div class="kicker">${won ? '¡TE LLEVAS EL POZO!' : 'MEJOR RESPUESTA'}</div>
         <h2>${won ? '¡HAS GANADO ' + formatMoney(res.potWon || 0) + '!' : 'Gana ' + escapeHtml(res.winnerName)}</h2>
-        <div class="sent-card">${res.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
+        ${renderAnswerCards(res.cards, { cardClass: 'reveal-card' })}
         <p class="payout-line">+${formatMoney(res.potWon || 0)} para ${escapeHtml(res.winnerName)}${res.worstName ? ` · ${escapeHtml(res.worstName)} paga ${formatMoney(res.worstPenalty || WORST_PENALTY)}` : ''}</p>
-        ${res.worstName ? `<div class="kicker" style="margin-top:8px">PEOR RESPUESTA</div><div class="sent-card">${(res.worstTexts || []).map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div><p>${worstMe ? 'PAGAS LA PEOR' : `PAGA ${escapeHtml(res.worstName)}`}</p>` : ''}
+        ${res.worstName ? `<div class="kicker" style="margin-top:8px">PEOR RESPUESTA</div>${renderAnswerCards(res.worstCards || [], { cardClass: 'reveal-card' })}<p>${worstMe ? 'PAGAS LA PEOR' : `PAGA ${escapeHtml(res.worstName)}`}</p>` : ''}
         ${(isJudge || judge?.isBot) ? `<div style="padding:10px 0"><button class="btn primary big" data-act="advance" style="width:100%">${st.players.some(p => p.money <= 0) ? 'TERMINAR PARTIDA' : 'SIGUIENTE RONDA'}</button></div>` : ''}
       </div>
     </div>`;
