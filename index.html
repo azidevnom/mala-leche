@@ -30,7 +30,7 @@
   .screen { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 62%, transparent); backdrop-filter: blur(4px); overflow: auto; padding: 24px; }
   .screen.show { display: grid; }
   .screen > div { padding: 28px 44px; border-radius: 18px; background: var(--panel-bg); border: 1px solid var(--line); box-shadow: 0 24px 80px color-mix(in srgb, var(--background) 70%, black); }
-  .screen button, .screen [data-click], .screen a { pointer-events: auto; }
+  .screen button, .screen [data-click], .screen a, .screen textarea, .screen input { pointer-events: auto; }
   .screen h1 { margin: 0 0 14px; font-size: clamp(40px, 6vw, 72px); letter-spacing: 2px; color: var(--accent); line-height: 0.95; }
   .screen p { margin: 8px 0; font-size: 17px; }
   .key { color: var(--accent); }
@@ -231,6 +231,18 @@
   .rank-row .rank-name { flex: 1; font-weight: 700; font-size: 17px; text-align: left; }
   .rank-row .rank-pts { font-weight: 800; font-size: 20px; }
   .over-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+  #cards-editor { z-index: 120; text-align: left; }
+  #cards-editor > div { width: min(94vw, 1080px); }
+  #cards-editor h1 { text-align: center; }
+  .cards-editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 1.8vw, 26px); margin: 12px 0 16px; }
+  .cards-editor-grid section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .editor-input { width: 100%; min-height: 72px; resize: vertical; font: inherit; font-size: clamp(14px, 1vw, 17px); line-height: 1.35; color: var(--foreground); background: color-mix(in srgb, var(--background) 58%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; }
+  .editor-input:focus { border-color: var(--accent); }
+  .custom-list { display: flex; flex-direction: column; gap: 6px; max-height: 24vh; overflow: auto; padding-right: 4px; }
+  .custom-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--foreground) 6%, transparent); font-size: clamp(11px, 0.82vw, 14px); line-height: 1.3; }
+  .custom-item span { flex: 1; min-width: 0; word-break: break-word; }
+  .custom-item .btn { flex: 0 0 auto; min-height: 28px; padding: 4px 8px; font-size: 10px; }
+  @media (max-width: 820px) { .cards-editor-grid { grid-template-columns: 1fr; } }
   #toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); z-index: 200; background: var(--accent); color: var(--background); font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
   @keyframes popIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
@@ -387,6 +399,7 @@
       <input id="join-code-input" maxlength="4" placeholder="CÓDIGO" autocomplete="off" spellcheck="false" aria-label="Código de sala">
       <button class="btn" id="join-code-btn">UNIRSE</button>
     </div>
+    <button class="btn small" id="title-cards-btn">MIS CARTAS</button>
   </div>
   <p class="hint"><span class="key">Space</span> sala local · <span class="key">← ↑ ↓ →</span> mover · <span class="key">Enter</span> elegir · <span class="key">?</span> controles · <span class="key">M</span> música/sonido · cada jugador entra con el QR o código desde su navegador</p>
 </div></div>
@@ -427,8 +440,32 @@
   </table>
   <p class="dim">En sala local cada jugador ve su mano en el móvil; en sala remota ve la pantalla principal + su mano en su navegador.</p>
   <p class="dim">Dinero: cada jugador parte con $10.000. Mulligan cuesta $1.000 (en cualquier momento). Respuesta extra cuesta $1.000. La mejor respuesta se lleva el pozo; la peor paga $1.000. La partida acaba cuando a alguien se le acaba el dinero y gana quien más conserve.</p>
-  <p class="dim">Mazo base: Chile, con 1000 respuestas y 410 frases de humor negro.</p>
+  <p class="dim">Mazo base: Chile. Puedes añadir tus propias frases y respuestas con el botón MIS CARTAS; se guardan en este navegador y se suman al mazo.</p>
   <p class="dim">Pulsa cualquier tecla para cerrar</p>
+</div></div>
+
+<div id="cards-editor" class="screen"><div>
+  <h1>MIS CARTAS</h1>
+  <p class="hint center">Agrega tus propias frases negras y respuestas blancas. Se guardan en este navegador y se suman al mazo Chile.</p>
+  <div class="cards-editor-grid">
+    <section>
+      <div class="kicker">NUEVA FRASE (NEGRA)</div>
+      <textarea id="new-black-input" class="editor-input" rows="2" placeholder="Ej: Mi abuela me dijo que ____." aria-label="Nueva frase negra"></textarea>
+      <p class="hint small">Usa ____ para cada espacio (1 a 4 espacios).</p>
+      <button class="btn small primary" id="add-black-btn">AÑADIR FRASE</button>
+      <div class="kicker" style="margin-top:8px">FRASES PERSONALIZADAS <span id="custom-black-count">0</span></div>
+      <div id="custom-black-list" class="custom-list"></div>
+    </section>
+    <section>
+      <div class="kicker">NUEVAS RESPUESTAS (BLANCAS)</div>
+      <textarea id="new-white-input" class="editor-input" rows="4" placeholder="Una respuesta por línea..." aria-label="Nuevas respuestas blancas"></textarea>
+      <p class="hint small">Escribe una respuesta por línea.</p>
+      <button class="btn small primary" id="add-white-btn">AÑADIR RESPUESTAS</button>
+      <div class="kicker" style="margin-top:8px">RESPUESTAS PERSONALIZADAS <span id="custom-white-count">0</span></div>
+      <div id="custom-white-list" class="custom-list"></div>
+    </section>
+  </div>
+  <div class="over-actions"><button class="btn" id="close-cards-btn">CERRAR</button></div>
 </div></div>
 
 <main id="tv" class="view">
@@ -451,6 +488,7 @@
           <h2>¿Quién se atreve?</h2>
         </div>
         <div class="lobby-btns">
+          <button class="btn small" id="open-cards-btn">MIS CARTAS</button>
           <button class="btn small" id="add-bot-btn">+ AÑADIR BOT</button>
           <button class="btn small" id="close-lobby-btn">CERRAR SALA</button>
         </div>
@@ -1404,6 +1442,72 @@ const CHILE_WHITE_BASE = [
   "La plata del Estado",
   "Un funeral con barra libre",
   "El secreto de la farándula chilena",
+  "El cura que se queda con la herencia de la abuela",
+  "La misa cobrada por transferencia",
+  "El pastor con avión privado y visa de inversor",
+  "La Iglesia Católica cobrando por absolver",
+  "El obispo con propiedad en Miami",
+  "La confesión de un cura por Zoom",
+  "La Virgen del Carmen en la casa de remate",
+  "El infierno con aire acondicionado",
+  "El Diablo cobrando en cuotas",
+  "La crucifixión con efectos especiales",
+  "El Papa de gira pagada por los pobres",
+  "La teología de la prosperidad",
+  "El exorcismo con hora agendada",
+  "El seminario con curso de marketing",
+  "La monja que fuma marihuana medicinal",
+  "La iglesia que prohíbe los cumpleaños",
+  "El pastor que pide el sueldo mínimo",
+  "El diezmo descontado por planilla",
+  "La religión como negocio familiar",
+  "El cura que se casó por secretaría",
+  "El juez que cobra por fallo",
+  "El fiscal que sale en la foto",
+  "El diputado con tres propiedades y sueldo mínimo",
+  "El senador con asesores fantasma",
+  "La municipalidad como empresa familiar",
+  "El alcalde con camioneta blindada y población sin agua",
+  "La campaña con vino y completos",
+  "El voto comprado con bolsas de mercado",
+  "El ministro que estudió en el extranjero con plata pública",
+  "La reforma que no reforma nada",
+  "El plebiscito con pregunta trampa",
+  "La constitución escrita por el mismo que la rompe",
+  "El indulto para el amigo del Presidente",
+  "La corrupción con nombre y apellido",
+  "El paco que dispara y después reza",
+  "El general con causa y medalla",
+  "La DINA con presupuesto reservado",
+  "El desaparecido que aparece en el censo",
+  "El exilio con pensión de gracia",
+  "El toque de queda con delivery",
+  "La dictadura con marketing digital",
+  "El Estadio Nacional convertido en centro comercial",
+  "La justicia que tarda 30 años",
+  "El aborto clandestino con turno",
+  "La píldora del día después en la fila del banco",
+  "El condón roto a propósito",
+  "La eyaculación precoz en la primera cita",
+  "El vibrador con batería agotada",
+  "La orgía con lista de espera",
+  "El trío con los suegros",
+  "La infidelidad por videollamada",
+  "El amante que se queda a la once",
+  "La cama con sábanas de la abuela",
+  "El motel con espejo en el techo",
+  "La depresión con hora al psiquiatra",
+  "El ataque de pánico en el ascensor",
+  "La pastilla que te deja seco",
+  "El suicidio por mensaje de voz",
+  "La herencia gastada en el casino",
+  "El funeral con baile incluido",
+  "La cremación con olor a cordero",
+  "El ataúd con stickers",
+  "La lápida con error de ortografía",
+  "El cementerio con horario de toque de queda",
+  "La viuda que se casa con el notario",
+  "El viudo que se mete a Tinder en el velorio",
 ];
 
 const CHILE_DARK_THINGS = [
@@ -1946,6 +2050,54 @@ const CHILE_BLACK_BASE = [
   "Lo que puse en el grupo familiar a las 4 AM: ____.",
   "La previa de mi funeral será con ____.",
   "El pituto del barrio me consiguió ____.",
+  "Lo que el cura cobra por absolver: ____.",
+  "El verdadero negocio de la Iglesia es ____.",
+  "El pastor evangélico llegó a la once con ____.",
+  "Lo que la Virgen le dijo al obispo: ____.",
+  "La penitencia que me impuso el cura: ____.",
+  "El infierno está lleno de ____.",
+  "Lo que el Papa piensa de Chile: ____.",
+  "La Iglesia financió ____ con el diezmo.",
+  "El cura confesó que se quedó con ____.",
+  "El arzobispo vendió ____ para pagar ____.",
+  "La nueva ley del congreso obliga a ____.",
+  "El diputado aprobó ____ a cambio de ____.",
+  "El ministro explicó que ____ era necesario.",
+  "El presidente indultó a ____ por ____.",
+  "El alcalde se compró ____ con plata municipal.",
+  "La campaña electoral usó ____ para ganar.",
+  "El plebiscito se decidió por ____.",
+  "Lo que la constitución no dice sobre ____.",
+  "El general negó ____ pero después ____.",
+  "La DINA financió ____ con ____.",
+  "Lo que quedó de los desaparecidos fue ____.",
+  "El exilio de mi tío terminó en ____.",
+  "La cárcel se llenó de ____.",
+  "El juez absolvió a ____ por ____.",
+  "El fiscal pidió ____ años por ____.",
+  "El narco pagó ____ con ____.",
+  "La pasta base se vende como ____.",
+  "El paco disparó por ____.",
+  "El sicario se arrepintió cuando vio ____.",
+  "La prostitución de lujo se anuncia con ____.",
+  "El motel cobra extra por ____.",
+  "Lo que la abuela esconde debajo del colchón: ____.",
+  "Lo que mi familia comenta de mí cuando no estoy: ____.",
+  "El doctor me dijo que tenía ____ y que me cuidara de ____.",
+  "Lo que el psiquiatra no se atrevió a decirme: ____.",
+  "La nueva droga de moda en Chile se llama ____.",
+  "El carrete terminó con ____ y ____.",
+  "La crisis económica la resuelve el gobierno con ____.",
+  "El sueldo mínimo alcanza para ____ y ____.",
+  "Lo que la clase alta piensa que es pobre: ____.",
+  "El pánico de que se sepa ____.",
+  "La nueva moda entre los cuicos es ____.",
+  "El nuevo escándalo de la farándula empezó con ____.",
+  "La Teletón le pagó ____ al animador.",
+  "El matinal despidió a ____ por ____.",
+  "La teleserie subió el rating con ____.",
+  "El influencer se funó a sí mismo por ____.",
+  "La campaña viral mezcló ____ con ____.",
 ];
 
 function buildChileBlack() {
@@ -2004,7 +2156,7 @@ function buildChileBlack() {
     }
     if (!progressed) break;
   }
-  return cards.slice(0, 410);
+  return cards;
 }
 
 const CHILE_WHITE = buildChileWhite();
@@ -2037,6 +2189,95 @@ function chooseSet(id) {
   sound(520, 0.06, 'triangle', 700, 0.05);
   toast('Mazo: ' + CARD_SETS[next].name);
 }
+
+function cleanCustomWhite(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [], seen = new Set();
+  for (const raw of list) {
+    let t = String(raw ?? '').trim().replace(/\s+/g, ' ');
+    if (!t) continue;
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (t.length > 160) t = t.slice(0, 160);
+    const k = t.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+  }
+  return out.slice(0, 1000);
+}
+
+function cleanCustomBlack(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [], seen = new Set();
+  for (const raw of list) {
+    let t = String(raw ?? '').trim().replace(/\s+/g, ' ').replace(/_{2,}/g, '____');
+    if (!t) continue;
+    const blanks = (t.match(/____/g) || []).length;
+    if (blanks < 1 || blanks > 4) continue;
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (t.length > 180) t = t.slice(0, 180);
+    const k = t.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+  }
+  return out.slice(0, 500);
+}
+
+let _customWhite = cleanCustomWhite(saved.get('customWhite', []));
+let _customBlack = cleanCustomBlack(saved.get('customBlack', []));
+
+function rebuildCustomSet() {
+  const baseWhite = CHILE_WHITE;
+  const baseBlack = CHILE_BLACK;
+  const seenW = new Set(baseWhite.map(x => x.toLowerCase()));
+  const seenB = new Set(baseBlack.map(x => x.t.toLowerCase()));
+  const extraW = _customWhite.filter(x => !seenW.has(x.toLowerCase()));
+  const extraB = _customBlack.filter(x => !seenB.has(x.toLowerCase())).map(t => ({
+    t, p: (t.match(/____/g) || []).length,
+  }));
+  CARD_SETS.chile.WHITE = baseWhite.concat(extraW);
+  CARD_SETS.chile.BLACK = baseBlack.concat(extraB);
+  CARD_SETS.chile.desc = `Mazo Chile: ${CARD_SETS.chile.WHITE.length} respuestas y ${CARD_SETS.chile.BLACK.length} frases (${_customWhite.length} respuestas y ${_customBlack.length} frases personalizadas).`;
+}
+
+function renderCardsEditor() {
+  const bc = $('custom-black-count'), wc = $('custom-white-count');
+  if (bc) bc.textContent = String(_customBlack.length);
+  if (wc) wc.textContent = String(_customWhite.length);
+  const bl = $('custom-black-list'), wl = $('custom-white-list');
+  if (bl) bl.innerHTML = _customBlack.length
+    ? _customBlack.map((t, i) => `<div class="custom-item"><span>${escapeHtml(t)}</span><button class="btn small danger" data-del-black="${i}">QUITAR</button></div>`).join('')
+    : '<p class="hint small">Aún no has añadido frases.</p>';
+  if (wl) wl.innerHTML = _customWhite.length
+    ? _customWhite.map((t, i) => `<div class="custom-item"><span>${escapeHtml(t)}</span><button class="btn small danger" data-del-white="${i}">QUITAR</button></div>`).join('')
+    : '<p class="hint small">Aún no has añadido respuestas.</p>';
+}
+
+function saveCustomCards() {
+  saved.set('customWhite', _customWhite);
+  saved.set('customBlack', _customBlack);
+  rebuildCustomSet();
+  renderCardsEditor();
+  if (mode === 'host' && G && G.phase === 'lobby') renderHost();
+}
+
+function openCardsEditor() {
+  const el = $('cards-editor');
+  if (!el) return;
+  el.classList.add('show');
+  renderCardsEditor();
+  setTimeout(() => { try { $('new-black-input')?.focus(); } catch {} }, 40);
+}
+
+function closeCardsEditor() {
+  const el = $('cards-editor');
+  if (!el) return;
+  el.classList.remove('show');
+  if (mode === 'host' && G && G.phase === 'lobby') renderHost();
+}
+
+rebuildCustomSet();
 
 const BOT_NAMES = ['Paco', 'Lola', 'Mari', 'Toño', 'Bea', 'Chus', 'Rocío', 'Manolo', 'Pili', 'Kike', 'Curro', 'Nines', 'Berto', 'Chelo', 'Quique', 'Marisa'];
 const PLAYER_COLORS = [
@@ -3893,7 +4134,8 @@ function draw(dt) {
 // TV remote / D-pad spatial navigation between visible buttons on the host screens.
 function tvControls() {
   let root = null;
-  if (state === 'title') root = $('title');
+  if ($('cards-editor')?.classList.contains('show')) root = $('cards-editor');
+  else if (state === 'title') root = $('title');
   else if (state === 'paused') root = $('paused');
   else if (state === 'won' || state === 'over') root = $('over');
   else if (state === 'playing' && mode === 'host' && G && G.phase === 'lobby') root = $('lobby-view');
@@ -4028,6 +4270,53 @@ $('copy-url-btn').addEventListener('click', async () => {
 $('open-phone-link').addEventListener('click', () => { /* normal link opens new tab */ });
 $('rematch-btn').addEventListener('click', () => rematch());
 $('new-room-btn').addEventListener('click', () => closeLobby());
+$('title-cards-btn').addEventListener('click', openCardsEditor);
+$('open-cards-btn').addEventListener('click', openCardsEditor);
+$('close-cards-btn').addEventListener('click', closeCardsEditor);
+$('add-black-btn').addEventListener('click', () => {
+  const cleaned = cleanCustomBlack([$('new-black-input').value]);
+  if (!cleaned.length) { toast('Escribe una frase con ____ (1 a 4 espacios)'); return; }
+  const key = cleaned[0].toLowerCase();
+  if (_customBlack.some(x => x.toLowerCase() === key) || CHILE_BLACK.some(x => x.t.toLowerCase() === key)) {
+    toast('Esa frase ya existe');
+    return;
+  }
+  _customBlack.unshift(cleaned[0]);
+  $('new-black-input').value = '';
+  saveCustomCards();
+  toast('Frase añadida');
+});
+$('add-white-btn').addEventListener('click', () => {
+  const incoming = cleanCustomWhite($('new-white-input').value.split(/\n+/));
+  const existing = new Set(CARD_SETS.chile.WHITE.map(x => x.toLowerCase()));
+  const fresh = incoming.filter(t => !existing.has(t.toLowerCase()));
+  if (!fresh.length) { toast('Escribe al menos una respuesta nueva'); return; }
+  _customWhite = [...fresh, ..._customWhite].slice(0, 1000);
+  $('new-white-input').value = '';
+  saveCustomCards();
+  toast(fresh.length + ' respuesta' + (fresh.length === 1 ? '' : 's') + ' añadida' + (fresh.length === 1 ? '' : 's'));
+});
+$('cards-editor').addEventListener('click', event => {
+  const delBlack = event.target.closest('[data-del-black]');
+  if (delBlack) {
+    _customBlack.splice(Number(delBlack.dataset.delBlack), 1);
+    saveCustomCards();
+    return;
+  }
+  const delWhite = event.target.closest('[data-del-white]');
+  if (delWhite) {
+    _customWhite.splice(Number(delWhite.dataset.delWhite), 1);
+    saveCustomCards();
+  }
+});
+window.addEventListener('keydown', event => {
+  if (event.code !== 'Escape' || !$('cards-editor')?.classList.contains('show')) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  _pressed.clear();
+  _stepPressed.clear();
+  closeCardsEditor();
+}, true);
 
 $('phone').addEventListener('click', event => {
   const el = event.target.closest('[data-act]');
