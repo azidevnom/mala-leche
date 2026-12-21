@@ -1025,6 +1025,42 @@
   }
   #stage-view > #color-legend { flex: 0 0 auto; margin: 8px auto 0 !important; }
   #lobby-view .lobby-foot #color-legend { margin: 2px auto 0 !important; }
+
+  /* Ajuste de escala de cartas en la mesa de juego */
+  .black-card { width: clamp(158px, 12.8vw, 214px) !important; padding: clamp(13px, 1.15vw, 17px) !important; }
+  .black-card.small, .remote-stage .black-card { width: clamp(132px, 10.4vw, 176px) !important; max-width: 176px !important; padding: 11px 13px !important; }
+  .bc-text { font-size: clamp(12px, 1.02vw, 16px) !important; line-height: 1.24 !important; }
+  .black-card.small .bc-text, .remote-stage .black-card .bc-text { font-size: clamp(11px, .88vw, 14px) !important; }
+  .submissions .paper-card { width: clamp(106px, 9.4vw, 148px) !important; padding: 13px 9px 9px !important; }
+  .submissions.many .paper-card { width: clamp(82px, 6.8vw, 104px) !important; padding: 10px 6px 8px !important; }
+  .answer-cards .paper-card { width: clamp(104px, 9vw, 142px) !important; }
+  .answer-cards.multi .paper-card { width: clamp(86px, 7.2vw, 112px) !important; padding: 11px 7px 8px !important; }
+  .winner-paper { width: clamp(138px, 11.5vw, 176px) !important; }
+  .worst-paper { width: clamp(118px, 10vw, 152px) !important; }
+  .answer-cards.multi .winner-paper, .answer-cards.multi .worst-paper { width: clamp(98px, 8.2vw, 124px) !important; }
+  .paper-card .card-text { font-size: clamp(10px, .88vw, 13px) !important; line-height: 1.22 !important; }
+  .submissions .paper-card .card-text { font-size: clamp(10px, .88vw, 13px) !important; }
+  .submissions.many .paper-card .card-text { font-size: clamp(8px, .68vw, 11px) !important; }
+  .card-back, .card-slot { width: clamp(102px, 9vw, 142px) !important; }
+  .face-down-row.many .card-back, .face-down-row.many .card-slot { width: clamp(76px, 6.4vw, 104px) !important; }
+  .submission-group .sub-letter { min-width: 26px; height: 26px; font-size: 14px; }
+  .remote-stage { justify-content: safe center !important; }
+  .remote-stage .submissions .paper-card { width: clamp(94px, 8.2vw, 128px) !important; }
+  .remote-stage .black-card { width: clamp(132px, 10.4vw, 176px) !important; }
+  .table-area { padding: clamp(12px, 1.4vw, 20px) !important; }
+  .win-grid { align-items: center !important; }
+
+  /* Escala final de cartas en mesa */
+  .black-card.small, .remote-stage .black-card { width: clamp(146px, 11.4vw, 190px) !important; max-width: 190px !important; }
+  .submissions .paper-card { width: clamp(118px, 10.4vw, 160px) !important; }
+  .submissions.many .paper-card { width: clamp(86px, 7.2vw, 110px) !important; }
+  .answer-cards .paper-card { width: clamp(116px, 10vw, 156px) !important; }
+  .answer-cards.multi .paper-card { width: clamp(92px, 7.8vw, 118px) !important; }
+  .winner-paper { width: clamp(148px, 12vw, 186px) !important; }
+  .worst-paper { width: clamp(126px, 10.6vw, 162px) !important; }
+  .answer-cards.multi .winner-paper, .answer-cards.multi .worst-paper { width: clamp(104px, 8.6vw, 130px) !important; }
+  .paper-card .card-text, .submissions .paper-card .card-text { font-size: clamp(10px, .9vw, 13.5px) !important; }
+  .submissions { align-items: flex-start !important; }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. three.min.js sits
      beside the game, since a page opened from a file can load a script next to
