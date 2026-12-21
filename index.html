@@ -978,9 +978,9 @@
   body.light-mode .remote-hand-head .p-score { color: #555 !important; }
   body.light-mode .remote-hand-head .p-score b { color: #0a0a0a !important; }
 </style>
-<!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
-     three.min.js beside the games, since a page opened from a file can load a
-     script next to it but not a module. -->
+<!-- three.js 0.180 and its bloom passes, as one global THREE. three.min.js sits
+     beside the game, since a page opened from a file can load a script next to
+     it but not a module. -->
 <script src="../three.min.js"></script>
 <script>if (typeof THREE === 'undefined') document.write('<script src="./three.min.js"><\/script>');</script>
 </head>
@@ -1006,7 +1006,7 @@
   <div class="over-actions">
     <button class="btn primary" id="pause-resume-btn">CONTINUAR</button>
     <button class="btn danger cancel-game-btn" id="pause-cancel-btn">CANCELAR PARTIDA</button>
-    <button class="btn leave" id="pause-leave-btn">VOLVER A GAME VIBES</button>
+    <button class="btn leave" id="pause-leave-btn">VOLVER</button>
     <button class="btn theme-toggle" id="pause-theme-btn">MODO CLARO</button>
   </div>
 </div></div>
@@ -1106,8 +1106,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 
 // =============================================================================
 // SETTINGS — change these.
-// NAME namespaces saved data. PALETTE is the desktop's theme, which Game Vibes hands the game
-// as it opens; the colours written here only stand in without one, so leave them and take
+// NAME namespaces saved data. PALETTE is the active theme passed when the game
+// opens; the colours written here only stand in without one, so leave them and take
 // every colour in the game from PALETTE.
 // =============================================================================
 const NAME = 'mala-leche';
@@ -1128,8 +1128,8 @@ const KEY_REPEAT = true;                  // held arrows repeat for choosing the
 // score, best, state, shake, $. Names starting with _ are the frame's alone.
 // =============================================================================
 
-// omarchy-games-vibes-launch opens the game as index.html#palette=<the current theme as JSON>, and
-// `omarchy agent look page --theme` does the same for another theme. #seed=1 replays the same round.
+// The game opens as index.html#palette=<the current theme as JSON>.
+// #seed=1 replays the same round.
 function launchParam(name) {
   return new URLSearchParams(location.hash.slice(1)).get(name);
 }
@@ -5061,13 +5061,13 @@ function frame() {
     _helpFrom = state;
     show('help');
   } else if ((state === 'title' || state === 'over' || state === 'won') && wasPressed('pause') && history.length > 1) {
-    history.back();                                      // back to Game Vibes, which opened the game
+    history.back();                                      // return to the previous page
   } else if (state === 'title' || state === 'over' || state === 'won') {
     const kept = typeof screenInput === 'function' && [..._pressed].some(code => screenInput(code));
     if (!kept && (wasPressed('action') || wasClicked(0))) startRound();
   } else if (state === 'paused') {
     if (wasPressed('pause')) show('playing');
-    else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
+    else if (wasPressed('leave') && history.length > 1) history.back();   // leave mid-round
   } else if (wasPressed('pause')) {
     show('paused');
   } else {
