@@ -200,9 +200,10 @@
   .phone-panel p { margin: 8px 0; font-size: 14px; line-height: 1.45; color: color-mix(in srgb, var(--foreground) 72%, var(--background)); }
   .phone-input { width: 100%; font-size: 18px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--background) 55%, transparent); color: var(--foreground); outline: none; margin: 12px 0; text-align: center; }
   .phone-input:focus { border-color: var(--accent); }
-  .phone-sub-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .phone-sub-card { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; background: var(--paper-bg); color: var(--paper-fg); border: 2px solid transparent; border-radius: 14px; padding: 14px; font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 16px; line-height: 1.24; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--background) 55%, black); }
-  .phone-sub-card .letter { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--background); display: grid; place-items: center; font-size: 13px; }
+  .phone-sub-list { display: flex; flex-direction: row; align-items: stretch; justify-content: safe center; gap: 8px; margin-top: 12px; overflow-x: auto; padding: 2px 2px 6px; }
+  .phone-sub-card { flex: 1 0 clamp(112px, 21vw, 168px); max-width: 190px; min-width: 0; width: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "letter meta" "cards cards"; align-items: center; gap: 6px 8px; text-align: left; background: var(--paper-bg); color: var(--paper-fg); border: 2px solid transparent; border-radius: 14px; padding: 6px; font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 16px; line-height: 1.24; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--background) 55%, black); }
+  .phone-sub-card.multi { flex-basis: clamp(170px, 30vw, 210px); max-width: 220px; }
+  .phone-sub-card .letter { grid-area: letter; flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--background); display: grid; place-items: center; font-size: 13px; }
   .phone-sub-card:disabled { opacity: .6; }
   .phone-sub-card.chosen { border-color: var(--green); }
   .phone-sub-card.chosen.worst { border-color: var(--red); }
@@ -768,6 +769,7 @@
   .mini-submission { display: inline-flex; gap: 4px; align-items: center; }
   .mini-submission .mini-paper { margin: 0; }
   .phone-answer-cards { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+  .phone-sub-card .phone-answer-cards { grid-area: cards; justify-content: center; }
   .mini-answer-card { flex: 1 1 140px; background: #f2f2f2 !important; color: #0a0a0a !important; border: 1px solid #bfbfbf !important; border-radius: 8px; padding: 10px 10px; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800; font-size: clamp(13px, 1vw, 16px); line-height: 1.22; text-align: left; }
   .phone-sub-card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; padding: 6px !important; }
   .phone-sub-card.chosen { outline: 2px solid #f2f2f2; outline-offset: 1px; border-color: transparent !important; }
@@ -782,6 +784,9 @@
   .submission-group.selected { outline: 3px solid #f2f2f2; outline-offset: 2px; border-radius: 10px; }
   body.light-mode .submission-group.selected { outline-color: #0a0a0a !important; }
   .phone-answer-meta { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex: 0 0 auto; }
+  .phone-sub-card .phone-answer-meta { grid-area: meta; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; min-width: 0; }
+  .phone-answer-meta .vote-count { margin-left: 0; }
+  .phone-sub-card .tag { font-size: 8px; letter-spacing: .4px; padding: 2px 4px; white-space: nowrap; }
 
   /* ============================================================
      VISTA JUGADOR MÓVIL COMPACTA
@@ -4428,7 +4433,7 @@ function renderPhone() {
       const votes = voteCount(st, s.id, kind);
       const disabled = !!chosen || other === s.id;
       const cls = chosen === s.id ? 'chosen' + (kind === 'worst' ? ' worst' : '') : '';
-      return `<button class="phone-sub-card ${cls}" data-act="vote" data-kind="${kind}" data-sub="${s.id}" ${disabled ? 'disabled' : ''}>
+      return `<button class="phone-sub-card ${cls} ${s.cards.length > 1 ? 'multi' : ''}" data-act="vote" data-kind="${kind}" data-sub="${s.id}" ${disabled ? 'disabled' : ''}>
         <span class="letter">${String.fromCharCode(65 + i)}</span>
         <span class="phone-answer-cards">${s.cards.map(id => `<span class="mini-answer-card"><q>${escapeHtml(whiteText(id))}</q></span>`).join('')}</span>
         <span class="phone-answer-meta">${own ? '<em class="tag">TU RESPUESTA</em>' : ''}${votes ? `<span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}</span>
