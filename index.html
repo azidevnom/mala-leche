@@ -5027,6 +5027,7 @@ $('phone').addEventListener('keydown', event => {
 function updateColorLegend() {
   const el = $("color-legend");
   if (!el) return;
+  if (G && G.roomMode === "remote") { el.style.display = "none"; return; }
   const editorOpen = $("cards-editor")?.classList.contains("show");
   let items = [];
   let parent = null;
@@ -5076,6 +5077,7 @@ function handleTvColor(event) {
   if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
   const color = tvColorOf(event);
   if (!color) return;
+  if (G && G.roomMode === "remote") return;
   event.preventDefault();
   event.stopImmediatePropagation();
   _pressed.clear();
