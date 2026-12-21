@@ -3650,7 +3650,10 @@ function beginJudge() {
     if (p.isBot) autoVotePlayer(p);
   }
   sound(523, 0.1, 'square', 784, 0.08);
-  const lines = ['Respuestas reveladas.', ...G.submissions.map((s, i) => `${String.fromCharCode(65 + i)}. ${speechSentence(speechJoinCards(s.cards))}`)];
+  const lines = ['Respuestas reveladas.', ...G.submissions.map((s, i) => {
+    const filled = speechFilledBlack(G.black, s.cards.map(id => whiteText(id)));
+    return `${String.fromCharCode(65 + i)}. ${speechSentence(filled || speechJoinCards(s.cards))}`;
+  })];
   speakLines(lines, { delay: 260 });
   broadcast(); saveHost(); renderHost();
 }
@@ -3773,7 +3776,8 @@ function pickSubmission(bestSubId, worstSubId = bestSubId) {
   const bestSpoken = speechFilledBlack(G.black, G.lastResult.texts) || speechJoinCards(winSub.cards);
   const lines = [`Mejor respuesta: ${speechSentence(bestSpoken)}`, `Gana ${winner.name}.`];
   if (worstPlayer) {
-    lines.push(`Peor respuesta: ${speechSentence(speechJoinCards(worstSub.cards))}`);
+    const worstSpoken = speechFilledBlack(G.black, worstSub.cards.map(id => whiteText(id))) || speechJoinCards(worstSub.cards);
+    lines.push(`Peor respuesta: ${speechSentence(worstSpoken)}`);
     lines.push(`Paga ${worstPlayer.name}.`);
   }
   speakLines(lines, { delay: 380 });
