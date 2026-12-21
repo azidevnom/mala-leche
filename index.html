@@ -4181,7 +4181,7 @@ function phoneBlackPrompt(black, meta) {
   }
   const pips = Array.from({ length: black.pick }, () => '<i class="pip"></i>').join('');
   return `<div class="phone-card-prompt">
-    <div class="prompt-text">${body}</div>
+    <div class="prompt-text"><span class="bc-body">${body}</span></div>
     <div class="prompt-meta"><span></span><span class="pips">${pips}</span></div>
   </div>`;
 }
