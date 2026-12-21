@@ -132,12 +132,12 @@
   .black-card::before { content: ""; position: absolute; inset: 9px; border-radius: 15px; border: 1px dashed color-mix(in srgb, var(--ink-fg) 18%, transparent); pointer-events: none; }
   .bc-brand { font-size: 11px; letter-spacing: 4px; font-weight: 800; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
   .bc-text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.18; letter-spacing: -0.5px; }
-  .bc-body { display: block; width: 100%; overflow-wrap: anywhere; }
+  .bc-body { display: block; width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
   .bc-foot { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: 2px; color: color-mix(in srgb, var(--ink-fg) 60%, var(--ink-bg)); }
   .pips { display: inline-flex; gap: 4px; }
   .pip { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); display: inline-block; }
   .blank { display: inline-block; min-width: 2.2em; padding: 0 .2em; margin: 0 .08em; border-bottom: 4px solid var(--accent); color: var(--accent); text-align: center; border-radius: 4px 4px 0 0; }
-  .blank.filled { border-bottom-color: transparent; background: var(--paper-bg); color: var(--paper-fg); padding: .05em .32em; border-radius: 8px; font-size: .86em; vertical-align: baseline; }
+  .blank.filled { display: inline; min-width: 0; border-bottom-color: transparent; background: var(--paper-bg); color: var(--paper-fg); padding: .04em .3em; margin: 0 .06em; border-radius: 6px; font-size: .88em; line-height: 1.25; vertical-align: baseline; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .wait-panel { text-align: center; max-width: 700px; width: 100%; }
   .wait-title { font-size: 12px; letter-spacing: 3px; color: color-mix(in srgb, var(--foreground) 62%, var(--background)); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .dots { display: inline-flex; gap: 4px; }
@@ -499,7 +499,7 @@
   .sub-card.selected { outline: 3px solid #f2f2f2; outline-offset: 2px; border-color: #0a0a0a !important; }
   .winner-badge { background: #f2f2f2 !important; color: #0a0a0a !important; box-shadow: none !important; animation: none !important; }
   .winner-paper { border-color: #f2f2f2 !important; transform: none !important; animation: none !important; }
-  .worst-paper { border-color: #777 !important; border-style: dashed !important; }
+  .worst-paper { border-color: #777 !important; border-style: dashed !important; background: #dcdcdc !important; }
   .others .mini-paper { background: #d0d0d0 !important; color: #0a0a0a !important; transform: none !important; opacity: .85 !important; }
   .wait-chip { background: #161616 !important; border-color: #2b2b2b !important; }
   .wait-chip.done { border-color: #f2f2f2 !important; }
@@ -667,6 +667,7 @@
   body.light-mode .sub-card.selected { outline-color: #0a0a0a !important; border-color: #0a0a0a !important; }
   body.light-mode .winner-badge { background: #0a0a0a !important; color: #f7f7f5 !important; }
   body.light-mode .winner-paper { border-color: #0a0a0a !important; }
+  body.light-mode .worst-paper { border-color: #777 !important; background: #f3f3f0 !important; }
   body.light-mode .others .mini-paper { background: #e2e2de !important; color: #0a0a0a !important; }
   body.light-mode .wait-chip { background: #f7f7f5 !important; border-color: #d0d0d0 !important; }
   body.light-mode .wait-chip.done { border-color: #0a0a0a !important; }
@@ -763,7 +764,7 @@
   .answer-cards.multi .paper-card { width: clamp(76px, 6.4vw, 98px) !important; padding: 12px 7px 8px !important; }
   .answer-cards.multi .card-text { font-size: clamp(9px, .72vw, 12px) !important; }
   .answer-cards .win .paper-card, .answer-cards .reveal-card { width: clamp(96px, 8.4vw, 132px); }
-  .answer-owner { display: block; text-align: center; font-size: clamp(9px, .72vw, 11px); font-weight: 800; opacity: .7; margin-top: 2px; }
+  .answer-owner { display: block; flex: 0 0 100%; text-align: center; font-size: clamp(9px, .72vw, 11px); font-weight: 800; opacity: .7; margin-top: 2px; }
   .mini-submission { display: inline-flex; gap: 4px; align-items: center; }
   .mini-submission .mini-paper { margin: 0; }
   .phone-answer-cards { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
@@ -840,12 +841,13 @@
   .bc-text {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     font-size: clamp(11px, .98vw, 15px) !important;
-    line-height: 1.2 !important;
+    line-height: 1.28 !important;
     overflow-wrap: anywhere;
     padding: 2px 0;
   }
@@ -3969,10 +3971,11 @@ function renderBlackCard(black, opts = {}) {
     }
   }
   const pips = Array.from({ length: black.pick }, () => '<i class="pip"></i>').join('');
+  const footLabel = opts.fills ? 'RESPUESTA GANADORA' : `ELIGE ${black.pick} ${black.pick === 1 ? 'CARTA' : 'CARTAS'}`;
   return `<div class="black-card ${opts.small ? 'small' : ''}">
     <div class="bc-brand"><span>MALA LECHE</span><span>RONDA ${G.round}</span></div>
     <div class="bc-text"><span class="bc-body">${body}</span></div>
-    <div class="bc-foot"><span>ELIGE ${black.pick} ${black.pick === 1 ? 'CARTA' : 'CARTAS'}</span><span class="pips">${pips}</span></div>
+    <div class="bc-foot"><span>${footLabel}</span><span class="pips">${pips}</span></div>
   </div>`;
 }
 
@@ -4001,6 +4004,20 @@ function faceDownCards(players) {
   return `<div class="face-down-row ${players.length > 8 ? 'many' : ''}">${players.map(p => p.submitted
     ? `<div class="card-back"><span class="card-back-logo">ML</span><span class="card-back-name">${escapeHtml(p.name)}</span></div>`
     : `<div class="card-slot pending">${avatarHtml(p)}<span class="card-back-name">${escapeHtml(p.name)}</span></div>`).join('')}</div>`;
+}
+
+function fitBlackCards(root = document) {
+  root.querySelectorAll('.black-card .bc-text, .phone-card-prompt .prompt-text').forEach(el => {
+    el.style.removeProperty('font-size');
+    const body = el.querySelector('.bc-body');
+    if (!body) return;
+    let size = parseFloat(getComputedStyle(el).fontSize) || 12;
+    let guard = 0;
+    while (guard++ < 30 && size > 7 && (body.scrollHeight > el.clientHeight + 1 || body.scrollWidth > el.clientWidth + 1)) {
+      size -= 0.5;
+      el.style.setProperty('font-size', size + 'px', 'important');
+    }
+  });
 }
 
 function renderStage() {
@@ -4061,6 +4078,7 @@ function renderStage() {
       </div>
 `;
   }
+  fitBlackCards(table);
 }
 
 function updateHostJudgeSelection() {
@@ -4200,10 +4218,11 @@ function remoteBlackCard(black, round, opts = {}) {
     }
   }
   const pips = Array.from({ length: black.pick }, () => '<i class="pip"></i>').join('');
+  const footLabel = opts.fills ? 'RESPUESTA GANADORA' : `ELIGE ${black.pick} ${black.pick === 1 ? 'CARTA' : 'CARTAS'}`;
   return `<div class="black-card ${opts.small ? 'small' : ''}">
     <div class="bc-brand"><span>MALA LECHE</span><span>RONDA ${round || 0}</span></div>
     <div class="bc-text"><span class="bc-body">${body}</span></div>
-    <div class="bc-foot"><span>ELIGE ${black.pick} ${black.pick === 1 ? 'CARTA' : 'CARTAS'}</span><span class="pips">${pips}</span></div>
+    <div class="bc-foot"><span>${footLabel}</span><span class="pips">${pips}</span></div>
   </div>`;
 }
 
@@ -4475,6 +4494,7 @@ function renderPhone() {
   if (scroller) scroller.scrollTop = prevScroll;
   const stageEl = root.querySelector('.remote-stage');
   if (stageEl) stageEl.scrollTop = prevStageScroll;
+  fitBlackCards(root);
   updatePhoneSubmitButton(me);
 }
 
@@ -4800,6 +4820,7 @@ function resized() {
   camera.fov = 48;
   camera.position.z = aspect < 1.25 ? 23 : 16;
   camera.updateProjectionMatrix();
+  fitBlackCards();
 }
 
 function draw(dt) {
