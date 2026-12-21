@@ -565,6 +565,9 @@
   }
   #toast { background: #f2f2f2 !important; color: #0a0a0a !important; box-shadow: none !important; border-radius: 6px !important; }
   .player-card, .paper-card, .black-card, .winner-badge, .sent-card, .dots i { animation: none !important; }
+  .hint, .dim, .tagline, .mode-kicker, .btn-sub, #over-best, .table-head, .remote-stage-head, .player-card .p-sub { display: none !important; }
+  .lobby-foot { align-items: stretch !important; }
+  #lobby-view .set-picker { display: none !important; }
   @keyframes cardDrop { from { opacity: 0; } to { opacity: 1; } }
   @keyframes popIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
@@ -578,13 +581,10 @@
 <div id="hud"><span id="score">0</span><span class="dim">BEST <span id="best">—</span></span></div>
 
 <div id="title" class="screen show"><div>
-  <div class="kicker">PARTY GAME · TV + MÓVILES · 3–16 JUGADORES</div>
   <h1>MALA<br><span>LECHE</span></h1>
-  <p class="tagline">El juego de cartas donde la peor respuesta gana.<br>La TV pone la pregunta. Tu móvil o navegador, la maldad.</p>
-  <div class="mode-kicker">ELIGE MODO AL CREAR LA SALA</div>
   <div class="title-actions">
-    <button class="btn primary choice" id="create-btn">SALA LOCAL<span class="btn-sub">Móviles en la sala · ven solo su mano</span></button>
-    <button class="btn choice remote" id="create-remote-btn">SALA REMOTA<span class="btn-sub">Cada jugador en su navegador · pantalla + mano</span></button>
+    <button class="btn primary choice" id="create-btn">SALA LOCAL</button>
+    <button class="btn choice remote" id="create-remote-btn">SALA REMOTA</button>
   </div>
   <div class="title-actions">
     <div class="join-inline">
@@ -593,15 +593,15 @@
     </div>
     <button class="btn small" id="title-cards-btn">MIS CARTAS</button>
   </div>
-  <p class="hint"><span class="key">Space</span> sala local · <span class="key">← ↑ ↓ →</span> mover · <span class="key">Enter</span> elegir · <span class="key">?</span> controles · <span class="key">M</span> música/sonido · cada jugador entra con el QR o código desde su navegador</p>
 </div></div>
 
 <div id="paused" class="screen"><div>
   <h1>EN PAUSA</h1>
-  <p>Pulsa <span class="key">Esc</span> para continuar</p>
-  <p class="leave">Pulsa <span class="key">Q</span> para volver a Game Vibes</p>
-  <p><button class="btn danger cancel-game-btn" id="pause-cancel-btn">CANCELAR PARTIDA</button></p>
-  <p class="hint small">Pulsa <span class="key">C</span> o el botón dos veces para confirmar</p>
+  <div class="over-actions">
+    <button class="btn primary" id="pause-resume-btn">CONTINUAR</button>
+    <button class="btn danger cancel-game-btn" id="pause-cancel-btn">CANCELAR PARTIDA</button>
+    <button class="btn leave" id="pause-leave-btn">VOLVER A GAME VIBES</button>
+  </div>
 </div></div>
 
 <div id="over" class="screen"><div>
@@ -614,44 +614,25 @@
     <button class="btn primary" id="rematch-btn">REVANCHA</button>
     <button class="btn" id="new-room-btn">NUEVA SALA</button>
   </div>
-  <p class="hint">Space: nueva sala · Esc: volver a Game Vibes</p>
 </div></div>
 
 <div id="help" class="screen"><div>
-  <h1>CONTROLES</h1>
-  <table>
-    <tr><td class="key">Space</td><td>Crear sala local · añadir bot · empezar · saltar</td></tr>
-    <tr><td class="key">Votación</td><td>Cada jugador vota la mejor y la peor respuesta desde su móvil o navegador</td></tr>
-    <tr><td class="key">↑ ↓ ← → / D-pad</td><td>Mover el foco por botones y cartas (mando TV)</td></tr>
-    <tr><td class="key">Enter / OK</td><td>Pulsar el botón seleccionado</td></tr>
-    <tr><td class="key">Esc / P</td><td>Pausa, reanudar, volver a la lista</td></tr>
-    <tr><td class="key">Q</td><td>Volver a Game Vibes</td></tr>
-    <tr><td class="key">M</td><td>Música y sonido on / off</td></tr>
-    <tr><td class="key">C</td><td>Cancelar la partida en curso (dos pulsaciones)</td></tr>
-    <tr><td class="key">?</td><td>Esta ayuda</td></tr>
-  </table>
-  <p class="dim">En sala local cada jugador ve su mano en el móvil; en sala remota ve la pantalla principal + su mano en su navegador.</p>
-  <p class="dim">Dinero: cada jugador parte con $10.000. Mulligan cuesta $1.000 (en cualquier momento). Respuesta extra cuesta $1.000. La mejor respuesta se lleva el pozo; la peor paga $1.000. La partida acaba cuando a alguien se le acaba el dinero y gana quien más conserve.</p>
-  <p class="dim">Mazo base: Chile. Puedes añadir tus propias frases y respuestas con el botón MIS CARTAS; se guardan en este navegador y se suman al mazo.</p>
-  <p class="dim">Pulsa cualquier tecla para cerrar</p>
+  <h1>MALA LECHE</h1>
 </div></div>
 
 <div id="cards-editor" class="screen"><div>
   <h1>MIS CARTAS</h1>
-  <p class="hint center">Agrega tus propias frases negras y respuestas blancas. Se guardan en este navegador y se suman al mazo Chile.</p>
   <div class="cards-editor-grid">
     <section>
       <div class="kicker">NUEVA FRASE (NEGRA)</div>
-      <textarea id="new-black-input" class="editor-input" rows="2" placeholder="Ej: Mi abuela me dijo que ____." aria-label="Nueva frase negra"></textarea>
-      <p class="hint small">Usa ____ para cada espacio (1 a 4 espacios).</p>
+      <textarea id="new-black-input" class="editor-input" rows="2" placeholder="____" aria-label="Nueva frase negra"></textarea>
       <button class="btn small primary" id="add-black-btn">AÑADIR FRASE</button>
       <div class="kicker" style="margin-top:8px">FRASES PERSONALIZADAS <span id="custom-black-count">0</span></div>
       <div id="custom-black-list" class="custom-list"></div>
     </section>
     <section>
       <div class="kicker">NUEVAS RESPUESTAS (BLANCAS)</div>
-      <textarea id="new-white-input" class="editor-input" rows="4" placeholder="Una respuesta por línea..." aria-label="Nuevas respuestas blancas"></textarea>
-      <p class="hint small">Escribe una respuesta por línea.</p>
+      <textarea id="new-white-input" class="editor-input" rows="4" placeholder="" aria-label="Nuevas respuestas blancas"></textarea>
       <button class="btn small primary" id="add-white-btn">AÑADIR RESPUESTAS</button>
       <div class="kicker" style="margin-top:8px">RESPUESTAS PERSONALIZADAS <span id="custom-white-count">0</span></div>
       <div id="custom-white-list" class="custom-list"></div>
@@ -663,7 +644,6 @@
 <main id="tv" class="view">
   <section id="lobby-view" class="tv-lobby hidden">
     <div class="lobby-left">
-      <div class="kicker">SALA DE ESPERA</div>
       <div class="room-line">CÓDIGO <span id="room-code" class="room-code">----</span> <span id="room-mode-tag" class="tag">LOCAL</span></div>
       <div class="qr-wrap"><canvas id="qr-canvas"></canvas></div>
       <div class="join-url" id="join-url"></div>
@@ -671,13 +651,11 @@
         <button class="btn small" id="copy-url-btn">COPIAR ENLACE</button>
         <a class="btn small" id="open-phone-link" target="_blank" rel="noopener">ABRIR MÓVIL ↗</a>
       </div>
-      <p class="hint small" id="lan-hint">Escanea el QR o abre el enlace en el navegador de cada jugador para entrar.</p>
     </div>
     <div class="lobby-right">
       <div class="lobby-head">
         <div>
           <div class="kicker">JUGADORES <span id="player-count">0</span>/<span id="player-max">16</span></div>
-          <h2>¿Quién se atreve?</h2>
         </div>
         <div class="lobby-btns">
           <button class="btn small" id="open-cards-btn">MIS CARTAS</button>
@@ -686,15 +664,8 @@
         </div>
       </div>
       <div id="lobby-players" class="player-grid"></div>
-      <div class="set-picker">
-        <div class="lobby-set-head"><span class="kicker">MAZO DE CARTAS</span><span class="tag" id="lobby-set-name">CHILE</span></div>
-        <div class="set-buttons" id="set-buttons" role="group" aria-label="Mazo de cartas"></div>
-        <p class="hint small" id="lobby-set-desc"></p>
-      </div>
       <div class="lobby-foot">
-        <p class="hint">Mínimo 3 jugadores · hasta 16 · cada jugador empieza con <b>$10.000</b> · gana quien conserve más dinero cuando a alguien se le acabe.</p>
         <button class="btn primary big" id="start-game-btn" disabled>EMPEZAR PARTIDA</button>
-        <p class="hint small"><span class="key">Space</span> añade bots si faltan y empieza con 3+ jugadores</p>
       </div>
     </div>
   </section>
@@ -703,7 +674,6 @@
     <header class="tv-top">
       <div class="pill">SALA <b id="stage-room">----</b> <span id="stage-mode" class="tag">LOCAL</span></div>
       <div class="tv-progress">RONDA <b id="stage-round">1</b> <span class="dim">·</span> POZO <b id="stage-pot">$0</b></div>
-      <div class="pill">MAZO <b id="stage-set">CHILE</b></div>
       <div class="pill">JUEZ <b id="stage-judge">—</b></div>
       <button class="btn small danger cancel-game-btn" id="cancel-game-btn">CANCELAR PARTIDA</button>
     </header>
@@ -3259,7 +3229,7 @@ function requestCancel() {
   }
   _cancelArmedAt = now;
   syncCancelButtons();
-  toast('Pulsa otra vez para cancelar la partida');
+  toast('CONFIRMA OTRA VEZ');
   clearTimeout(_cancelTimer);
   _cancelTimer = setTimeout(() => { _cancelArmedAt = 0; syncCancelButtons(); }, 3000);
 }
@@ -3537,19 +3507,19 @@ function renderStage() {
           <div class="winner-badge">+${formatMoney(res.potWon || 0)} PARA ${escapeHtml(res.winnerName)}</div>
         </div>
         <div class="win-side">
-          <div class="kicker">MEJOR RESPUESTA · LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
+          <div class="kicker">MEJOR RESPUESTA</div>
           <div class="paper-card winner-paper">
             <span class="card-text">${renderSubmissionText(res.cards)}</span>
             <span class="winner-name">— ${escapeHtml(res.winnerName)}</span>
           </div>
-          ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA · PAGA ${formatMoney(res.worstPenalty || WORST_PENALTY)}</div>
+          ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA</div>
           <div class="paper-card worst-paper">
             <span class="card-text">${renderSubmissionText(res.worstCards || [])}</span>
             <span class="winner-name">— ${escapeHtml(res.worstName)}</span>
           </div>` : ''}
         </div>
       </div>
-      <p class="hint center">Pozo repartido · siguiente ronda en unos segundos · Space para continuar</p>`;
+`;
   }
 }
 
@@ -3670,7 +3640,7 @@ function phoneBlackPrompt(black, meta) {
   const pips = Array.from({ length: black.pick }, () => '<i class="pip"></i>').join('');
   return `<div class="phone-card-prompt">
     <div class="prompt-text">${body}</div>
-    <div class="prompt-meta"><span>${escapeHtml(meta || '')}</span><span class="pips">${pips}</span></div>
+    <div class="prompt-meta"><span></span><span class="pips">${pips}</span></div>
   </div>`;
 }
 
@@ -3755,9 +3725,9 @@ function renderRemoteStage(st, me, judge, isJudge) {
           <div class="winner-badge">+${formatMoney(res.potWon || 0)} PARA ${escapeHtml(res.winnerName)}</div>
         </div>
         <div class="win-side">
-          <div class="kicker">MEJOR RESPUESTA · LA MESA VOTÓ${res.votes ? ` · ${res.votes} VOTO${res.votes === 1 ? '' : 'S'}` : ''}</div>
+          <div class="kicker">MEJOR RESPUESTA</div>
           <div class="paper-card winner-paper"><span class="card-text">${renderSubmissionText(res.cards)}</span><span class="winner-name">— ${escapeHtml(res.winnerName)}</span></div>
-          ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA · PAGA ${formatMoney(res.worstPenalty || WORST_PENALTY)}</div>
+          ${res.worstName ? `<div class="kicker" style="margin-top:6px">PEOR RESPUESTA</div>
           <div class="paper-card worst-paper"><span class="card-text">${renderSubmissionText(res.worstCards || [])}</span><span class="winner-name">— ${escapeHtml(res.worstName)}</span></div>` : ''}
         </div>
       </div>
@@ -3799,7 +3769,7 @@ function renderPhone() {
     html = `<div class="waiting-big" style="flex:1;justify-content:center">
       <div class="kicker">SALA <span style="color:var(--accent)">${escapeHtml(P.room)}</span></div>
       <div class="spinner"></div>
-      <p style="font-weight:700;margin:0">Conectando con la TV…</p>
+      <p style="font-weight:700;margin:0">CONECTANDO</p>
       <p class="hint" style="max-width:300px">${P.timeout ? 'No encuentro la TV. Comprueba que el lobby sigue abierto en la TV y que hay conexión a internet.' : 'Mantén esta pestaña abierta en tu móvil.'}</p>
       <p class="hint" style="max-width:300px;font-size:11px">${P.relay === 'online' ? 'Relay online conectado · buscando la sala…' : P.relay === 'offline' ? 'Sin conexión al relay online; reintentando…' : 'Conectando al relay online…'}</p>
     </div>`;
@@ -3820,8 +3790,7 @@ function renderPhone() {
     } else {
       html = `<div class="phone-panel" style="margin-top:10vh">
         <div class="kicker">SALA <span style="color:var(--accent)">${escapeHtml(P.room)}</span></div>
-        <h2>Entra en la partida</h2>
-        <p>Escribe tu nombre para recibir tu mano de cartas.</p>
+        <h2>ENTRAR</h2>
         <input id="phone-name" class="phone-input" maxlength="16" placeholder="Tu nombre" value="${escapeHtml(P.draftName || '')}" autocomplete="nickname" autocapitalize="words">
         ${P.reject ? `<p style="color:var(--red);font-weight:700">${escapeHtml(P.reject)}</p>` : ''}
         <button class="btn primary big" data-act="join" style="width:100%">ENTRAR</button>
@@ -3841,7 +3810,7 @@ function renderPhone() {
   const canMulligan = me.money >= MULLIGAN_COST && ['submit', 'judge', 'reveal'].includes(st.phase);
   const header = `<div class="phone-head">
     <div class="p-room">SALA <b>${escapeHtml(st.room)}</b></div>
-    <div class="p-score">${isRemoteView ? 'REMOTO' : 'LOCAL'} · RONDA ${st.round || 0} · <b>${formatMoney(me.money)}</b> · POZO <b>${formatMoney(st.pot || 0)}</b></div>
+    <div class="p-score">RONDA ${st.round || 0} · <b>${formatMoney(me.money)}</b> · POZO <b>${formatMoney(st.pot || 0)}</b></div>
     <button class="btn small mulligan-btn" data-act="mulligan" ${canMulligan ? '' : 'disabled'}>MULLIGAN · ${formatMoney(MULLIGAN_COST)}</button>
   </div>`;
   let body = '';
@@ -3850,18 +3819,14 @@ function renderPhone() {
     body = `<div class="phone-scroll"><div class="phone-panel" style="margin-top:10px">
       ${avatarHtml(me, 'lg')}
       <h2>${escapeHtml(me.name)}</h2>
-      <p>Estás dentro. La partida empieza cuando el anfitrión pulse empezar.</p>
-      <p class="hint">${st.players.length} jugador${st.players.length === 1 ? '' : 'es'} en la sala · empiezas con ${formatMoney(START_MONEY)} · gana quien conserve más cuando a alguien se le acabe · mazo <b>${escapeHtml(CARD_SETS[normalizeSetId(st.setId)].name)}</b></p>
     </div></div>`;
   } else if (st.phase === 'submit') {
     if (isJudge) {
       body = `<div class="phone-scroll">
         ${phoneBlackPrompt(st.black, 'PREGUNTA DE LA RONDA')}
         <div class="phone-panel">
-          <div class="kicker">ERES EL JUEZ</div>
-          <h2>Los demás están respondiendo</h2>
-          <p>Cuando terminen todas las respuestas se revelarán las cartas juntas y todos votarán la ganadora desde su móvil o navegador.</p>
-          <p class="hint">${st.players.filter(p => p.submitted).length}/${st.players.length - 1} respuestas recibidas</p>
+          <div class="kicker">JUEZ</div>
+          <h2>${st.players.filter(p => p.submitted).length}/${st.players.length - 1}</h2>
         </div>
       </div>`;
     } else if (me.submitted) {
@@ -3871,9 +3836,9 @@ function renderPhone() {
         ${phoneBlackPrompt(st.black, 'TU RESPUESTA')}
         <div class="phone-panel">
           <div class="kicker">CARTA ENVIADA</div>
-          <h2>Buena maldad</h2>
+          <h2>ENVIADA</h2>
           <div class="sent-card">${me.submitted.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
-          <p>Mira la pantalla principal. Esperando respuestas: <b>${sent}/${others.length}</b></p>
+          <p class="payout-line">${sent}/${others.length}</p>
           <div class="spinner" style="margin:14px auto 0"></div>
         </div>
       </div>`;
@@ -3920,9 +3885,9 @@ function renderPhone() {
     }).join('')}</div>`;
     body = `<div class="phone-scroll">
       ${phoneBlackPrompt(st.black, (myBest && myWorst) ? 'VOTOS ENVIADOS' : 'MEJOR Y PEOR RESPUESTA')}
-      <div class="vote-section-title">Mejor respuesta · se lleva el pozo (${formatMoney(st.pot || 0)})</div>
+      <div class="vote-section-title">MEJOR · POZO ${formatMoney(st.pot || 0)}</div>
       ${voteList('best', myBest, myWorst)}
-      <div class="vote-section-title worst">Peor respuesta · paga ${formatMoney(WORST_PENALTY)}</div>
+      <div class="vote-section-title worst">PEOR · PAGA ${formatMoney(WORST_PENALTY)}</div>
       ${voteList('worst', myWorst, myBest)}
       ${myBest && myWorst
         ? `<p class="hint" style="text-align:center">${st.votes?.[me.id]?.best && st.votes?.[me.id]?.worst ? 'Votos registrados' : 'Enviando votos…'} · Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length}</p>`
@@ -3939,7 +3904,7 @@ function renderPhone() {
         <h2>${won ? '¡HAS GANADO ' + formatMoney(res.potWon || 0) + '!' : 'Gana ' + escapeHtml(res.winnerName)}</h2>
         <div class="sent-card">${res.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
         <p class="payout-line">+${formatMoney(res.potWon || 0)} para ${escapeHtml(res.winnerName)}${res.worstName ? ` · ${escapeHtml(res.worstName)} paga ${formatMoney(res.worstPenalty || WORST_PENALTY)}` : ''}</p>
-        ${res.worstName ? `<div class="kicker" style="margin-top:8px">PEOR RESPUESTA</div><div class="sent-card">${(res.worstTexts || []).map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div><p>${worstMe ? 'Te tocó pagar la peor.' : `${escapeHtml(res.worstName)} pagó la peor.`} Siguiente ronda en unos segundos…</p>` : '<p>Siguiente ronda en unos segundos…</p>'}
+        ${res.worstName ? `<div class="kicker" style="margin-top:8px">PEOR RESPUESTA</div><div class="sent-card">${(res.worstTexts || []).map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div><p>${worstMe ? 'PAGAS LA PEOR' : `PAGA ${escapeHtml(res.worstName)}`}</p>` : ''}
       </div>
     </div>`;
   } else if (st.phase === 'over') {
@@ -3955,7 +3920,6 @@ function renderPhone() {
           <span class="pts">${formatMoney(p.money ?? 0)}</span>
         </div>`).join('')}
       </div>
-      <p>Mira la pantalla principal para la revancha o para abrir una sala nueva.</p>
     </div></div>`;
   } else {
     body = '<div class="phone-scroll"><div class="phone-panel"><p>Esperando a la TV…</p></div></div>';
@@ -4455,6 +4419,8 @@ $('lobby-view').addEventListener('click', event => {
 });
 $('cancel-game-btn').addEventListener('click', () => requestCancel());
 $('pause-cancel-btn').addEventListener('click', () => requestCancel());
+$('pause-resume-btn').addEventListener('click', () => show('playing'));
+$('pause-leave-btn').addEventListener('click', () => { if (history.length > 1) history.back(); });
 $('start-game-btn').addEventListener('click', () => startGame());
 $('close-lobby-btn').addEventListener('click', () => closeLobby());
 $('copy-url-btn').addEventListener('click', async () => {
