@@ -977,6 +977,41 @@
   body.light-mode .remote-score.judge { border-color: #0a0a0a !important; }
   body.light-mode .remote-hand-head .p-score { color: #555 !important; }
   body.light-mode .remote-hand-head .p-score b { color: #0a0a0a !important; }
+
+  /* ============================================================
+     LEYENDA BOTONES DE COLORES DEL CONTROL REMOTO
+     ============================================================ */
+  #color-legend {
+    position: fixed;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 14px;
+    max-width: calc(100vw - 24px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #2b2b2b;
+    background: rgba(16, 16, 16, .94);
+    color: #bdbdbd;
+    font-size: clamp(9px, .75vw, 12px);
+    letter-spacing: .6px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; border: 1px solid rgba(255,255,255,.25); }
+  .legend-dot.red { background: #e53935; }
+  .legend-dot.green { background: #43a047; }
+  .legend-dot.yellow { background: #fdd835; }
+  .legend-dot.blue { background: #1e88e5; }
+  body.light-mode #color-legend { background: rgba(255,255,255,.95); border-color: #d0d0d0; color: #444; }
+  body.light-mode .legend-dot { border-color: rgba(0,0,0,.2); }
+  body.client-mode #color-legend { display: none !important; }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. three.min.js sits
      beside the game, since a page opened from a file can load a script next to
@@ -1097,6 +1132,12 @@
 
 <section id="phone" class="view"><div id="phone-inner"></div></section>
 <div id="toast"></div>
+<div id="color-legend" aria-label="Botones de colores del control remoto">
+  <span class="legend-item"><i class="legend-dot red"></i>ROJO · EMPEZAR/SEGUIR</span>
+  <span class="legend-item"><i class="legend-dot green"></i>VERDE · + BOT</span>
+  <span class="legend-item"><i class="legend-dot yellow"></i>AMARILLO · TEMA</span>
+  <span class="legend-item"><i class="legend-dot blue"></i>AZUL · CARTAS</span>
+</div>
 
 <script>
 /* QR Code Generator for JavaScript (c) 2009 Kazuhiko Arase — MIT — qrcode-generator 1.4.4 */
@@ -4001,6 +4042,7 @@ let clientBus = null;
 
 function startClient(room) {
   mode = 'client';
+  document.body.classList.add('client-mode');
   P = {
     room,
     id: sessionStorage.getItem('mala-leche:id') || makeId(),
