@@ -1012,6 +1012,19 @@
   body.light-mode #color-legend { background: rgba(255,255,255,.95); border-color: #d0d0d0; color: #444; }
   body.light-mode .legend-dot { border-color: rgba(0,0,0,.2); }
   body.client-mode #color-legend { display: none !important; }
+
+  /* Leyenda contextual: vive dentro de la pantalla activa */
+  #color-legend {
+    position: static !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    z-index: auto !important;
+    margin: 12px auto 0 !important;
+    max-width: 100% !important;
+  }
+  #stage-view > #color-legend { flex: 0 0 auto; margin: 8px auto 0 !important; }
+  #lobby-view .lobby-foot #color-legend { margin: 2px auto 0 !important; }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. three.min.js sits
      beside the game, since a page opened from a file can load a script next to
@@ -2893,6 +2906,7 @@ function openCardsEditor() {
   if (!el) return;
   el.classList.add('show');
   renderCardsEditor();
+  updateColorLegend();
   setTimeout(() => { try { $('new-black-input')?.focus(); } catch {} }, 40);
 }
 
@@ -2901,6 +2915,7 @@ function closeCardsEditor() {
   if (!el) return;
   el.classList.remove('show');
   if (mode === 'host' && G && G.phase === 'lobby') renderHost();
+  updateColorLegend();
 }
 
 rebuildCustomSet();
@@ -3817,6 +3832,7 @@ function renderHost() {
     $('stage-view').classList.add('hidden');
     setView('phone');
     renderPhone();
+    updateColorLegend();
     return;
   }
   setView('tv');
@@ -3825,6 +3841,7 @@ function renderHost() {
   $('stage-view').classList.toggle('hidden', lobby);
   score = Math.max(0, Math.round(G.round || 0));
   if (lobby) renderLobby(); else renderStage();
+  updateColorLegend();
 }
 
 function renderLobby() {
@@ -5006,6 +5023,45 @@ $('phone').addEventListener('keydown', event => {
   }
 });
 
+
+function updateColorLegend() {
+  const el = $("color-legend");
+  if (!el) return;
+  const editorOpen = $("cards-editor")?.classList.contains("show");
+  let items = [];
+  let parent = null;
+  if (editorOpen) {
+    items = [["red", "ROJO · CERRAR"], ["yellow", "AMARILLO · TEMA"]];
+    parent = $("cards-editor")?.firstElementChild;
+  } else if (state === "title") {
+    items = [["red", "ROJO · PARTY"], ["green", "VERDE · VIRTUAL"], ["yellow", "AMARILLO · TEMA"], ["blue", "AZUL · CARTAS"]];
+    parent = $("title")?.firstElementChild;
+  } else if (state === "paused") {
+    items = [["red", "ROJO · CONTINUAR"], ["yellow", "AMARILLO · TEMA"], ["blue", "AZUL · CARTAS"]];
+    parent = $("paused")?.firstElementChild;
+  } else if (state === "over" || state === "won") {
+    items = [["red", "ROJO · REVANCHA"], ["green", "VERDE · NUEVA SALA"], ["yellow", "AMARILLO · TEMA"], ["blue", "AZUL · CARTAS"]];
+    parent = $("over")?.firstElementChild;
+  } else if (state === "help") {
+    items = [["yellow", "AMARILLO · TEMA"]];
+    parent = $("help")?.firstElementChild;
+  } else if (state === "playing" && mode === "host" && G) {
+    if (G.phase === "lobby") {
+      items = [["red", G.players.length >= 3 ? "ROJO · EMPEZAR" : "ROJO · + BOT"], ["green", "VERDE · + BOT"], ["yellow", "AMARILLO · TEMA"], ["blue", "AZUL · CARTAS"]];
+      parent = document.querySelector("#lobby-view .lobby-foot");
+    } else if (G.roomMode === "remote") {
+      items = [];
+    } else {
+      items = [["red", "ROJO · PAUSA"], ["yellow", "AMARILLO · TEMA"], ["blue", "AZUL · CARTAS"]];
+      parent = $("stage-view");
+    }
+  }
+  if (!parent || !items.length) { el.style.display = "none"; return; }
+  el.innerHTML = items.map(([c, t]) => `<span class="legend-item"><i class="legend-dot ${c}"></i>${t}</span>`).join("");
+  el.style.display = "flex";
+  if (el.parentElement !== parent) parent.appendChild(el);
+}
+
 // Botones de colores del control remoto de TV (Party): rojo=acción, verde=bot, amarillo=tema, azul=cartas.
 function tvColorOf(event) {
   const kc = event.keyCode || event.which;
@@ -5029,7 +5085,7 @@ function handleTvColor(event) {
   if (color === "yellow") { toggleLightMode(); return; }
   if (color === "blue") {
     if (editorOpen) closeCardsEditor();
-    else if (mode === "host" && (state === "title" || state === "paused" || state === "over" || state === "won" || (state === "playing" && G && G.phase === "lobby"))) openCardsEditor();
+    else if (mode === "host" && (state === "title" || state === "paused" || state === "over" || state === "won" || state === "playing")) openCardsEditor();
     return;
   }
   if (editorOpen) { if (color === "red") closeCardsEditor(); return; }
@@ -5066,6 +5122,7 @@ $('best').textContent = best === null ? '—' : formatScore(best);
 function show(next) {
   state = next;
   for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+  if (typeof updateColorLegend === 'function') updateColorLegend();
 }
 
 function startRound() {
@@ -5140,6 +5197,7 @@ function frame() {
 
 build();
 applyLightMode(_lightMode, false);
+updateColorLegend();
 if (typeof resized === 'function') resized();
 reset();
 renderer.setAnimationLoop(frame);
