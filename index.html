@@ -568,6 +568,43 @@
   .hint, .dim, .tagline, .mode-kicker, .btn-sub, #over-best, .table-head, .remote-stage-head, .player-card .p-sub { display: none !important; }
   .lobby-foot { align-items: stretch !important; }
   #lobby-view .set-picker { display: none !important; }
+  #title .title-menu {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    gap: 10px !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    margin: 0 auto !important;
+  }
+  #title .title-menu > * { width: 100% !important; min-height: 54px !important; height: 54px !important; margin: 0 !important; }
+  #title .title-menu .btn {
+    width: 100% !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    padding: 0 14px !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    background: transparent !important;
+    color: #f2f2f2 !important;
+    border: 1px solid #f2f2f2 !important;
+    border-radius: 8px !important;
+  }
+  #title .title-menu .btn:hover { background: #f2f2f2 !important; color: #0a0a0a !important; }
+  #title .title-menu .join-inline { display: flex !important; align-items: stretch !important; padding: 4px !important; gap: 5px !important; border: 1px solid #f2f2f2 !important; border-radius: 8px !important; background: transparent !important; }
+  #title .title-menu .join-inline input {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    padding: 0 6px !important;
+    font-size: 14px !important;
+    letter-spacing: 1px !important;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 5px !important;
+  }
+  #title .title-menu .join-inline .btn { flex: 0 0 auto !important; width: auto !important; min-width: 86px !important; height: 100% !important; min-height: 0 !important; padding: 0 10px !important; border: none !important; background: #f2f2f2 !important; color: #0a0a0a !important; }
+  #title .title-menu .join-inline .btn:hover { background: #d8d8d8 !important; }
   @keyframes cardDrop { from { opacity: 0; } to { opacity: 1; } }
   @keyframes popIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
@@ -582,16 +619,14 @@
 
 <div id="title" class="screen show"><div>
   <h1>MALA<br><span>LECHE</span></h1>
-  <div class="title-actions">
-    <button class="btn primary choice" id="create-btn">SALA LOCAL</button>
-    <button class="btn choice remote" id="create-remote-btn">SALA REMOTA</button>
-  </div>
-  <div class="title-actions">
+  <div class="title-actions title-menu">
+    <button class="btn" id="create-btn">LOCAL</button>
+    <button class="btn" id="create-remote-btn">REMOTA</button>
     <div class="join-inline">
       <input id="join-code-input" maxlength="4" placeholder="CÓDIGO" autocomplete="off" spellcheck="false" aria-label="Código de sala">
       <button class="btn" id="join-code-btn">UNIRSE</button>
     </div>
-    <button class="btn small" id="title-cards-btn">MIS CARTAS</button>
+    <button class="btn" id="title-cards-btn">CARTAS</button>
   </div>
 </div></div>
 
