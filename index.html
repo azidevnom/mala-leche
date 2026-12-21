@@ -607,6 +607,95 @@
   #title .title-menu .join-inline .btn:hover { background: #d8d8d8 !important; }
   @keyframes cardDrop { from { opacity: 0; } to { opacity: 1; } }
   @keyframes popIn { from { opacity: 0; } to { opacity: 1; } }
+  #title .title-menu .theme-toggle { grid-column: 1 / -1; }
+
+  /* ============================================================
+     MODO CLARO — misma interfaz monocroma en blanco y negro
+     ============================================================ */
+  html.light-mode { background: #f4f4f2 !important; }
+  body.light-mode {
+    --background: #f4f4f2;
+    --foreground: #0a0a0a;
+    --accent: #0a0a0a;
+    --muted: #8a8a8a;
+    --red: #0a0a0a; --green: #0a0a0a; --yellow: #0a0a0a; --blue: #0a0a0a;
+    --magenta: #0a0a0a; --cyan: #0a0a0a; --orange: #0a0a0a;
+    --paper-bg: #ffffff; --paper-fg: #0a0a0a;
+    --ink-bg: #0a0a0a; --ink-fg: #f7f7f5;
+    --panel-bg: #ffffff; --line: #d0d0d0;
+    background: #f4f4f2 !important;
+    color: #0a0a0a !important;
+  }
+  body.light-mode > canvas { opacity: .10; filter: grayscale(1); }
+  body.light-mode .screen { background: rgba(244, 244, 242, .94) !important; }
+  body.light-mode .screen > div { background: #ffffff !important; border-color: #d0d0d0 !important; }
+  body.light-mode #title { background: rgba(244, 244, 242, .85) !important; }
+  body.light-mode #title > div { background: transparent !important; }
+  body.light-mode #title h1, body.light-mode #title h1 span, body.light-mode .screen h1 { color: #0a0a0a !important; }
+  body.light-mode .kicker { color: #666 !important; }
+  body.light-mode .btn { color: #0a0a0a !important; border-color: #0a0a0a !important; background: transparent !important; }
+  body.light-mode .btn:hover:not(:disabled) { background: #0a0a0a !important; color: #f7f7f5 !important; border-color: #0a0a0a !important; }
+  body.light-mode .btn.primary { background: #0a0a0a !important; color: #f7f7f5 !important; border-color: #0a0a0a !important; }
+  body.light-mode .btn.primary:hover:not(:disabled) { background: #333 !important; border-color: #333 !important; }
+  body.light-mode .btn.danger { color: #0a0a0a !important; border-color: #777 !important; }
+  body.light-mode .btn.armed { background: #0a0a0a !important; color: #f7f7f5 !important; border-color: #0a0a0a !important; }
+  body.light-mode #title .title-menu .btn { color: #0a0a0a !important; border-color: #0a0a0a !important; background: transparent !important; }
+  body.light-mode #title .title-menu .btn:hover { background: #0a0a0a !important; color: #f7f7f5 !important; }
+  body.light-mode #title .title-menu .join-inline { border-color: #0a0a0a !important; background: transparent !important; }
+  body.light-mode #title .title-menu .join-inline input { color: #0a0a0a !important; background: transparent !important; }
+  body.light-mode #title .title-menu .join-inline .btn { background: #0a0a0a !important; color: #f7f7f5 !important; }
+  body.light-mode #title .title-menu .join-inline .btn:hover { background: #333 !important; }
+  body.light-mode .join-inline { background: #ffffff !important; border-color: #d0d0d0 !important; }
+  body.light-mode .join-inline input, body.light-mode .editor-input { background: #ffffff !important; color: #0a0a0a !important; border-color: #c8c8c8 !important; }
+  body.light-mode .join-inline input:focus, body.light-mode .editor-input:focus { border-color: #0a0a0a !important; }
+  body.light-mode .tag { border-color: #888 !important; color: #333 !important; }
+  body.light-mode .lobby-left, body.light-mode .lobby-right, body.light-mode .scoreboard, body.light-mode .table-area { background: #ffffff !important; border-color: #d0d0d0 !important; }
+  body.light-mode .qr-wrap { background: #ffffff !important; }
+  body.light-mode .room-code { color: #0a0a0a !important; }
+  body.light-mode .join-url { background: #f7f7f5 !important; border-color: #d0d0d0 !important; color: #444 !important; }
+  body.light-mode .player-card, body.light-mode .score-row, body.light-mode .rank-row, body.light-mode .phone-rank-row, body.light-mode .custom-item, body.light-mode .remote-score { background: #f7f7f5 !important; border-color: #d0d0d0 !important; color: #0a0a0a !important; }
+  body.light-mode .player-card .p-name, body.light-mode .score-row .score-name, body.light-mode .rank-row .rank-name { color: #0a0a0a !important; }
+  body.light-mode .score-row.judge, body.light-mode .score-row.won, body.light-mode .rank-row.first { background: #e8e8e4 !important; border-color: #0a0a0a !important; }
+  body.light-mode .score-row.judge::after { color: #0a0a0a !important; }
+  body.light-mode .score-row .score-pts, body.light-mode .rank-row .rank-pts, body.light-mode .phone-rank-row .pts, body.light-mode .rank-row .rank-pos { color: #0a0a0a !important; }
+  body.light-mode .pill, body.light-mode .tv-progress { background: #ffffff !important; border-color: #d0d0d0 !important; color: #333 !important; }
+  body.light-mode .pill b, body.light-mode .tv-progress b { color: #0a0a0a !important; }
+  body.light-mode .paper-card { background: #ffffff !important; color: #0a0a0a !important; border-color: #0a0a0a !important; }
+  body.light-mode .paper-card .card-text { color: #0a0a0a !important; }
+  body.light-mode .paper-card .sub-letter { background: #0a0a0a !important; color: #f7f7f5 !important; }
+  body.light-mode .sub-card.selected { outline-color: #0a0a0a !important; border-color: #0a0a0a !important; }
+  body.light-mode .winner-badge { background: #0a0a0a !important; color: #f7f7f5 !important; }
+  body.light-mode .winner-paper { border-color: #0a0a0a !important; }
+  body.light-mode .others .mini-paper { background: #e2e2de !important; color: #0a0a0a !important; }
+  body.light-mode .wait-chip { background: #f7f7f5 !important; border-color: #d0d0d0 !important; }
+  body.light-mode .wait-chip.done { border-color: #0a0a0a !important; }
+  body.light-mode .wait-chip.done .tick { background: #0a0a0a !important; border-color: #0a0a0a !important; color: #f7f7f5 !important; }
+  body.light-mode .phase-track { background: #dddddd !important; }
+  body.light-mode #phase-bar { background: #0a0a0a !important; }
+  body.light-mode .vote-own { color: #555 !important; }
+  body.light-mode #over-ranking, body.light-mode #over-detail { color: #333 !important; }
+  body.light-mode #phone { background: #f4f4f2 !important; }
+  body.light-mode .phone-head .p-room, body.light-mode .phone-panel, body.light-mode .remote-stage { background: #ffffff !important; border-color: #d0d0d0 !important; }
+  body.light-mode .phone-head .p-room b, body.light-mode .phone-head .p-score b, body.light-mode .remote-hand-head .p-score b, body.light-mode .p-score b { color: #0a0a0a !important; }
+  body.light-mode .phone-head .p-score, body.light-mode .remote-hand-head .p-score { color: #555 !important; }
+  body.light-mode .mulligan-btn { color: #0a0a0a !important; border-color: #0a0a0a !important; }
+  body.light-mode .hand-card, body.light-mode .phone-sub-card, body.light-mode .sent-card { background: #ffffff !important; color: #0a0a0a !important; border-color: #0a0a0a !important; }
+  body.light-mode .hand-card.selected { border-color: #0a0a0a !important; outline-color: #0a0a0a !important; }
+  body.light-mode .hand-card .pick-num, body.light-mode .phone-sub-card .letter { background: #0a0a0a !important; color: #f7f7f5 !important; }
+  body.light-mode .phone-sub-card.chosen, body.light-mode .phone-sub-card.chosen.worst { border-color: #0a0a0a !important; outline-color: #0a0a0a !important; }
+  body.light-mode .remote-score.me { background: #e8e8e4 !important; }
+  body.light-mode .remote-score.judge { border-color: #0a0a0a !important; }
+  body.light-mode .remote-score b { color: #0a0a0a !important; }
+  body.light-mode .spinner, body.light-mode .waiting-big .spinner { border-color: #dddddd !important; border-top-color: #0a0a0a !important; }
+  body.light-mode .payout-line { color: #333 !important; }
+  body.light-mode #cards-editor { background: rgba(244, 244, 242, .96) !important; }
+  body.light-mode #cards-editor > div { background: #ffffff !important; }
+  body.light-mode #cards-editor button:focus, body.light-mode #title button:focus, body.light-mode #title input:focus, body.light-mode #over button:focus, body.light-mode #tv button:focus, body.light-mode #tv a:focus, body.light-mode #tv .paper-card:focus, body.light-mode .screen textarea:focus, body.light-mode .screen input:focus { outline-color: #0a0a0a !important; }
+  body.light-mode #toast { background: #0a0a0a !important; color: #f7f7f5 !important; }
+  @media (max-width: 520px) {
+    #title .title-menu { grid-template-columns: 1fr !important; }
+    #title .title-menu .theme-toggle { grid-column: auto; }
+  }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
      three.min.js beside the games, since a page opened from a file can load a
@@ -627,6 +716,7 @@
       <button class="btn" id="join-code-btn">UNIRSE</button>
     </div>
     <button class="btn" id="title-cards-btn">CARTAS</button>
+    <button class="btn theme-toggle" id="title-theme-btn">MODO CLARO</button>
   </div>
 </div></div>
 
@@ -636,6 +726,7 @@
     <button class="btn primary" id="pause-resume-btn">CONTINUAR</button>
     <button class="btn danger cancel-game-btn" id="pause-cancel-btn">CANCELAR PARTIDA</button>
     <button class="btn leave" id="pause-leave-btn">VOLVER A GAME VIBES</button>
+    <button class="btn theme-toggle" id="pause-theme-btn">MODO CLARO</button>
   </div>
 </div></div>
 
@@ -781,6 +872,19 @@ const saved = {
   set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
   remove(key) { try { localStorage.removeItem(`omarchy-game:${NAME}:${key}`); } catch {} },
 };
+
+let _lightMode = saved.get('lightMode', null);
+if (_lightMode === null) _lightMode = PALETTE.mode === 'light';
+function applyLightMode(on, persist = true) {
+  _lightMode = !!on;
+  document.documentElement.classList.toggle('light-mode', _lightMode);
+  document.body.classList.toggle('light-mode', _lightMode);
+  document.querySelectorAll('.theme-toggle').forEach(btn => {
+    btn.textContent = _lightMode ? 'MODO OSCURO' : 'MODO CLARO';
+  });
+  if (persist) saved.set('lightMode', _lightMode);
+}
+function toggleLightMode() { applyLightMode(!_lightMode); }
 
 // Seeded randomness, so #seed=1 plays the same round on every run.
 const FIXED_SEED = launchParam('seed') !== null;
@@ -4456,6 +4560,7 @@ $('cancel-game-btn').addEventListener('click', () => requestCancel());
 $('pause-cancel-btn').addEventListener('click', () => requestCancel());
 $('pause-resume-btn').addEventListener('click', () => show('playing'));
 $('pause-leave-btn').addEventListener('click', () => { if (history.length > 1) history.back(); });
+document.querySelectorAll('.theme-toggle').forEach(btn => btn.addEventListener('click', toggleLightMode));
 $('start-game-btn').addEventListener('click', () => startGame());
 $('close-lobby-btn').addEventListener('click', () => closeLobby());
 $('copy-url-btn').addEventListener('click', async () => {
@@ -4651,6 +4756,7 @@ function frame() {
 }
 
 build();
+applyLightMode(_lightMode, false);
 if (typeof resized === 'function') resized();
 reset();
 renderer.setAnimationLoop(frame);
