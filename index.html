@@ -696,6 +696,63 @@
     #title .title-menu { grid-template-columns: 1fr !important; }
     #title .title-menu .theme-toggle { grid-column: auto; }
   }
+
+  /* ============================================================
+     CARTAS FÍSICAS / BOCA ABAJO
+     ============================================================ */
+  .phase-track { display: none !important; }
+  .face-down-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: clamp(7px, .9vw, 13px); width: 100%; margin: 6px 0; }
+  .card-back, .card-slot {
+    position: relative;
+    width: clamp(86px, 7.4vw, 124px);
+    aspect-ratio: 5 / 7;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    overflow: hidden;
+    flex: 0 0 auto;
+  }
+  .card-back {
+    background: #050505;
+    color: #f2f2f2;
+    border: 1px solid #4a4a4a;
+  }
+  .card-back::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px dashed #444;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .card-back::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(255,255,255,.035) 8px 10px);
+    pointer-events: none;
+  }
+  .card-back-logo { position: relative; z-index: 1; font-weight: 900; font-size: clamp(17px, 1.7vw, 26px); letter-spacing: 2px; }
+  .card-back-name { position: relative; z-index: 1; max-width: 88%; font-size: clamp(8px, .68vw, 11px); color: #bdbdbd; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-slot.pending { background: #111; border: 1px dashed #3a3a3a; color: #777; }
+  .card-slot.pending .card-back-name { color: #888; }
+  .face-down-row .avatar { width: 26px; height: 26px; font-size: 11px; position: relative; z-index: 1; }
+  .face-down-row.many .card-back, .face-down-row.many .card-slot { width: clamp(68px, 5.6vw, 88px); }
+  .card-back.sent-back { width: clamp(94px, 22vw, 126px); margin: 12px auto; }
+  body.light-mode .card-slot.pending { background: #f7f7f5; border-color: #bbbbbb; color: #777; }
+
+  /* Respuestas y cartas de resultado con proporción de carta física */
+  .submissions .paper-card { width: clamp(94px, 8.4vw, 132px); aspect-ratio: 5 / 7; min-height: 0; height: auto; padding: clamp(12px, 1.2vw, 17px) clamp(8px, .9vw, 12px) 10px; }
+  .submissions.many .paper-card { width: clamp(72px, 6vw, 94px); padding: 10px 7px 8px; }
+  .submissions .paper-card .card-text { font-size: clamp(10px, .88vw, 14px); line-height: 1.22; }
+  .submissions.many .paper-card .card-text { font-size: clamp(9px, .72vw, 12px); }
+  .winner-paper { width: clamp(126px, 11vw, 164px) !important; aspect-ratio: 5 / 7 !important; min-height: 0 !important; }
+  .worst-paper { width: clamp(110px, 9.5vw, 140px) !important; aspect-ratio: 5 / 7 !important; min-height: 0 !important; }
+  .paper-card .winner-name { font-size: clamp(9px, .72vw, 11px); }
+  .hand-card::after { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(0,0,0,.16); border-radius: 5px; pointer-events: none; }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
      three.min.js beside the games, since a page opened from a file can load a
@@ -2592,7 +2649,7 @@ const PLAYER_COLORS = [
   mixHex(PALETTE.accent, PALETTE.yellow, 0.5), mixHex(PALETTE.magenta, PALETTE.orange, 0.5),
 ];
 const MAX_PLAYERS = 16;
-const HAND_SIZE = 8, SUBMIT_LIMIT = 75, VOTE_LIMIT = 40, REVEAL_TIME = 4.2;
+const HAND_SIZE = 8;
 const START_MONEY = 10000, MULLIGAN_COST = 1000, EXTRA_ANSWER_COST = 1000, WORST_PENALTY = 1000;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const channelKey = (room, kind) => `mala-leche:${room}:${kind}`;
@@ -3009,6 +3066,7 @@ function handleHostMsg(msg) {
     case 'mulligan': handleMulligan(msg.id); break;
     case 'vote':
     case 'pick': handleVote(msg.id, msg.subId, msg.kind); break;
+    case 'advance': handleAdvance(msg.id); break;
   }
 }
 
@@ -3063,17 +3121,15 @@ function addBot() {
 
 function beginSubmit() {
   G.phase = 'submit';
-  G.phaseT = 0;
   G.submissions = [];
   G.votes = {};
   G.selectedIdx = 0;
   G.winnerSubmissionId = null;
   G.lastResult = null;
   G.black = drawBlack();
-  for (let i = 0; i < G.players.length; i++) {
-    const p = G.players[i];
-    p.submitted = null;
-    if (p.isBot) p.botAt = 1.2 + random() * 2.4;
+  for (const p of G.players) p.submitted = null;
+  for (const p of G.players) {
+    if (p.isBot) submitForPlayer(p, randomCardsFor(p, G.black.pick), false, true);
   }
   broadcast(); saveHost(); renderHost();
 }
@@ -3129,9 +3185,8 @@ function handleSubmit(playerId, cards, extra) {
   submitForPlayer(p, cards.map(Number), wantsExtra);
 }
 
-function submitForPlayer(p, cards, extra = false) {
+function submitForPlayer(p, cards, extra = false, silent = false) {
   if (!G || G.phase !== 'submit' || p.submitted) return;
-  if (G.players[G.judgeIdx] === p) return;
   if (!cards.every(c => p.hand.includes(c))) return;
   const wantsExtra = !!extra;
   if (cards.length !== G.black.pick + (wantsExtra ? 1 : 0)) return;
@@ -3145,10 +3200,31 @@ function submitForPlayer(p, cards, extra = false) {
   G.discard.push(...cards);
   dealHand(p);
   G.submissions.push({ id: makeId(), playerId: p.id, cards: [...cards], extra: wantsExtra });
+  if (silent) return;
   sound(620, 0.05, 'triangle', 820, 0.05);
-  const others = G.players.filter((_, i) => i !== G.judgeIdx);
-  if (others.every(x => x.submitted)) beginJudge();
-  else { broadcast(); saveHost(); renderHost(); }
+  broadcast(); saveHost(); renderHost();
+}
+
+function allSubmitted() { return !!(G && G.players.every(p => p.submitted)); }
+function allVoted() { return !!(G && G.players.every(p => hasAllVotes(G, p.id))); }
+
+function handleAdvance(playerId) {
+  if (!G || mode !== 'host') return;
+  const judge = G.players[G.judgeIdx];
+  const p = G.players.find(x => x.id === playerId);
+  if (!judge || !p) return;
+  if (!judge.isBot && p.id !== judge.id) return;
+  if (G.phase === 'submit') {
+    if (!allSubmitted()) return;
+    sound(480, 0.06, 'square', 720, 0.06);
+    beginJudge();
+  } else if (G.phase === 'judge') {
+    if (!allVoted()) return;
+    sound(520, 0.06, 'square', 780, 0.06);
+    resolveVote();
+  } else if (G.phase === 'reveal') {
+    nextRoundOrEnd();
+  }
 }
 
 function handleMulligan(playerId) {
@@ -3168,14 +3244,27 @@ function handleMulligan(playerId) {
 function beginJudge() {
   shuffle(G.submissions);
   G.phase = 'judge';
-  G.phaseT = 0;
   G.votes = {};
   G.selectedIdx = 0;
   for (const p of G.players) {
-    if (p.isBot) p.botAt = 1.1 + random() * 2.8;
+    if (p.isBot) autoVotePlayer(p);
   }
   sound(523, 0.1, 'square', 784, 0.08);
   broadcast(); saveHost(); renderHost();
+}
+
+function autoVotePlayer(p) {
+  if (!G || G.phase !== 'judge' || !p || !p.isBot) return;
+  G.votes ??= {};
+  const mine = G.votes[p.id] ||= {};
+  for (const kind of ['best', 'worst']) {
+    if (mine[kind]) continue;
+    const other = kind === 'best' ? mine.worst : mine.best;
+    let options = G.submissions.filter(s => s.id !== other);
+    if (!options.length) options = G.submissions;
+    const sub = options[Math.floor(random() * options.length)];
+    if (sub) mine[kind] = sub.id;
+  }
 }
 
 function voteCount(state, subId, kind = 'best') {
@@ -3203,8 +3292,7 @@ function handleVote(playerId, subId, kind = 'best') {
   if (other === subId) return;                             // mejor y peor deben ser distintas
   mine[voteKind] = subId;
   sound(640, 0.05, 'triangle', 820, 0.05);
-  if (G.players.every(x => hasAllVotes(G, x.id))) resolveVote();
-  else { broadcast(); saveHost(); renderHost(); }
+  broadcast(); saveHost(); renderHost();
 }
 
 function autoVoteRemaining() {
@@ -3389,7 +3477,7 @@ function applyClientCancelled() {
   renderPhone();
 }
 
-// ---------- host: update & timers ----------
+// ---------- host: update (sin timers; avanza el juez) ----------
 function update(dt) {
   if (mode !== 'host' || !G) return;
   if (G.phase === 'lobby') {
@@ -3400,61 +3488,28 @@ function update(dt) {
     return;
   }
   if (G.phase === 'over') return;
-  G.phaseT += dt;
+  const judge = G.players[G.judgeIdx];
   if (G.phase === 'submit') {
+    let changed = false;
     for (const p of G.players) {
-      if (p.isBot && !p.submitted && G.players[G.judgeIdx] !== p) {
-        p.botAt -= dt;
-        if (p.botAt <= 0) {
-          submitForPlayer(p, randomCardsFor(p, G.black.pick));
-          if (G.phase !== 'submit') break;
-        }
+      if (p.isBot && !p.submitted) {
+        submitForPlayer(p, randomCardsFor(p, G.black.pick), false, true);
+        changed = true;
       }
     }
-    if (G.phase === 'submit' && G.phaseT > SUBMIT_LIMIT) {
-      for (const p of G.players) {
-        if (G.players[G.judgeIdx] !== p && !p.submitted) {
-          submitForPlayer(p, randomCardsFor(p, G.black.pick));
-          if (G.phase !== 'submit') break;
-        }
-      }
-    }
+    if (judge?.isBot && allSubmitted()) { beginJudge(); return; }
+    if (changed) { broadcast(); saveHost(); renderHost(); }
   } else if (G.phase === 'judge') {
     if (!G.submissions.length) return;
-    G.votes ??= {};
-    if (G.phaseT > VOTE_LIMIT) { autoVoteRemaining(); resolveVote(); return; }
+    let changed = false;
     for (const p of G.players) {
-      if (!p.isBot || hasAllVotes(G, p.id)) continue;
-      p.botAt -= dt;
-      if (p.botAt <= 0) {
-        const mine = G.votes[p.id] ||= {};
-        for (const kind of ['best', 'worst']) {
-          if (mine[kind]) continue;
-          const other = kind === 'best' ? mine.worst : mine.best;
-          let options = G.submissions.filter(s => s.id !== other);
-          if (!options.length) options = G.submissions;
-          const sub = options[Math.floor(random() * options.length)];
-          if (sub) handleVote(p.id, sub.id, kind);
-          if (G.phase !== 'judge') return;
-        }
-        p.botAt = 1.2 + random() * 2.4;
-      }
+      if (p.isBot && !hasAllVotes(G, p.id)) { autoVotePlayer(p); changed = true; }
     }
-    if (G.players.every(p => hasAllVotes(G, p.id))) resolveVote();
+    if (judge?.isBot && allVoted()) { resolveVote(); return; }
+    if (changed) { broadcast(); saveHost(); renderHost(); }
   } else if (G.phase === 'reveal') {
-    if (G.phaseT > REVEAL_TIME || wasPressed('action')) { nextRoundOrEnd(); return; }
+    if (judge?.isBot && G.players.every(p => p.isBot)) { nextRoundOrEnd(); return; }
   }
-  updatePhaseBar();
-}
-
-function updatePhaseBar() {
-  const bar = $('phase-bar');
-  if (!bar || !G) return;
-  let v = 1;
-  if (G.phase === 'submit') v = Math.max(0, 1 - G.phaseT / SUBMIT_LIMIT);
-  else if (G.phase === 'judge') v = Math.max(0, 1 - G.phaseT / VOTE_LIMIT);
-  else if (G.phase === 'reveal') v = Math.max(0, 1 - G.phaseT / REVEAL_TIME);
-  bar.style.transform = `scaleX(${v.toFixed(3)})`;
 }
 
 // ---------- host: rendering ----------
@@ -3467,7 +3522,6 @@ function renderHost() {
   $('stage-view').classList.toggle('hidden', lobby);
   score = Math.max(0, Math.round(G.round || 0));
   if (lobby) renderLobby(); else renderStage();
-  updatePhaseBar();
 }
 
 function renderLobby() {
@@ -3584,6 +3638,12 @@ function renderScores() {
     </div>`).join('');
 }
 
+function faceDownCards(players) {
+  return `<div class="face-down-row ${players.length > 8 ? 'many' : ''}">${players.map(p => p.submitted
+    ? `<div class="card-back"><span class="card-back-logo">ML</span><span class="card-back-name">${escapeHtml(p.name)}</span></div>`
+    : `<div class="card-slot pending">${avatarHtml(p)}<span class="card-back-name">${escapeHtml(p.name)}</span></div>`).join('')}</div>`;
+}
+
 function renderStage() {
   const judge = G.players[G.judgeIdx];
   $('stage-room').textContent = G.room;
@@ -3595,23 +3655,11 @@ function renderStage() {
   renderScores();
   const table = $('table-area');
   if (G.phase === 'submit') {
-    const waiting = G.players.filter((_, i) => i !== G.judgeIdx);
     table.innerHTML = `
-      <div class="table-head">
-        <span class="kicker">RONDA ${G.round} · FASE DE RESPUESTAS</span>
-        <h2><b style="color:var(--accent)">${escapeHtml(judge.name)}</b> es el juez</h2>
-      </div>
       ${renderBlackCard(G.black)}
       <div class="wait-panel">
-        <div class="wait-title">ESPERANDO RESPUESTAS <span class="dots"><i></i><i></i><i></i></span></div>
-        <div class="wait-players">
-          ${waiting.map(p => `
-            <span class="wait-chip ${p.submitted ? 'done' : ''}">
-              ${avatarHtml(p)}
-              ${escapeHtml(p.name)}
-              <span class="tick">${p.submitted ? '✓' : ''}</span>
-            </span>`).join('')}
-        </div>
+        <div class="wait-title">ESPERANDO RESPUESTAS</div>
+        ${faceDownCards(G.players)}
       </div>`;
   } else if (G.phase === 'judge') {
     const bestDone = G.players.filter(p => G.votes?.[p.id]?.best).length;
@@ -3830,17 +3878,11 @@ function renderRemoteStage(st, me, judge, isJudge) {
         </div>`).join('')}</div>
       <p class="hint center">Esperando a que el anfitrión empiece la partida…</p>`);
   } else if (st.phase === 'submit') {
-    const waiting = st.players.filter((_, i) => i !== st.judgeIdx);
-    parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · FASE DE RESPUESTAS</span><h2><b style="color:var(--accent)">${escapeHtml(judge ? judge.name : '—')}</b> es el juez</h2></div>
-      ${remoteBlackCard(st.black, round)}
+    parts.push(`${remoteBlackCard(st.black, round)}
       <div class="wait-panel">
-        <div class="wait-title">ESPERANDO RESPUESTAS <span class="dots"><i></i><i></i><i></i></span></div>
-        <div class="wait-players">${waiting.map(p => `
-          <span class="wait-chip ${p.submitted ? 'done' : ''}">
-            ${avatarHtml(p)}${escapeHtml(p.name)}<span class="tick">${p.submitted ? '✓' : ''}</span>
-          </span>`).join('')}</div>
-      </div>
-      <p class="hint center">Las respuestas se revelan todas juntas cuando termina la fase de envío.</p>`);
+        <div class="wait-title">ESPERANDO RESPUESTAS</div>
+        ${faceDownCards(st.players)}
+      </div>`);
   } else if (st.phase === 'judge') {
     const myVotes = { best: st.votes?.[me.id]?.best || P.picked.best, worst: st.votes?.[me.id]?.worst || P.picked.worst };
     const bestDone = st.players.filter(p => st.votes?.[p.id]?.best).length;
@@ -3960,25 +4002,16 @@ function renderPhone() {
       <h2>${escapeHtml(me.name)}</h2>
     </div></div>`;
   } else if (st.phase === 'submit') {
-    if (isJudge) {
-      body = `<div class="phone-scroll">
-        ${phoneBlackPrompt(st.black, 'PREGUNTA DE LA RONDA')}
-        <div class="phone-panel">
-          <div class="kicker">JUEZ</div>
-          <h2>${st.players.filter(p => p.submitted).length}/${st.players.length - 1}</h2>
-        </div>
-      </div>`;
-    } else if (me.submitted) {
-      const others = st.players.filter((_, i) => i !== st.judgeIdx);
-      const sent = others.filter(p => p.submitted).length;
+    if (me.submitted) {
+      const sent = st.players.filter(p => p.submitted).length;
+      const ready = sent === st.players.length;
       body = `<div class="phone-scroll">
         ${phoneBlackPrompt(st.black, 'TU RESPUESTA')}
         <div class="phone-panel">
           <div class="kicker">CARTA ENVIADA</div>
-          <h2>ENVIADA</h2>
-          <div class="sent-card">${me.submitted.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
-          <p class="payout-line">${sent}/${others.length}</p>
-          <div class="spinner" style="margin:14px auto 0"></div>
+          <div class="card-back sent-back"><span class="card-back-logo">ML</span></div>
+          <p class="payout-line">${sent}/${st.players.length}</p>
+          ${isJudge ? `<button class="btn primary big" data-act="advance" ${ready ? '' : 'disabled'} style="width:100%">REVELAR RESPUESTAS</button>` : ''}
         </div>
       </div>`;
     } else {
@@ -4028,9 +4061,8 @@ function renderPhone() {
       ${voteList('best', myBest, myWorst)}
       <div class="vote-section-title worst">PEOR · PAGA ${formatMoney(WORST_PENALTY)}</div>
       ${voteList('worst', myWorst, myBest)}
-      ${myBest && myWorst
-        ? `<p class="hint" style="text-align:center">${st.votes?.[me.id]?.best && st.votes?.[me.id]?.worst ? 'Votos registrados' : 'Enviando votos…'} · Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length}</p>`
-        : `<p class="hint" style="text-align:center">Vota una mejor y una peor (no pueden ser la misma) · Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length}</p>`}
+      <p class="payout-line" style="text-align:center">MEJOR ${bestDone}/${st.players.length} · PEOR ${worstDone}/${st.players.length}</p>
+      ${isJudge ? `<div style="padding:10px 0"><button class="btn primary big" data-act="advance" ${st.players.every(p => st.votes?.[p.id]?.best && st.votes?.[p.id]?.worst) ? '' : 'disabled'} style="width:100%">VER RESULTADO</button></div>` : ''}
     </div>`;
   } else if (st.phase === 'reveal' && st.lastResult) {
     const res = st.lastResult;
@@ -4044,6 +4076,7 @@ function renderPhone() {
         <div class="sent-card">${res.texts.map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div>
         <p class="payout-line">+${formatMoney(res.potWon || 0)} para ${escapeHtml(res.winnerName)}${res.worstName ? ` · ${escapeHtml(res.worstName)} paga ${formatMoney(res.worstPenalty || WORST_PENALTY)}` : ''}</p>
         ${res.worstName ? `<div class="kicker" style="margin-top:8px">PEOR RESPUESTA</div><div class="sent-card">${(res.worstTexts || []).map(t => `<q>${escapeHtml(t)}</q>`).join(' + ')}</div><p>${worstMe ? 'PAGAS LA PEOR' : `PAGA ${escapeHtml(res.worstName)}`}</p>` : ''}
+        ${(isJudge || judge?.isBot) ? `<div style="padding:10px 0"><button class="btn primary big" data-act="advance" style="width:100%">${st.players.some(p => p.money <= 0) ? 'TERMINAR PARTIDA' : 'SIGUIENTE RONDA'}</button></div>` : ''}
       </div>
     </div>`;
   } else if (st.phase === 'over') {
