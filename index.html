@@ -1192,6 +1192,7 @@
       <button class="btn" id="join-code-btn">UNIRSE</button>
     </div>
     <button class="btn" id="title-cards-btn">CARTAS</button>
+    <button class="btn voice-toggle" id="title-voice-btn">VOZ: ON</button>
     <button class="btn theme-toggle" id="title-theme-btn">MODO CLARO</button>
   </div>
 </div></div>
@@ -1202,6 +1203,7 @@
     <button class="btn primary" id="pause-resume-btn">CONTINUAR</button>
     <button class="btn danger cancel-game-btn" id="pause-cancel-btn">CANCELAR PARTIDA</button>
     <button class="btn leave" id="pause-leave-btn">VOLVER</button>
+    <button class="btn voice-toggle" id="pause-voice-btn">VOZ: ON</button>
     <button class="btn theme-toggle" id="pause-theme-btn">MODO CLARO</button>
   </div>
 </div></div>
@@ -1479,10 +1481,26 @@ function pickPlane(y = 0) {
 }
 
 // Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
-let _audio = null, _muted = saved.get('muted', false);
+let _audio = null, _muted = saved.get('muted', false), _voiceOn = saved.get('voice', true);
+let _voices = [], _speechPrimed = false;
+try { if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', _loadVoices); } catch {}
+function _loadVoices() {
+  try { if ('speechSynthesis' in window) _voices = speechSynthesis.getVoices() || []; } catch {}
+}
+function _primeSpeech() {
+  try {
+    if (!('speechSynthesis' in window) || _speechPrimed || !_voiceOn || _muted) return;
+    _loadVoices();
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0.01;
+    speechSynthesis.speak(u);
+    _speechPrimed = true;
+  } catch {}
+}
 function _unlockSound() {
   try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
-  try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch {}
+  _loadVoices();
+  _primeSpeech();
 }
 function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
   if (_muted || _audio?.state !== 'running') return;
@@ -1516,7 +1534,8 @@ function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
 let _speechToken = 0;
 function _spanishVoice() {
   try {
-    const voices = speechSynthesis.getVoices();
+    _loadVoices();
+    const voices = _voices;
     let best = null, bestScore = -1;
     for (const v of voices) {
       const lang = (v.lang || '').toLowerCase();
@@ -1536,7 +1555,7 @@ function stopSpeech() {
   try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
 }
 function speakLines(lines, { delay = 0, rate = 1, pitch = 1 } = {}) {
-  if (_muted || !('speechSynthesis' in window)) return;
+  if (_muted || !_voiceOn || !('speechSynthesis' in window)) return;
   const list = (Array.isArray(lines) ? lines : [lines]).map(s => String(s ?? '').trim()).filter(Boolean);
   if (!list.length) return;
   stopSpeech();
@@ -1555,7 +1574,47 @@ function speakLines(lines, { delay = 0, rate = 1, pitch = 1 } = {}) {
       }
     } catch {}
   };
-  if (delay > 0) setTimeout(run, delay); else run();
+  setTimeout(run, Math.max(60, delay));
+}
+function speakDirect(text) {
+  if (_muted || !_voiceOn || !('speechSynthesis' in window)) return;
+  const t = String(text || '').trim();
+  if (!t) return;
+  try {
+    _loadVoices();
+    const voice = _spanishVoice();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = voice?.lang || 'es-CL';
+    if (voice) u.voice = voice;
+    u.rate = 1; u.pitch = 1; u.volume = 1;
+    try { speechSynthesis.resume(); } catch {}
+    speechSynthesis.speak(u);
+  } catch {}
+}
+function updateVoiceButtons() {
+  const on = _voiceOn && !_muted;
+  document.querySelectorAll('.voice-toggle').forEach(btn => {
+    btn.textContent = `VOZ: ${on ? 'ON' : 'OFF'}`;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function toggleVoice() {
+  if (!('speechSynthesis' in window)) { toast('Este navegador no soporta voz TTS'); return; }
+  const on = _voiceOn && !_muted;
+  if (on) {
+    _voiceOn = false;
+    saved.set('voice', false);
+    stopSpeech();
+    updateVoiceButtons();
+    return;
+  }
+  _voiceOn = true;
+  _muted = false;
+  saved.set('voice', true);
+  saved.set('muted', false);
+  _speechPrimed = true;
+  updateVoiceButtons();
+  speakDirect('Voz activada.');
 }
 function speechJoinCards(cards) {
   const texts = (Array.isArray(cards) ? cards : []).map(id => whiteText(id)).filter(Boolean);
@@ -1575,6 +1634,24 @@ function speechFilledBlack(black, fills) {
     out += (fill != null ? String(fill) : '') + (parts[i] || '');
   }
   return out.replace(/\s+/g, ' ').trim();
+}
+function judgeSpeechLines(state) {
+  if (!state || !Array.isArray(state.submissions)) return [];
+  return ['Respuestas reveladas.', ...state.submissions.map((s, i) => {
+    const filled = speechFilledBlack(state.black, s.cards.map(id => whiteText(id)));
+    return `${String.fromCharCode(65 + i)}. ${speechSentence(filled || speechJoinCards(s.cards))}`;
+  })];
+}
+function revealSpeechLines(res, black) {
+  if (!res) return [];
+  const bestSpoken = speechFilledBlack(black, res.texts) || speechJoinCards(res.cards || []);
+  const lines = [`Mejor respuesta: ${speechSentence(bestSpoken)}`, `Gana ${res.winnerName}.`];
+  if (res.worstName || (res.worstCards && res.worstCards.length)) {
+    const worstSpoken = speechFilledBlack(black, res.worstTexts || []) || speechJoinCards(res.worstCards || []);
+    lines.push(`Peor respuesta: ${speechSentence(worstSpoken)}`);
+    if (res.worstName) lines.push(`Paga ${res.worstName}.`);
+  }
+  return lines;
 }
 
 const $ = id => document.getElementById(id);
@@ -3772,11 +3849,7 @@ function beginJudge() {
     if (p.isBot) autoVotePlayer(p);
   }
   sound(523, 0.1, 'square', 784, 0.08);
-  const lines = ['Respuestas reveladas.', ...G.submissions.map((s, i) => {
-    const filled = speechFilledBlack(G.black, s.cards.map(id => whiteText(id)));
-    return `${String.fromCharCode(65 + i)}. ${speechSentence(filled || speechJoinCards(s.cards))}`;
-  })];
-  speakLines(lines, { delay: 260 });
+  speakLines(judgeSpeechLines(G), { delay: 260 });
   broadcast(); saveHost(); renderHost();
 }
 
@@ -3895,14 +3968,7 @@ function pickSubmission(bestSubId, worstSubId = bestSubId) {
   sound(523, 0.14, 'triangle', 523, 0.1);
   sound(659, 0.14, 'triangle', 659, 0.1);
   sound(784, 0.24, 'triangle', 784, 0.12);
-  const bestSpoken = speechFilledBlack(G.black, G.lastResult.texts) || speechJoinCards(winSub.cards);
-  const lines = [`Mejor respuesta: ${speechSentence(bestSpoken)}`, `Gana ${winner.name}.`];
-  if (worstPlayer) {
-    const worstSpoken = speechFilledBlack(G.black, worstSub.cards.map(id => whiteText(id))) || speechJoinCards(worstSub.cards);
-    lines.push(`Peor respuesta: ${speechSentence(worstSpoken)}`);
-    lines.push(`Paga ${worstPlayer.name}.`);
-  }
-  speakLines(lines, { delay: 380 });
+  speakLines(revealSpeechLines(G.lastResult, G.black), { delay: 380 });
   broadcast(); saveHost(); renderHost();
 }
 
@@ -4423,12 +4489,21 @@ function applyClientState(st) {
   const me = st.players.find(p => p.id === P.id);
   P.joined = !!me;
   if (P.joined) { P.reject = ''; P.pending = false; }
+  const prevKey = P.roundKey;
   const roundKey = `${st.round}:${st.phase}`;
   if (P.roundKey !== roundKey) {
     P.roundKey = roundKey;
     P.selected = [];
     P.picked = { best: null, worst: null };
-    if (wasJoined && P.joined && st.phase === 'submit') sound(520, 0.04, 'triangle', 700, 0.03);
+    if (wasJoined && P.joined && st.phase === 'submit') {
+      sound(520, 0.04, 'triangle', 700, 0.03);
+      stopSpeech();
+    }
+    if (wasJoined && P.joined && prevKey !== roundKey && st.roomMode === 'remote') {
+      if (st.phase === 'judge') speakLines(judgeSpeechLines(st), { delay: 320 });
+      else if (st.phase === 'reveal' && st.lastResult) speakLines(revealSpeechLines(st.lastResult, st.black), { delay: 420 });
+      else if (st.phase === 'lobby' || st.phase === 'over') stopSpeech();
+    }
   }
   renderPhone();
 }
@@ -4616,6 +4691,7 @@ function renderPhone() {
   const header = `<div class="phone-head">
     <div class="p-room">SALA <b>${escapeHtml(st.room)}</b></div>
     <div class="p-score">RONDA ${st.round || 0} · <b>${formatMoney(me.money)}</b> · POZO <b>${formatMoney(st.pot || 0)}</b></div>
+    <button class="btn small voice-toggle" data-act="voice">VOZ: ${_voiceOn && !_muted ? 'ON' : 'OFF'}</button>
   </div>`;
   let body = '';
 
@@ -5230,6 +5306,7 @@ $('pause-cancel-btn').addEventListener('click', () => requestCancel());
 $('pause-resume-btn').addEventListener('click', () => show('playing'));
 $('pause-leave-btn').addEventListener('click', () => { if (history.length > 1) history.back(); });
 document.querySelectorAll('.theme-toggle').forEach(btn => btn.addEventListener('click', toggleLightMode));
+for (const id of ['title-voice-btn', 'pause-voice-btn']) $(id)?.addEventListener('click', toggleVoice);
 $('start-game-btn').addEventListener('click', () => startGame());
 $('close-lobby-btn').addEventListener('click', () => closeLobby());
 $('copy-url-btn').addEventListener('click', async () => {
@@ -5307,6 +5384,7 @@ $('phone').addEventListener('click', event => {
     if (!me || me.money < MULLIGAN_COST) return;
     sendClientMsg({ type: 'mulligan', id: P.id });
   }
+  else if (act === 'voice') toggleVoice();
   else if (act === 'vote' || act === 'pick') pickFromPhone(el.dataset.sub, el.dataset.kind || 'best');
   else if (act === 'advance') sendClientMsg({ type: 'advance', id: P.id });
   else if (act === 'join') {
@@ -5464,7 +5542,7 @@ let _accumulator = 0;
 function frame() {
   const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
 
-  if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); if (_muted) stopSpeech(); }
+  if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); if (_muted) stopSpeech(); updateVoiceButtons(); }
   if (state === 'help') {
     if (_pressed.size) show(_helpFrom);
   } else if (wasPressed('help') && state !== 'playing') {
@@ -5508,6 +5586,7 @@ function frame() {
 
 build();
 applyLightMode(_lightMode, false);
+updateVoiceButtons();
 updateColorLegend();
 if (typeof resized === 'function') resized();
 reset();
