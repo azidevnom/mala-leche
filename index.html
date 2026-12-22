@@ -1138,13 +1138,40 @@
     .phone-submit-wrap { padding-top: 4px !important; gap: 4px !important; }
     .phone-submit-wrap .btn { padding: 9px 8px !important; font-size: 12px !important; }
     .phone-scroll { padding: 1px 2px 4px !important; }
-    #phone-inner.remote-view[data-phase="judge"] .remote-stage > :not(.remote-scores),
+    #phone-inner[data-phase="judge"] .remote-stage { overflow: hidden !important; }
+  #phone-inner.remote-view[data-phase="judge"] .remote-stage > :not(.remote-scores),
     #phone-inner.remote-view[data-phase="reveal"] .remote-stage > :not(.remote-scores),
     #phone-inner.remote-view[data-phase="over"] .remote-stage > :not(.remote-scores) { display: none !important; }
     #phone-inner.remote-view[data-phase="judge"] .remote-stage,
     #phone-inner.remote-view[data-phase="reveal"] .remote-stage,
     #phone-inner.remote-view[data-phase="over"] .remote-stage { max-height: none !important; }
   }
+
+  /* ============================================================
+     VOTACIÓN SIN SCROLL, RESPUESTAS MÚLTIPLES EN FILA Y HERRAMIENTAS
+     ============================================================ */
+  .answer-cards { flex-wrap: nowrap !important; justify-content: safe center; max-width: 100%; }
+  .phone-answer-cards { flex-wrap: nowrap !important; }
+  .phone-sub-card .phone-answer-cards { flex-wrap: nowrap !important; justify-content: center; }
+  .submission-group { flex: 0 0 auto; }
+  .submissions .answer-cards { max-width: none; overflow: visible; }
+  .submissions-fit { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .submissions-fit > .submissions { width: 100%; transform-origin: center center; }
+  .table-area.judge-phase { overflow: hidden !important; justify-content: center !important; }
+  .phone-panel .answer-cards, .win-side .answer-cards { max-width: 100%; overflow-x: auto; padding-bottom: 2px; }
+  .phone-submit-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+  .phone-submit-tools .btn { flex: 1 1 auto; width: auto !important; min-width: 0; padding: 7px 5px !important; font-size: 10px !important; letter-spacing: .2px !important; white-space: nowrap; }
+  .phone-submit-tools:empty { display: none; }
+  .phone-sub-card { flex: 0 0 auto !important; width: 112px; max-width: none !important; }
+  .phone-sub-card.n2 { width: 203px; }
+  .phone-sub-card.n3 { width: 300px; }
+  .phone-sub-card.n4 { width: 397px; }
+  .phone-sub-card.n5 { width: 494px; }
+  .phone-sub-card.n6 { width: 591px; }
+  .phone-sub-card.n7 { width: 688px; }
+  .phone-sub-card.n8 { width: 785px; }
+  .phone-sub-card.n9 { width: 882px; }
+  .phone-sub-card.n10 { width: 979px; }
 </style>
 <!-- three.js 0.180 and its bloom passes, as one global THREE. three.min.js sits
      beside the game, since a page opened from a file can load a script next to
@@ -3115,7 +3142,7 @@ const PLAYER_COLORS = [
   mixHex(PALETTE.accent, PALETTE.yellow, 0.5), mixHex(PALETTE.magenta, PALETTE.orange, 0.5),
 ];
 const MAX_PLAYERS = 16;
-const HAND_SIZE = 8;
+const HAND_SIZE = 10;
 const START_MONEY = 10000, MULLIGAN_COST = 1000, EXTRA_ANSWER_COST = 1000, WORST_PENALTY = 1000;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const channelKey = (room, kind) => `mala-leche:${room}:${kind}`;
@@ -3536,7 +3563,8 @@ function handleHostMsg(msg) {
   switch (msg.type) {
     case 'hello': broadcast(); break;
     case 'join': joinPlayer(msg); break;
-    case 'submit': handleSubmit(msg.id, msg.cards, msg.extra); break;
+    case 'submit': handleSubmit(msg.id, msg.cards); break;
+    case 'extra': handleExtra(msg.id, msg.delta); break;
     case 'mulligan': handleMulligan(msg.id); break;
     case 'vote':
     case 'pick': handleVote(msg.id, msg.subId, msg.kind); break;
@@ -3572,7 +3600,7 @@ function joinPlayer(msg) {
     p.connected = true;
   } else {
     if (G.players.length >= MAX_PLAYERS) { sendReject(msg.id, `La sala está llena (${MAX_PLAYERS} jugadores)`); return; }
-    p = { id: msg.id, name, colorIdx: G.players.length, isBot: false, money: START_MONEY, hand: [], submitted: null, botAt: 0, connected: true };
+    p = { id: msg.id, name, colorIdx: G.players.length, isBot: false, money: START_MONEY, hand: [], submitted: null, extra: 0, botAt: 0, connected: true };
     G.players.push(p);
     sound(660, 0.07, 'triangle', 880, 0.06);
   }
@@ -3588,7 +3616,7 @@ function addBot() {
     if (!G.players.some(p => p.isBot && p.name === `Bot ${BOT_NAMES[n]}`)) { label = `Bot ${BOT_NAMES[n]}`; break; }
   }
   if (used.has(label)) label = 'Bot ' + (G.players.filter(p => p.isBot).length + 1);
-  G.players.push({ id: 'bot-' + makeId(), name: label, colorIdx: G.players.length, isBot: true, money: START_MONEY, hand: [], submitted: null, botAt: 0, connected: true });
+  G.players.push({ id: 'bot-' + makeId(), name: label, colorIdx: G.players.length, isBot: true, money: START_MONEY, hand: [], submitted: null, extra: 0, botAt: 0, connected: true });
   sound(520, 0.06, 'triangle', 700, 0.05);
   saveHost(); broadcast(); renderHost();
 }
@@ -3602,7 +3630,7 @@ function beginSubmit() {
   G.winnerSubmissionId = null;
   G.lastResult = null;
   G.black = drawBlack();
-  for (const p of G.players) p.submitted = null;
+  for (const p of G.players) { p.submitted = null; p.extra = 0; }
   for (const p of G.players) {
     if (p.isBot) submitForPlayer(p, randomCardsFor(p, G.black.pick), false, true);
   }
@@ -3621,7 +3649,7 @@ function startGame() {
   G.pot = 0;
   G.votes = {};
   for (const p of G.players) {
-    p.money = START_MONEY; p.hand = []; p.submitted = null; p.botAt = 0;
+    p.money = START_MONEY; p.hand = []; p.submitted = null; p.extra = 0; p.botAt = 0;
     dealHand(p);
   }
   sound(440, 0.12, 'square', 880, 0.09);
@@ -3648,33 +3676,50 @@ function randomCardsFor(p, n) {
   return pool.slice(0, Math.min(n, pool.length));
 }
 
-function handleSubmit(playerId, cards, extra) {
+function handleExtra(playerId, delta = 1) {
   if (!G || G.phase !== 'submit') return;
   const p = G.players.find(x => x.id === playerId);
   if (!p || p.submitted) return;
-  const wantsExtra = !!extra;
-  const expected = G.black.pick + (wantsExtra ? 1 : 0);
+  const step = Number(delta) < 0 ? -1 : 1;
+  const extras = Math.max(0, p.extra || 0);
+  if (step > 0) {
+    if (p.money < EXTRA_ANSWER_COST) return;
+    if (G.black.pick + extras >= p.hand.length) return;
+    p.money -= EXTRA_ANSWER_COST;
+    G.pot = (G.pot || 0) + EXTRA_ANSWER_COST;
+    p.extra = extras + 1;
+  } else {
+    if (!extras) return;
+    p.extra = extras - 1;
+    p.money += EXTRA_ANSWER_COST;
+    G.pot = Math.max(0, (G.pot || 0) - EXTRA_ANSWER_COST);
+  }
+  sound(step > 0 ? 560 : 380, 0.05, 'triangle', step > 0 ? 720 : 300, 0.06);
+  broadcast(); saveHost(); renderHost();
+}
+
+function handleSubmit(playerId, cards) {
+  if (!G || G.phase !== 'submit') return;
+  const p = G.players.find(x => x.id === playerId);
+  if (!p || p.submitted) return;
+  const extras = Math.max(0, p.extra || 0);
+  const expected = G.black.pick + extras;
   if (!Array.isArray(cards) || cards.length !== expected) return;
   if (!cards.every(c => Number.isInteger(c) && p.hand.includes(c))) return;
-  if (wantsExtra && p.money < EXTRA_ANSWER_COST) return;
-  submitForPlayer(p, cards.map(Number), wantsExtra);
+  submitForPlayer(p, cards.map(Number));
 }
 
 function submitForPlayer(p, cards, extra = false, silent = false) {
   if (!G || G.phase !== 'submit' || p.submitted) return;
   if (!cards.every(c => p.hand.includes(c))) return;
-  const wantsExtra = !!extra;
-  if (cards.length !== G.black.pick + (wantsExtra ? 1 : 0)) return;
-  if (wantsExtra && p.money < EXTRA_ANSWER_COST) return;
-  if (wantsExtra) {
-    p.money -= EXTRA_ANSWER_COST;
-    G.pot = (G.pot || 0) + EXTRA_ANSWER_COST;
-  }
-  p.submitted = { cards: [...cards], texts: cards.map(id => whiteText(id)), extra: wantsExtra };
+  const extras = Math.max(0, p.extra || 0);
+  if (cards.length !== G.black.pick + extras) return;
+  p.submitted = { cards: [...cards], texts: cards.map(id => whiteText(id)), extra: extras };
+  p.extra = 0;
   p.hand = p.hand.filter(c => !cards.includes(c));
   G.discard.push(...cards);
   dealHand(p);
-  G.submissions.push({ id: makeId(), playerId: p.id, cards: [...cards], extra: wantsExtra });
+  G.submissions.push({ id: makeId(), playerId: p.id, cards: [...cards], extra: extras });
   if (silent) return;
   sound(620, 0.05, 'triangle', 820, 0.05);
   broadcast(); saveHost(); renderHost();
@@ -3888,7 +3933,7 @@ function finishGame() {
 function rematch() {
   if (!G || G.phase !== 'over') return;
   if (P && P.isHostLocal) P = null;
-  for (const p of G.players) { p.money = START_MONEY; p.hand = []; p.submitted = null; p.botAt = 0; }
+  for (const p of G.players) { p.money = START_MONEY; p.hand = []; p.submitted = null; p.extra = 0; p.botAt = 0; }
   G.phase = 'lobby'; G.round = 0; G.judgeIdx = 0; G.submissions = []; G.votes = {}; G.pot = 0; G.black = null;
   G.lastResult = null; G.winnerSubmissionId = null; G.worstSubmissionId = null; G.finalRanking = null;
   show('playing');
@@ -4010,7 +4055,7 @@ function ensureHostClientState() {
   const hp = G.players.find(p => p.id === hostLocalId());
   if (!hp) return null;
   if (!P || !P.isHostLocal || P.id !== hp.id) {
-    P = { isHostLocal: true, room: G.room, id: hp.id, name: hp.name, draftName: hp.name, state: G, joined: true, selected: [], picked: { best: null, worst: null }, extra: false, nonce: 0, sig: '', roundKey: '', lastPhaseKey: '', pending: false, reject: '', timeout: false, cancelled: false, relay: 'online' };
+    P = { isHostLocal: true, room: G.room, id: hp.id, name: hp.name, draftName: hp.name, state: G, joined: true, selected: [], picked: { best: null, worst: null }, nonce: 0, sig: '', roundKey: '', lastPhaseKey: '', pending: false, reject: '', timeout: false, cancelled: false, relay: 'online' };
   }
   P.room = G.room;
   P.state = G;
@@ -4021,7 +4066,6 @@ function ensureHostClientState() {
     P.roundKey = roundKey;
     P.selected = [];
     P.picked = { best: null, worst: null };
-    P.extra = false;
   }
   return P;
 }
@@ -4201,6 +4245,21 @@ function fitBlackCards(root = document) {
   });
 }
 
+function fitSubmissions(root = document) {
+  root.querySelectorAll('.submissions-fit').forEach(wrap => {
+    const subs = wrap.querySelector('.submissions');
+    if (!subs) return;
+    subs.style.removeProperty('transform');
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    const needW = Math.max(subs.scrollWidth, subs.offsetWidth);
+    const needH = Math.max(subs.scrollHeight, subs.offsetHeight);
+    if (!needW || !needH) return;
+    const scale = Math.min(1, w / needW, h / needH);
+    if (scale < 0.995) subs.style.transform = `scale(${Math.max(0.05, scale)})`;
+  });
+}
+
 function renderStage() {
   const judge = G.players[G.judgeIdx];
   $('stage-room').textContent = G.room;
@@ -4211,6 +4270,7 @@ function renderStage() {
   $('stage-judge').textContent = judge ? judge.name : '—';
   renderScores();
   const table = $('table-area');
+  table.classList.toggle('judge-phase', G.phase === 'judge');
   if (G.phase === 'submit') {
     table.innerHTML = `
       ${renderBlackCard(G.black)}
@@ -4227,16 +4287,18 @@ function renderStage() {
         <h2>Voten la mejor y la peor respuesta</h2>
       </div>
       ${renderBlackCard(G.black, { small: true })}
-      <div class="submissions ${G.submissions.length > 8 ? 'many' : ''}" id="submissions">
-        ${G.submissions.map((s, i) => {
-          const best = voteCount(G, s.id, 'best');
-          const worst = voteCount(G, s.id, 'worst');
-          return `<div class="submission-group">
-            <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
-            ${renderAnswerCards(s.cards, { cardClass: 'sub-card static' })}
-            ${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}
-          </div>`;
-        }).join('')}
+      <div class="submissions-fit">
+        <div class="submissions ${G.submissions.length > 8 ? 'many' : ''}" id="submissions">
+          ${G.submissions.map((s, i) => {
+            const best = voteCount(G, s.id, 'best');
+            const worst = voteCount(G, s.id, 'worst');
+            return `<div class="submission-group">
+              <span class="sub-letter">${String.fromCharCode(65 + i)}</span>
+              ${renderAnswerCards(s.cards, { cardClass: 'sub-card static' })}
+              ${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
       </div>
       <p class="hint center">Mejor ${bestDone}/${G.players.length} · Peor ${worstDone}/${G.players.length} · vota en tu móvil o navegador · la peor paga ${formatMoney(WORST_PENALTY)}</p>`;
   } else if (G.phase === 'reveal' && G.lastResult) {
@@ -4260,6 +4322,7 @@ function renderStage() {
 `;
   }
   fitBlackCards(table);
+  fitSubmissions(table);
 }
 
 function updateHostJudgeSelection() {
@@ -4306,7 +4369,6 @@ function startClient(room) {
     joined: false,
     selected: [],
     picked: { best: null, worst: null },
-    extra: false,
     nonce: 0,
     sig: '',
     roundKey: '',
@@ -4364,7 +4426,6 @@ function applyClientState(st) {
     P.roundKey = roundKey;
     P.selected = [];
     P.picked = { best: null, worst: null };
-    P.extra = false;
     if (wasJoined && P.joined && st.phase === 'submit') sound(520, 0.04, 'triangle', 700, 0.03);
   }
   renderPhone();
@@ -4444,7 +4505,7 @@ function renderRemoteStage(st, me, judge, isJudge) {
     const worstDone = st.players.filter(p => st.votes?.[p.id]?.worst).length;
     parts.push(`<div class="table-head"><span class="kicker">RONDA ${round} · VOTACIÓN ABIERTA</span><h2>Voten la mejor y la peor respuesta</h2></div>
       ${remoteBlackCard(st.black, round, { small: true })}
-      <div class="submissions">${st.submissions.map((s, i) => {
+      <div class="submissions-fit"><div class="submissions">${st.submissions.map((s, i) => {
         const own = s.playerId === me.id;
         const best = voteCount(st, s.id, 'best');
         const worst = voteCount(st, s.id, 'worst');
@@ -4454,7 +4515,7 @@ function renderRemoteStage(st, me, judge, isJudge) {
           ${(best || worst) ? `<span class="vote-count">M${best} · P${worst}</span>` : ''}
           ${own ? '<span class="vote-own">TU RESPUESTA</span>' : ''}
         </div>`;
-      }).join('')}</div>
+      }).join('')}</div></div>
       <p class="hint center">Mejor ${bestDone}/${st.players.length} · Peor ${worstDone}/${st.players.length} · vota en tu mano · la peor paga ${formatMoney(WORST_PENALTY)}</p>`);
   } else if (st.phase === 'reveal' && st.lastResult) {
     const res = st.lastResult;
@@ -4549,10 +4610,10 @@ function renderPhone() {
   const isRemoteView = st.roomMode === 'remote';
   root.classList.toggle('remote-view', isRemoteView);
   const canMulligan = me.money >= MULLIGAN_COST && ['submit', 'judge', 'reveal'].includes(st.phase);
+  const mulliganBtn = `<button class="btn small mulligan-btn" data-act="mulligan" ${canMulligan ? '' : 'disabled'}>MULLIGAN · ${formatMoney(MULLIGAN_COST)}</button>`;
   const header = `<div class="phone-head">
     <div class="p-room">SALA <b>${escapeHtml(st.room)}</b></div>
     <div class="p-score">RONDA ${st.round || 0} · <b>${formatMoney(me.money)}</b> · POZO <b>${formatMoney(st.pot || 0)}</b></div>
-    <button class="btn small mulligan-btn" data-act="mulligan" ${canMulligan ? '' : 'disabled'}>MULLIGAN · ${formatMoney(MULLIGAN_COST)}</button>
   </div>`;
   let body = '';
 
@@ -4572,13 +4633,13 @@ function renderPhone() {
           <div class="card-back sent-back"><span class="card-back-logo">ML</span></div>
           <p class="payout-line">${sent}/${st.players.length}</p>
           ${isJudge ? `<button class="btn primary big" data-act="advance" ${ready ? '' : 'disabled'} style="width:100%">REVELAR RESPUESTAS</button>` : ''}
+          <div class="phone-submit-tools">${mulliganBtn}</div>
         </div>
       </div>`;
     } else {
-      if (P.extra && me.money < EXTRA_ANSWER_COST) P.extra = false;
       const pick = st.black.pick;
-      const extra = !!P.extra && me.money >= EXTRA_ANSWER_COST;
-      const want = pick + (extra ? 1 : 0);
+      const extras = Math.max(0, me.extra || 0);
+      const want = pick + extras;
       const selected = P.selected.filter(id => me.hand.includes(id));
       if (selected.length !== P.selected.length) P.selected = selected;
       if (P.selected.length > want) P.selected = P.selected.slice(0, want);
@@ -4596,7 +4657,11 @@ function renderPhone() {
         <div class="hand">${hand}</div>
       </div>
       <div class="phone-submit-wrap">
-        <button class="btn small ${extra ? 'primary' : ''}" data-act="extra" ${me.money >= EXTRA_ANSWER_COST ? '' : 'disabled'}>${extra ? 'QUITAR RESPUESTA EXTRA' : '+ RESPUESTA EXTRA'} · ${formatMoney(EXTRA_ANSWER_COST)}</button>
+        <div class="phone-submit-tools">
+          ${mulliganBtn}
+          <button class="btn small" data-act="extra" data-delta="1" ${me.money >= EXTRA_ANSWER_COST && want < me.hand.length ? '' : 'disabled'}>+ RESPUESTA EXTRA · ${formatMoney(EXTRA_ANSWER_COST)}</button>
+          ${extras > 0 ? `<button class="btn small" data-act="extra" data-delta="-1">− EXTRA (${extras})</button>` : ''}
+        </div>
         <button class="btn primary" id="phone-submit" data-act="submit" ${P.selected.length === want ? '' : 'disabled'}>${P.selected.length === want ? label : `ELIGE ${P.selected.length}/${want}`}</button>
       </div>`;
     }
@@ -4610,7 +4675,8 @@ function renderPhone() {
       const votes = voteCount(st, s.id, kind);
       const disabled = !!chosen || other === s.id;
       const cls = chosen === s.id ? 'chosen' + (kind === 'worst' ? ' worst' : '') : '';
-      return `<button class="phone-sub-card ${cls} ${s.cards.length > 1 ? 'multi' : ''}" data-act="vote" data-kind="${kind}" data-sub="${s.id}" ${disabled ? 'disabled' : ''}>
+      const nCards = Math.min(10, Math.max(1, s.cards.length));
+      return `<button class="phone-sub-card ${cls} ${s.cards.length > 1 ? 'multi' : ''} n${nCards}" data-act="vote" data-kind="${kind}" data-sub="${s.id}" ${disabled ? 'disabled' : ''}>
         <span class="letter">${String.fromCharCode(65 + i)}</span>
         <span class="phone-answer-cards">${s.cards.map(id => `<span class="mini-answer-card"><q>${escapeHtml(whiteText(id))}</q></span>`).join('')}</span>
         <span class="phone-answer-meta">${own ? '<em class="tag">TU RESPUESTA</em>' : ''}${votes ? `<span class="vote-count">${votes} voto${votes === 1 ? '' : 's'}</span>` : ''}</span>
@@ -4623,7 +4689,8 @@ function renderPhone() {
       <div class="vote-section-title worst">PEOR · PAGA ${formatMoney(WORST_PENALTY)}</div>
       ${voteList('worst', myWorst, myBest)}
       <p class="payout-line" style="text-align:center">MEJOR ${bestDone}/${st.players.length} · PEOR ${worstDone}/${st.players.length}</p>
-      ${isJudge ? `<div style="padding:10px 0"><button class="btn primary big" data-act="advance" ${st.players.every(p => st.votes?.[p.id]?.best && st.votes?.[p.id]?.worst) ? '' : 'disabled'} style="width:100%">VER RESULTADO</button></div>` : ''}
+      <div class="phone-submit-tools" style="padding:6px 0">${mulliganBtn}</div>
+      ${isJudge ? `<div style="padding:0 0 10px"><button class="btn primary big" data-act="advance" ${st.players.every(p => st.votes?.[p.id]?.best && st.votes?.[p.id]?.worst) ? '' : 'disabled'} style="width:100%">VER RESULTADO</button></div>` : ''}
     </div>`;
   } else if (st.phase === 'reveal' && st.lastResult) {
     const res = st.lastResult;
@@ -4638,6 +4705,7 @@ function renderPhone() {
         <p class="payout-line">+${formatMoney(res.potWon || 0)} para ${escapeHtml(res.winnerName)}${res.worstName ? ` · ${escapeHtml(res.worstName)} paga ${formatMoney(res.worstPenalty || WORST_PENALTY)}` : ''}</p>
         ${res.worstName ? `<div class="kicker" style="margin-top:8px">PEOR RESPUESTA</div>${renderAnswerCards(res.worstCards || [], { cardClass: 'reveal-card' })}<p>${worstMe ? 'PAGAS LA PEOR' : `PAGA ${escapeHtml(res.worstName)}`}</p>` : ''}
         ${(isJudge || judge?.isBot) ? `<div style="padding:10px 0"><button class="btn primary big" data-act="advance" style="width:100%">${st.players.some(p => p.money <= 0) ? 'TERMINAR PARTIDA' : 'SIGUIENTE RONDA'}</button></div>` : ''}
+        <div class="phone-submit-tools">${mulliganBtn}</div>
       </div>
     </div>`;
   } else if (st.phase === 'over') {
@@ -4678,6 +4746,7 @@ function renderPhone() {
   if (stageEl) stageEl.scrollTop = prevStageScroll;
   fitBlackCards(root);
   fitCardText(root);
+  fitSubmissions(root);
   updatePhoneSubmitButton(me);
 }
 
@@ -4696,7 +4765,7 @@ function updatePhoneSelection() {
 }
 
 function clientWantedCards(st, me) {
-  return (st.black?.pick || 1) + ((P.extra && me && me.money >= EXTRA_ANSWER_COST) ? 1 : 0);
+  return (st.black?.pick || 1) + Math.max(0, me?.extra || 0);
 }
 
 function updatePhoneSubmitButton(me) {
@@ -4729,8 +4798,7 @@ function submitPhone() {
   if (!me || me.submitted) return;
   const want = clientWantedCards(P.state, me);
   if (P.selected.length !== want) return;
-  const extra = !!(P.extra && me.money >= EXTRA_ANSWER_COST);
-  sendClientMsg({ type: 'submit', id: P.id, cards: [...P.selected], extra });
+  sendClientMsg({ type: 'submit', id: P.id, cards: [...P.selected] });
   P.selected = [];
   P.pendingSubmit = true;
 }
@@ -4764,7 +4832,7 @@ function boot() {
     if (savedRoom && typeof savedRoom === 'object' && savedRoom.room && Array.isArray(savedRoom.players) && savedRoom.phase && savedRoom.phase !== 'over' && (!game || savedRoom.room === game)) {
       G = savedRoom;
       G.pot = typeof G.pot === 'number' ? G.pot : 0;
-      for (const p of G.players) if (typeof p.money !== 'number') p.money = START_MONEY;
+      for (const p of G.players) { if (typeof p.money !== 'number') p.money = START_MONEY; if (typeof p.extra !== 'number' || p.extra < 0) p.extra = 0; }
       if (G.roomMode !== 'remote' && G.roomMode !== 'local') G.roomMode = playMode || 'local';
       if (playMode) G.roomMode = playMode;
       if (setId) G.setId = setId;
@@ -5005,6 +5073,7 @@ function resized() {
   camera.updateProjectionMatrix();
   fitBlackCards();
   fitCardText();
+  fitSubmissions();
 }
 
 function draw(dt) {
@@ -5227,13 +5296,8 @@ $('phone').addEventListener('click', event => {
     if (!P.state || P.state.phase !== 'submit') return;
     const me = P.state.players.find(p => p.id === P.id);
     if (!me || me.submitted) return;
-    const judge = P.state.players[P.state.judgeIdx];
-    if (judge && judge.id === me.id) return;
-    if (!P.extra && me.money < EXTRA_ANSWER_COST) return;
-    P.extra = !P.extra;
-    const base = P.state.black.pick;
-    if (!P.extra && P.selected.length > base) P.selected = P.selected.slice(0, base);
-    renderPhone();
+    const delta = Number(el.dataset.delta) < 0 ? -1 : 1;
+    sendClientMsg({ type: 'extra', id: P.id, delta });
   }
   else if (act === 'mulligan') {
     if (!P.state || !['submit', 'judge', 'reveal'].includes(P.state.phase)) return;
