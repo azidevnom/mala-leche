@@ -3656,11 +3656,9 @@ function startGame() {
   beginSubmit();
 }
 
-function dealHand(p) { while (p.hand.length < HAND_SIZE) p.hand.push(drawWhite()); }
+function dealHand(p) { while (p.hand.length < HAND_SIZE && G.whiteDeck.length) p.hand.push(drawWhite()); }
 function drawWhite() {
-  if (!G.whiteDeck.length) G.whiteDeck = shuffle(G.discard.splice(0));
-  const set = activeSet();
-  if (!G.whiteDeck.length) G.whiteDeck = shuffle(set.WHITE.map((_, i) => i));
+  if (!G.whiteDeck.length) return null;
   return G.whiteDeck.pop();
 }
 function drawBlack() {
@@ -3684,7 +3682,7 @@ function handleExtra(playerId, delta = 1) {
   const extras = Math.max(0, p.extra || 0);
   if (step > 0) {
     if (p.money < EXTRA_ANSWER_COST) return;
-    if (G.black.pick + extras >= p.hand.length) return;
+    if (G.black.pick * (extras + 2) > p.hand.length) return;
     p.money -= EXTRA_ANSWER_COST;
     G.pot = (G.pot || 0) + EXTRA_ANSWER_COST;
     p.extra = extras + 1;
@@ -3703,7 +3701,7 @@ function handleSubmit(playerId, cards) {
   const p = G.players.find(x => x.id === playerId);
   if (!p || p.submitted) return;
   const extras = Math.max(0, p.extra || 0);
-  const expected = G.black.pick + extras;
+  const expected = G.black.pick * (1 + extras);
   if (!Array.isArray(cards) || cards.length !== expected) return;
   if (!cards.every(c => Number.isInteger(c) && p.hand.includes(c))) return;
   submitForPlayer(p, cards.map(Number));
@@ -3713,13 +3711,16 @@ function submitForPlayer(p, cards, extra = false, silent = false) {
   if (!G || G.phase !== 'submit' || p.submitted) return;
   if (!cards.every(c => p.hand.includes(c))) return;
   const extras = Math.max(0, p.extra || 0);
-  if (cards.length !== G.black.pick + extras) return;
+  const answerCount = 1 + extras;
+  if (cards.length !== G.black.pick * answerCount) return;
   p.submitted = { cards: [...cards], texts: cards.map(id => whiteText(id)), extra: extras };
   p.extra = 0;
   p.hand = p.hand.filter(c => !cards.includes(c));
-  G.discard.push(...cards);
   dealHand(p);
-  G.submissions.push({ id: makeId(), playerId: p.id, cards: [...cards], extra: extras });
+  for (let i = 0; i < answerCount; i++) {
+    const group = cards.slice(i * G.black.pick, (i + 1) * G.black.pick);
+    G.submissions.push({ id: makeId(), playerId: p.id, cards: [...group], extra: i > 0 });
+  }
   if (silent) return;
   sound(620, 0.05, 'triangle', 820, 0.05);
   broadcast(); saveHost(); renderHost();
@@ -3754,7 +3755,8 @@ function handleMulligan(playerId) {
   if (p.money < MULLIGAN_COST) return;
   p.money -= MULLIGAN_COST;
   G.pot = (G.pot || 0) + MULLIGAN_COST;
-  G.discard.push(...p.hand);
+  G.whiteDeck.push(...p.hand);
+  shuffle(G.whiteDeck);
   p.hand = [];
   dealHand(p);
   sound(360, 0.08, 'triangle', 520, 0.06);
@@ -4639,7 +4641,7 @@ function renderPhone() {
     } else {
       const pick = st.black.pick;
       const extras = Math.max(0, me.extra || 0);
-      const want = pick + extras;
+      const want = pick * (1 + extras);
       const selected = P.selected.filter(id => me.hand.includes(id));
       if (selected.length !== P.selected.length) P.selected = selected;
       if (P.selected.length > want) P.selected = P.selected.slice(0, want);
@@ -4659,7 +4661,7 @@ function renderPhone() {
       <div class="phone-submit-wrap">
         <div class="phone-submit-tools">
           ${mulliganBtn}
-          <button class="btn small" data-act="extra" data-delta="1" ${me.money >= EXTRA_ANSWER_COST && want < me.hand.length ? '' : 'disabled'}>+ RESPUESTA EXTRA · ${formatMoney(EXTRA_ANSWER_COST)}</button>
+          <button class="btn small" data-act="extra" data-delta="1" ${me.money >= EXTRA_ANSWER_COST && pick * (2 + extras) <= me.hand.length ? '' : 'disabled'}>+ RESPUESTA EXTRA · ${formatMoney(EXTRA_ANSWER_COST)}</button>
           ${extras > 0 ? `<button class="btn small" data-act="extra" data-delta="-1">− EXTRA (${extras})</button>` : ''}
         </div>
         <button class="btn primary" id="phone-submit" data-act="submit" ${P.selected.length === want ? '' : 'disabled'}>${P.selected.length === want ? label : `ELIGE ${P.selected.length}/${want}`}</button>
@@ -4765,7 +4767,7 @@ function updatePhoneSelection() {
 }
 
 function clientWantedCards(st, me) {
-  return (st.black?.pick || 1) + Math.max(0, me?.extra || 0);
+  return (st.black?.pick || 1) * (1 + Math.max(0, me?.extra || 0));
 }
 
 function updatePhoneSubmitButton(me) {
