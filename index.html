@@ -1082,16 +1082,17 @@
     .phone-head .p-score b { font-size: 10px !important; }
     .mulligan-btn { font-size: 9px !important; padding: 4px 6px !important; min-height: 26px !important; white-space: nowrap; flex: 0 0 auto; }
     .remote-shell { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr) !important; gap: 5px !important; }
-    .remote-stage { max-height: 34vh !important; padding: 6px 8px !important; gap: 5px !important; border-radius: 10px !important; justify-content: flex-start !important; }
+    .remote-stage { max-height: 42vh !important; padding: 6px 8px !important; gap: 5px !important; border-radius: 10px !important; justify-content: flex-start !important; }
     .remote-scores { gap: 3px !important; }
     .remote-score { font-size: 9px !important; padding: 2px 6px 2px 3px !important; gap: 4px !important; }
     .remote-score .avatar { width: 18px !important; height: 18px !important; font-size: 9px !important; }
     .remote-stage .black-card { width: 100% !important; max-width: 100% !important; aspect-ratio: auto !important; min-height: 0 !important; height: auto !important; padding: 8px 10px !important; border-radius: 10px !important; gap: 4px !important; }
     .remote-stage .black-card::before { inset: 4px !important; border-radius: 6px !important; }
     .remote-stage .black-card .bc-brand { font-size: 7px !important; letter-spacing: 1px !important; }
-    .remote-stage .black-card .bc-text { flex: 0 0 auto !important; min-height: 0 !important; font-size: 13px !important; line-height: 1.25 !important; padding: 1px 0 !important; }
+    .remote-stage .black-card .bc-text { flex: 0 0 auto !important; min-height: 0 !important; font-size: clamp(16px, 4.6vw, 20px) !important; line-height: 1.3 !important; padding: 2px 0 !important; }
     .remote-stage .black-card .bc-foot { font-size: 7px !important; letter-spacing: .5px !important; }
-    .remote-stage .wait-title { font-size: 9px !important; letter-spacing: 1.5px !important; margin-bottom: 4px !important; }
+    .remote-stage .wait-title { font-size: 10px !important; letter-spacing: 1.5px !important; margin-bottom: 0 !important; }
+    .remote-stage .face-down-row, .remote-stage .face-down-row.many { display: none !important; }
     .remote-stage .face-down-row { gap: 4px !important; margin: 1px 0 !important; }
     .remote-stage .face-down-row .card-back,
     .remote-stage .face-down-row .card-slot,
@@ -1104,7 +1105,10 @@
     .remote-hand-head { display: none !important; }
     .remote-hand .phone-scroll > .kicker { padding: 1px 2px 4px !important; font-size: 10px !important; letter-spacing: 1.5px !important; }
     .hand { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)) !important; gap: 5px !important; }
-    .hand-card { padding: 6px 5px !important; border-radius: 7px !important; font-size: clamp(9px, 2.4vw, 11px) !important; line-height: 1.14 !important; }
+    .hand-card { padding: 6px 5px !important; border-radius: 7px !important; font-size: clamp(12px, 3.6vw, 15px) !important; line-height: 1.15 !important; }
+    .hand-card q { text-wrap: balance; }
+    .mini-answer-card { width: clamp(70px, 20vw, 92px) !important; padding: 5px 4px !important; font-size: clamp(10px, 2.8vw, 12px) !important; line-height: 1.16 !important; }
+    .mini-answer-card q { text-wrap: balance; }
     .phone-submit-wrap { padding-top: 4px !important; gap: 4px !important; }
     .phone-submit-wrap .btn { padding: 9px 8px !important; font-size: 12px !important; }
     .phone-scroll { padding: 1px 2px 4px !important; }
@@ -4138,6 +4142,25 @@ function faceDownCards(players) {
     : `<div class="card-slot pending">${avatarHtml(p)}<span class="card-back-name">${escapeHtml(p.name)}</span></div>`).join('')}</div>`;
 }
 
+function fitCardText(root = document) {
+  root.querySelectorAll('.hand-card, .mini-answer-card').forEach(el => {
+    el.style.removeProperty('font-size');
+    const q = el.querySelector('q');
+    if (!q) return;
+    const cs = getComputedStyle(el);
+    const maxH = el.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+    const maxW = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    let size = parseFloat(cs.fontSize) || 12;
+    let guard = 0;
+    while (guard++ < 24 && size > 7) {
+      const r = q.getBoundingClientRect();
+      if (r.height <= maxH + 0.5 && r.width <= maxW + 0.5) break;
+      size -= 0.5;
+      el.style.setProperty('font-size', size + 'px', 'important');
+    }
+  });
+}
+
 function fitBlackCards(root = document) {
   root.querySelectorAll('.black-card .bc-text, .phone-card-prompt .prompt-text').forEach(el => {
     el.style.removeProperty('font-size');
@@ -4628,6 +4651,7 @@ function renderPhone() {
   const stageEl = root.querySelector('.remote-stage');
   if (stageEl) stageEl.scrollTop = prevStageScroll;
   fitBlackCards(root);
+  fitCardText(root);
   updatePhoneSubmitButton(me);
 }
 
@@ -4954,6 +4978,7 @@ function resized() {
   camera.position.z = aspect < 1.25 ? 23 : 16;
   camera.updateProjectionMatrix();
   fitBlackCards();
+  fitCardText();
 }
 
 function draw(dt) {
